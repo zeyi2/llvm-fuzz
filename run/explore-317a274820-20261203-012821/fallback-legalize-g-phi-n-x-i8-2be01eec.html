@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 5 test files, 89 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-masked-load-int.ad5830e1cb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-int.ll">fixed-vectors-masked-load-int.ll</a><span class="dim">)</span> @masked_load_v128i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zicond -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i8
+@G.2 = external global i8
+@G.3 = external global i8
+
+define &lt;128 x i8&gt; @masked_load_v128i8(ptr %a, &lt;128 x i1&gt; %mask) {
+  %LGV1 = load i8, ptr @G.2, align 1
+  %LGV = load i8, ptr @G.1, align 1
+  %B = mul i8 %LGV, %LGV1
+  %load = call &lt;128 x i8&gt; @llvm.masked.load.v128i8.p0(ptr align 8 %a, &lt;128 x i1&gt; %mask, &lt;128 x i8&gt; poison)
+  store i8 %B, ptr @G.3, align 1
+  ret &lt;128 x i8&gt; %load
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
+declare &lt;128 x i8&gt; @llvm.masked.load.v128i8.p0(ptr captures(none), &lt;128 x i1&gt;, &lt;128 x i8&gt;) #0
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zicond -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zicond -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %1161:_(&lt;128 x i8&gt;) = G_PHI %1159:_(&lt;128 x i8&gt;), %bb.256, %1152:_(&lt;128 x i8&gt;), %bb.255 (in function: masked_load_v128i8)
+warning: Instruction selection used fallback path for masked_load_v128i8</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.bba385b0.0c0e1995.495e0318.2385973f75.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.bba385b0.0c0e1995.495e0318.ll<span class="dim">)</span></td><td class="l">fcvt_wu_s_i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+f,+zicond,+zfh,+zvkb,+zbkb,+m -O3 -code-model=small</code></td></tr><tr><td class="l">fixed-vectors-deinterleave-load.01063d7f3d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-deinterleave-load.ll">fixed-vectors-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor3_no_extract</td><td class="l"><code>-mtriple=riscv64 -mattr=+zvfh,+zvfbfmin,+zihintpause -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.f60d201ff3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_v2i8_zextload_v2i64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+zfhmin,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+c -O0 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.fc9fce23de.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_v2i8_sextload_v2i64</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f -O0</code></td></tr><tr><td class="l">fixed-vectors-masked-load-int.ad5830e1cb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-int.ll">fixed-vectors-masked-load-int.ll</a><span class="dim">)</span></td><td class="l">masked_load_v128i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zicond -O1</code></td></tr><tr><td class="l">sextw-removal.b15ab26ac0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/sextw-removal.ll">sextw-removal.ll</a><span class="dim">)</span></td><td class="l">test13</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64f -mattr=+m,+f,+zknh,+v,+zvbb -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

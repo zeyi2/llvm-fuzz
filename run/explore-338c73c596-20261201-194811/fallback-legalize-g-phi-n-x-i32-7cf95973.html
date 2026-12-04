@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">9 in 8 configs, 8 test files, 795 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-insert-subvector.5cc1951aa6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-insert-subvector.ll">fixed-vectors-insert-subvector.ll</a><span class="dim">)</span> @insert_v4i32_undef_v2i32_0_phi via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -riscv-v-vector-bits-max=128 -verify-machineinstrs -mattr=+m,+zvfhmin,+zvfbfmin,+a -O0 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global half
+@G.2 = external global half
+
+define &lt;4 x i32&gt; @insert_v4i32_undef_v2i32_0_phi(&lt;2 x i32&gt; %subvec, i1 %cond) {
+entry:
+  %LGV = load half, ptr @G.1, align 2
+  %B = fadd half %LGV, 0.000000e+00
+  store half %B, ptr @G.2, align 2
+  br i1 %cond, label %foo, label %bar
+
+foo:                                              ; preds = %entry
+  %v = call &lt;4 x i32&gt; @llvm.vector.insert.v4i32.v2i32(&lt;4 x i32&gt; poison, &lt;2 x i32&gt; %subvec, i64 0)
+  br label %bar
+
+bar:                                              ; preds = %foo, %entry
+  %w = phi &lt;4 x i32&gt; [ %v, %foo ], [ zeroinitializer, %entry ]
+  ret &lt;4 x i32&gt; %w
+}
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;4 x i32&gt; @llvm.vector.insert.v4i32.v2i32(&lt;4 x i32&gt;, &lt;2 x i32&gt;, i64 immarg) #0
+
+attributes #0 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -riscv-v-vector-bits-max=128 -verify-machineinstrs -mattr=+m,+zvfhmin,+zvfbfmin,+a -O0 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -riscv-v-vector-bits-max=128 -verify-machineinstrs -mattr=+m,+zvfhmin,+zvfbfmin,+a -O0 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %13:_(&lt;4 x i32&gt;) = G_PHI %11:_(&lt;4 x i32&gt;), %bb.2, %14:_(&lt;4 x i32&gt;), %bb.1 (in function: insert_v4i32_undef_v2i32_0_phi)
+warning: Instruction selection used fallback path for insert_v4i32_undef_v2i32_0_phi</pre>
+<h4>Occurrences (9):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.4798f54d.9f648407.0c680a2b77.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.4798f54d.9f648407.ll<span class="dim">)</span></td><td class="l">fcvt_wu_d_sat</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+f,+zicond,+v,+c -O0 -code-model=medium</code></td></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.6616f26f.58a3beb481.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.6616f26f.ll<span class="dim">)</span></td><td class="l">fcvt_wu_d_sat</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+f,+zicond,+zfh,+zvbb,+xtheadba -O0</code></td></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.8fdb69cd.0cdd8496.03b0b2560b.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.8fdb69cd.0cdd8496.ll<span class="dim">)</span></td><td class="l">fcvt_wu_d_sat</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+f,+zicond,+zfh,+zbkb -O3</code></td></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.bba385b0.0c0e1995.3d2938a651.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.bba385b0.0c0e1995.ll<span class="dim">)</span></td><td class="l">fcvt_wu_d_sat</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+f,+zicond,+zfh,+zvkb,+zbkb -O0</code></td></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.bba385b0.20feba08.e4f46481da.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.bba385b0.20feba08.ll<span class="dim">)</span></td><td class="l">fcvt_wu_d_sat</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+f,+zicond,+zvkb,+zbkb -O0</code></td></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.bba385b0.5634e886.131a9d5b85.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.bba385b0.5634e886.ll<span class="dim">)</span></td><td class="l">fcvt_wu_d_sat</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+f,+zicond,+zfh,+zvkb,+zbkb -O2</code></td></tr><tr><td class="l">fixed-vectors-insert-subvector.5cc1951aa6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-insert-subvector.ll">fixed-vectors-insert-subvector.ll</a><span class="dim">)</span></td><td class="l">insert_v4i32_undef_v2i32_0_phi</td><td class="l"><code>-mtriple=riscv32 -riscv-v-vector-bits-max=128 -verify-machineinstrs -mattr=+m,+zvfhmin,+zvfbfmin,+a -O0 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.c314d1476c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_baseidx_zext_v8i8_v8i32</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zicond -O1</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.c314d1476c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_baseidx_sext_v8i16_v8i32</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zicond -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

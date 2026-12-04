@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (DstTy.isScalar() &amp;&amp; SrcTy.isScalar() &amp;&amp; &quot;invalid extend/trunc&quot;), function validateTruncExt, file MachineIRBuilder.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (DstTy.isScalar() &amp;&amp; SrcTy.isScalar() &amp;&amp; &quot;invalid extend/trunc&quot;), function validateTruncExt, file MachineIRBuilder.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-5d426e15ee-20261204-035816.html">explore-5d426e15ee-20261204-035816</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (DstTy.isScalar() &amp;&amp; SrcTy.isScalar() &amp;&amp; &quot;invalid extend/trunc&quot;), function validateTruncExt, file MachineIRBuilder.cpp <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">cheri-global-cap-init.7ba38631e2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/cheri-global-cap-init.ll">cheri-global-cap-init.ll</a><span class="dim">)</span> @f via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi=l64pc128 -mattr=+zicsr -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global ptr
+@G.1 = external global &lt;4 x i32&gt;
+@G.2 = external global i16
+
+define i1 @f(i16 %0, &lt;4 x i32&gt; %1, i128 %2, double %3, i8 %4) {
+BB:
+  %LGV2 = load i16, ptr @G.2, align 2
+  %B3 = udiv i16 -32768, %LGV2
+  %B = urem &lt;4 x i32&gt; %1, splat (i32 65536)
+  %RP = alloca i1, align 1
+  %G = getelementptr ptr, ptr %RP, i8 %4
+  %5 = load i1, ptr %RP, align 1
+  store ptr %G, ptr @G, align 8
+  store &lt;4 x i32&gt; %B, ptr @G.1, align 16
+  store i16 %B3, ptr %RP, align 2
+  ret i1 %5
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi=l64pc128 -mattr=+zicsr -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi=l64pc128 -mattr=+zicsr -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">note: &#x27;l64pc128&#x27; ABI is only supported for RVY targets (ignoring target-abi)
+llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/CodeGen/GlobalISel/MachineIRBuilder.cpp:1286: void llvm::MachineIRBuilder::validateTruncExt(const LLT, const LLT, bool): Assertion `DstTy.isScalar() &amp;&amp; SrcTy.isScalar() &amp;&amp; &quot;invalid extend/trunc&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -target-abi=l64pc128 -mattr=+zicsr -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;IRTranslator&#x27; on function &#x27;@f&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000560bcf04ae6b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000560bcf047e41 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000560bcf04b8eb
+3  libc.so.6 0x00007f81eec45330
+4  libc.so.6 0x00007f81eec9ebec pthread_kill + 284
+5  libc.so.6 0x00007f81eec4527e gsignal + 30
+6  libc.so.6 0x00007f81eec288ff abort + 223
+7  libc.so.6 0x00007f81eec2881b
+8  libc.so.6 0x00007f81eec3b517
+9  llc       0x0000560bcf9d004a llvm::MachineIRBuilder::validateTruncExt(llvm::LLT, llvm::LLT, bool) + 874
+10 llc       0x0000560bcf9d0f12 llvm::MachineIRBuilder::buildInstr(unsigned int, llvm::ArrayRef&lt;llvm::DstOp&gt;, llvm::ArrayRef&lt;llvm::SrcOp&gt;, std::optional&lt;unsigned int&gt;) + 3314
+11 llc       0x0000560bcf8df6c1 llvm::CSEMIRBuilder::buildInstr(unsigned int, llvm::ArrayRef&lt;llvm::DstOp&gt;, llvm::ArrayRef&lt;llvm::SrcOp&gt;, std::optional&lt;unsigned int&gt;) + 3089
+12 llc       0x0000560bcf9ce991 llvm::MachineIRBuilder::buildTrunc(llvm::DstOp const&amp;, llvm::SrcOp const&amp;, std::optional&lt;unsigned int&gt;) + 33
+13 llc       0x0000560bcf8d89f3 llvm::CallLowering::IncomingValueHandler::assignValueToReg(llvm::Register, llvm::Register, llvm::CCValAssign const&amp;, llvm::ISD::ArgFlagsTy) + 899
+14 llc       0x0000560bcf8d5972 llvm::CallLowering::handleAssignments(llvm::CallLowering::ValueHandler&amp;, llvm::SmallVectorImpl&lt;llvm::CallLowering::ArgInfo&gt;&amp;, llvm::CCState&amp;, llvm::SmallVectorImpl&lt;llvm::CCValAssign&gt;&amp;, llvm::MachineIRBuilder&amp;, llvm::ArrayRef&lt;llvm::Register&gt;) const + 2866
+15 llc       0x0000560bcd6a04cc
+16 llc       0x0000560bcf949723 llvm::IRTranslatorImpl::runOnMachineFunction(llvm::MachineFunction&amp;, llvm::function_ref&lt;llvm::GISelCSEInfo* ()&gt;, bool, llvm::function_ref&lt;llvm::AAResults* ()&gt;, llvm::function_ref&lt;llvm::BranchProbabilityInfo* ()&gt;, llvm::function_ref&lt;llvm::AssumptionCache* ()&gt;, llvm::TargetLibraryInfo*, llvm::LibcallLoweringInfo const*, llvm::SSPLayoutInfo*) + 3523
+17 llc       0x0000560bcf94a9bd llvm::IRTranslatorLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 733
+18 llc       0x0000560bcdcb78b1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+19 llc       0x0000560bce25a427 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+20 llc       0x0000560bce262942 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+21 llc       0x0000560bce25b1d0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+22 llc       0x0000560bcd4a5d09
+23 llc       0x0000560bcd4a2e93 main + 1747
+24 libc.so.6 0x00007f81eec2a1ca
+25 libc.so.6 0x00007f81eec2a28b __libc_start_main + 139
+26 llc       0x0000560bcd4a1fa5 _start + 37</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">cheri-global-cap-init.7ba38631e2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/cheri-global-cap-init.ll">cheri-global-cap-init.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -target-abi=l64pc128 -mattr=+zicsr -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">cheri-global-cap-init.e8491efc30.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/cheri-global-cap-init.ll">cheri-global-cap-init.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -target-abi=l64pc128 -O3 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

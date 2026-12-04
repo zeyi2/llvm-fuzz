@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: lshr i64</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: lshr i64</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: lshr i64 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 7 configs, 7 test files, 33 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">lack-of-signed-truncation-check.b92109dadc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/lack-of-signed-truncation-check.ll">lack-of-signed-truncation-check.ll</a><span class="dim">)</span> @add_ultcmp_i64_i32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32-unknown-linux-gnu -mattr=+zbb,+zdinx -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global i64
+
+; Function Attrs: nounwind
+define i1 @add_ultcmp_i64_i32(i64 %x) #0 {
+  %B = lshr i64 42, -9223372036854775808
+  %tmp0 = add i64 %x, -2147483648
+  %tmp1 = icmp ult i64 %tmp0, -4294967296
+  store i64 %B, ptr @G.3, align 4
+  ret i1 %tmp1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32-unknown-linux-gnu -mattr=+zbb,+zdinx -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32-unknown-linux-gnu -mattr=+zbb,+zdinx -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: lshr: &#x27;  %B = lshr i64 42, -9223372036854775808&#x27; (in function: add_ultcmp_i64_i32)
+warning: Instruction selection used fallback path for add_ultcmp_i64_i32</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">bittest.91af875f8d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/bittest.ll">bittest.ll</a><span class="dim">)</span></td><td class="l">bittest_10_i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zbs,+zfinx -O0</code></td></tr><tr><td class="l">codemodel-lowering.8e90317d34.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/codemodel-lowering.ll">codemodel-lowering.ll</a><span class="dim">)</span></td><td class="l">lower_blockaddress</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64 -verify-machineinstrs -mattr=+zfinx,+zhinx,+c -O2</code></td></tr><tr><td class="l">fixed-vectors-stepvector.b30b9494b7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-stepvector.ll">fixed-vectors-stepvector.ll</a><span class="dim">)</span></td><td class="l">stepvector_v16i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O1</code></td></tr><tr><td class="l">half-intrinsics.e2dbeef90d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/half-intrinsics.ll">half-intrinsics.ll</a><span class="dim">)</span></td><td class="l">log2_f16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zdinx,+zvbb -O3</code></td></tr><tr><td class="l">hoist-global-addr-base.51c430e709.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/hoist-global-addr-base.ll">hoist-global-addr-base.ll</a><span class="dim">)</span></td><td class="l">big_offset_one_use</td><td class="l"><code>-mtriple=riscv64 -mattr=+zba,+zdinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">lack-of-signed-truncation-check.b92109dadc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/lack-of-signed-truncation-check.ll">lack-of-signed-truncation-check.ll</a><span class="dim">)</span></td><td class="l">add_ultcmp_i64_i32</td><td class="l"><code>-mtriple=riscv32-unknown-linux-gnu -mattr=+zbb,+zdinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">rv64zba.8b2832f7de.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rv64zba.ll">rv64zba.ll</a><span class="dim">)</span></td><td class="l">sh1adduw_ptrdiff</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m,+zba,+zcb,+zfinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: alloca &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: alloca &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: alloca &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">16 in 16 configs, 16 test files, 211 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">add-before-shl.bd06660bf9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/add-before-shl.ll">add-before-shl.ll</a><span class="dim">)</span> @add_large_const via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -M no-aliases -mattr=+zhinx -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define signext i32 @add_large_const(i32 signext %a) #0 {
+  %A = alloca &lt;4 x i32&gt;, align 16
+  store &lt;4 x i32&gt; poison, ptr %A, align 16
+  %1 = add i32 %a, 4095
+  %2 = shl i32 %1, 16
+  %G = getelementptr ptr, ptr %A, i32 %a
+  %B = srem &lt;4 x i32&gt; splat (i32 1), splat (i32 -2147483648)
+  %3 = ashr i32 %2, 16
+  store &lt;4 x i32&gt; %B, ptr %G, align 16
+  ret i32 %3
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -M no-aliases -mattr=+zhinx -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -M no-aliases -mattr=+zhinx -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: alloca: &#x27;  %A = alloca &lt;4 x i32&gt;, align 16&#x27; (in function: add_large_const)
+warning: Instruction selection used fallback path for add_large_const</pre>
+<h4>Occurrences (16) (first 15):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">add-before-shl.bd06660bf9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/add-before-shl.ll">add-before-shl.ll</a><span class="dim">)</span></td><td class="l">add_large_const</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -M no-aliases -mattr=+zhinx -O0</code></td></tr><tr><td class="l">bswap-bitreverse.f81a21bc1c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/bswap-bitreverse.ll">bswap-bitreverse.ll</a><span class="dim">)</span></td><td class="l">test_bswap_bitreverse_i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zhinx,+zicond -O3</code></td></tr><tr><td class="l">fixed-vectors-vaaddu.6614114631.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vaaddu.ll">fixed-vectors-vaaddu.ll</a><span class="dim">)</span></td><td class="l">vaaddu_vx_v8i32_floor</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+avoid-vxrm,+zdinx -O0</code></td></tr><tr><td class="l">fixed-vectors-vsra-vp.c582bd5b50.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vsra-vp.ll">fixed-vectors-vsra-vp.ll</a><span class="dim">)</span></td><td class="l">vsra_vv_v4i32_unmasked</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zhinx -O1</code></td></tr><tr><td class="l">fixed-vectors-zvdot4a8i.bea1a035a0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-zvdot4a8i.ll">fixed-vectors-zvdot4a8i.ll</a><span class="dim">)</span></td><td class="l">reduce_of_zext</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O2</code></td></tr><tr><td class="l">fold-masked-merge.987f8f42db.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/fold-masked-merge.ll">fold-masked-merge.ll</a><span class="dim">)</span></td><td class="l">masked_merge_no_transform2</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+zhinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">half-convert-strict.c85eee4d44.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/half-convert-strict.ll">half-convert-strict.ll</a><span class="dim">)</span></td><td class="l">fcvt_h_si_signext</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -disable-strictnode-mutation -mattr=+zhinxmin -O0</code></td></tr><tr><td class="l">memcpy.5ceb0e88a7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/memcpy.ll">memcpy.ll</a><span class="dim">)</span></td><td class="l">memcpy_i64_var</td><td class="l"><code>-mtriple=riscv64 -mattr=+zfinx -O1 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">neg-abs.ab7bd889a6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/neg-abs.ll">neg-abs.ll</a><span class="dim">)</span></td><td class="l">neg_abs64_multiuse</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O1 -code-model=medium</code></td></tr><tr><td class="l">rv32zimop-intrinsic.dcbcbe5816.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rv32zimop-intrinsic.ll">rv32zimop-intrinsic.ll</a><span class="dim">)</span></td><td class="l">moprr0_32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zimop,+zhinx,+zba -O3</code></td></tr><tr><td class="l">rvp-scalar.24862d8ede.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvp-scalar.ll">rvp-scalar.ll</a><span class="dim">)</span></td><td class="l">maccsu_h00_swap_operands_commute</td><td class="l"><code>-mtriple=riscv32 -mattr=+experimental-p,+zfinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">rvp-simd-32.b767b1ce4c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvp-simd-32.ll">rvp-simd-32.ll</a><span class="dim">)</span></td><td class="l">test_pabs_b</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zhinx -O0</code></td></tr><tr><td class="l">rvp-widening-sub-acc.6518ce9b0a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvp-widening-sub-acc.ll">rvp-widening-sub-acc.ll</a><span class="dim">)</span></td><td class="l">test_pwsubau_v2i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+zdinx,+zfinx -O3</code></td></tr><tr><td class="l">scmp.9b76c77639.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/scmp.ll">scmp.ll</a><span class="dim">)</span></td><td class="l">scmp.8.32</td><td class="l"><code>-mtriple=riscv64 -mattr=+zcb,+zhinx -O1 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">smulh.c50d54ab27.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/smulh.ll">smulh.ll</a><span class="dim">)</span></td><td class="l">smulh_v1i64</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zhinx,+zba -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

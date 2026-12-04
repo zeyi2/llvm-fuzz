@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_FPTOUI &lt;N x i64&gt;,&lt;N x f32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_FPTOUI &lt;N x i64&gt;,&lt;N x f32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_FPTOUI &lt;N x i64&gt;,&lt;N x f32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 5 configs, 2 test files, 26 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-fptoui-vp.bb25d4bd34.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fptoui-vp.ll">fixed-vectors-fptoui-vp.ll</a><span class="dim">)</span> @vfptoui_v4i64_v4f32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zvfhmin,+a -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global &lt;4 x i64&gt;
+
+define &lt;4 x i64&gt; @vfptoui_v4i64_v4f32(&lt;4 x float&gt; %va, &lt;4 x i1&gt; %m, i32 zeroext %evl) {
+  %v = fptoui &lt;4 x float&gt; %va to &lt;4 x i64&gt;
+  %B = sub &lt;4 x i64&gt; %v, %v
+  store &lt;4 x i64&gt; %B, ptr @G.1, align 32
+  ret &lt;4 x i64&gt; %v
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+m,+zvfhmin,+a -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+m,+zvfhmin,+a -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %11:_(&lt;4 x i64&gt;) = G_FPTOUI %0:_(&lt;4 x f32&gt;) (in function: vfptoui_v4i64_v4f32)
+warning: Instruction selection used fallback path for vfptoui_v4i64_v4f32</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-fp2i.0be67475f4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp2i.ll">fixed-vectors-fp2i.ll</a><span class="dim">)</span></td><td class="l">fp2ui_v2f32_v2i64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+v,+zvfhmin,+zvfbfmin,+f,+d -O2</code></td></tr><tr><td class="l">fixed-vectors-fp2i.0be67475f4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp2i.ll">fixed-vectors-fp2i.ll</a><span class="dim">)</span></td><td class="l">fp2ui_v8f32_v8i64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+v,+zvfhmin,+zvfbfmin,+f,+d -O2</code></td></tr><tr><td class="l">fixed-vectors-fp2i.be3c782fb9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp2i.ll">fixed-vectors-fp2i.ll</a><span class="dim">)</span></td><td class="l">fp2ui_v2f32_v2i64</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+v,+zvfh,+experimental-zvfbfa,+f,+d -O1</code></td></tr><tr><td class="l">fixed-vectors-fp2i.cd68d4d4fa.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp2i.ll">fixed-vectors-fp2i.ll</a><span class="dim">)</span></td><td class="l">fp2ui_v2f32_v2i64</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+v,+zvfhmin,+zvfbfmin,+f,+d -O0 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-fptoui-vp.6efcef9690.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fptoui-vp.ll">fixed-vectors-fptoui-vp.ll</a><span class="dim">)</span></td><td class="l">vfptoui_v4i64_v4f32</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+zvfhmin -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-fptoui-vp.bb25d4bd34.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fptoui-vp.ll">fixed-vectors-fptoui-vp.ll</a><span class="dim">)</span></td><td class="l">vfptoui_v4i64_v4f32</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zvfhmin,+a -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: shl &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: shl &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: shl &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 10 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">atomicrmw-add-sub.a312131b58.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-add-sub.ll">atomicrmw-add-sub.ll</a><span class="dim">)</span> @atomicrmw_sub_i32_constant via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+zalrsc,+zfinx -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;8 x i8&gt;
+
+; Function Attrs: nounwind
+define i32 @atomicrmw_sub_i32_constant(ptr %a) #0 {
+  %B = shl &lt;8 x i8&gt; splat (i8 127), splat (i8 16)
+  %1 = atomicrmw sub ptr %a, i32 1 seq_cst, align 4
+  store &lt;8 x i8&gt; %B, ptr @G, align 8
+  ret i32 %1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+zalrsc,+zfinx -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+zalrsc,+zfinx -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: shl: &#x27;  %B = shl &lt;8 x i8&gt; splat (i8 127), splat (i8 16)&#x27; (in function: atomicrmw_sub_i32_constant)
+warning: Instruction selection used fallback path for atomicrmw_sub_i32_constant</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomicrmw-add-sub.a312131b58.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-add-sub.ll">atomicrmw-add-sub.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_sub_i32_constant</td><td class="l"><code>-mtriple=riscv64 -mattr=+zalrsc,+zfinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">double-maximum-minimum.d14ab592b7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/double-maximum-minimum.ll">double-maximum-minimum.ll</a><span class="dim">)</span></td><td class="l">fminimum_f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx -O3</code></td></tr><tr><td class="l">xqcilo-addr-regimm26.4e6554d682.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/xqcilo-addr-regimm26.ll">xqcilo-addr-regimm26.ll</a><span class="dim">)</span></td><td class="l">load_simm26_neg_max</td><td class="l"><code>-mtriple=riscv32 -riscv-no-aliases -mattr=+xqcilo,+xqcilia,+zdinx -O1 -code-model=small -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

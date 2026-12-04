@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Unhandled predicate</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Unhandled predicate</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Unhandled predicate <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 141 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zext-with-load-is-free.1ae3b0ba.f20d25fc.5ef74293.02285baba5.ll <span class="dim">(mutant of</span> zext-with-load-is-free.1ae3b0ba.f20d25fc.5ef74293.ll<span class="dim">)</span> @test_zext_i16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/KxPvxjdaa">https://godbolt.org/z/KxPvxjdaa</a> (llc-assertions-trunk, checked 2026-12-01 23:35 UTC): <a href="https://godbolt.org/z/KxPvxjdaa">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@shorts = external dso_local global [5 x i16], align 2
+@G.2 = external global half
+@G.3 = external global i1
+@G.4 = external global double
+@G.6 = external global i1
+
+; Function Attrs: nounwind
+define dso_local i32 @test_zext_i16() #0 {
+entry:
+  %A = alloca i1, align 1
+  store i1 false, ptr %A, align 1
+  %LGV2 = load i1, ptr @G.3, align 1
+  %LGV = load half, ptr @G.2, align 2
+  %0 = load i16, ptr @shorts, align 2
+  %L = load i1, ptr %A, align 1
+  br i1 %L, label %T, label %F
+
+BB:                                               ; preds = %F, %T
+  %cmp = icmp eq i16 %0, -120
+  %C = fcmp false half 4.200000e+01, %LGV
+  %or.cond = and i1 %cmp, %C
+  br i1 %or.cond, label %if.end, label %if.then
+
+if.then:                                          ; preds = %BB
+  %LGV1 = load double, ptr @G.4, align 8
+  %C1 = fcmp ole double %LGV1, %LGV1
+  store i1 %C1, ptr @G.3, align 1
+  ret i32 1
+
+if.end:                                           ; preds = %BB
+  %B = sdiv i1 %C, %cmp
+  store i1 %B, ptr @G.6, align 1
+  ret i32 0
+
+T:                                                ; preds = %T, %entry
+  %C5 = icmp sgt i1 %LGV2, false
+  store i1 %C5, ptr poison, align 1
+  br i1 %LGV2, label %T, label %BB
+
+F:                                                ; preds = %entry
+  br label %BB
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">Unhandled predicate<br>UNREACHABLE executed at /root/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVInstructionSelector.cpp:2295!<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d -O0 -global-isel=0</code></td><td>0</td><td>48</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">Unhandled predicate
+UNREACHABLE executed at /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVInstructionSelector.cpp:2343!
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@test_zext_i16&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055fb9acd792b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055fb9acd4901 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055fb9acd83ab
+3  libc.so.6 0x00007f7f38c45330
+4  libc.so.6 0x00007f7f38c9ebec pthread_kill + 284
+5  libc.so.6 0x00007f7f38c4527e gsignal + 30
+6  libc.so.6 0x00007f7f38c288ff abort + 223
+7  llc       0x000055fb9ac301ef
+8  llc       0x000055fb993457ae
+9  llc       0x000055fb993397b6
+10 llc       0x000055fb9b5d26f7 llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 1255
+11 llc       0x000055fb9b5d3e91 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+12 llc       0x000055fb9994a1f1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+13 llc       0x000055fb99eebf27 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+14 llc       0x000055fb99ef4442 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+15 llc       0x000055fb99eeccd0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+16 llc       0x000055fb9913aa09
+17 llc       0x000055fb99137b93 main + 1747
+18 libc.so.6 0x00007f7f38c2a1ca
+19 libc.so.6 0x00007f7f38c2a28b __libc_start_main + 139
+20 llc       0x000055fb99136ca5 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.35821634.7f069741.077e766ec4.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.35821634.7f069741.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zfh,+zvfh,+zicond -O2</code></td></tr><tr><td class="l">double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.6616f26f.84c26a026d.ll <span class="dim">(mutant of</span> double-convert.9733cb1e.ef308d9b.a54c1633.3407dbf1.a5226c28.84a31932.81bbaa0b.910f243f.26170061.6616f26f.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+f,+zicond,+zbkb -O2 -code-model=medium</code></td></tr><tr><td class="l">zext-with-load-is-free.1ae3b0ba.f20d25fc.5ef74293.02285baba5.ll <span class="dim">(mutant of</span> zext-with-load-is-free.1ae3b0ba.f20d25fc.5ef74293.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

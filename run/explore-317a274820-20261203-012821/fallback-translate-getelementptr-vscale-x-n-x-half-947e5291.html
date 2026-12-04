@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x half&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x half&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x half&gt; <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 10 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">extload-truncstore.53e4c2d475.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/extload-truncstore.ll">extload-truncstore.ll</a><span class="dim">)</span> @extload_nxv8f16_nxv8f32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+v,+zfa -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global ptr
+
+define &lt;vscale x 8 x float&gt; @extload_nxv8f16_nxv8f32(ptr %x) {
+  %y = load &lt;vscale x 8 x half&gt;, ptr %x, align 16
+  %G = getelementptr &lt;vscale x 8 x half&gt;, ptr %x, i128 1
+  %z = fpext &lt;vscale x 8 x half&gt; %y to &lt;vscale x 8 x float&gt;
+  store ptr %G, ptr @G.2, align 8
+  ret &lt;vscale x 8 x float&gt; %z
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+v,+zfa -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+v,+zfa -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 8 x half&gt;, ptr %x, i128 1&#x27; (in function: extload_nxv8f16_nxv8f32)
+warning: Instruction selection used fallback path for extload_nxv8f16_nxv8f32</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">extload-truncstore.53e4c2d475.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/extload-truncstore.ll">extload-truncstore.ll</a><span class="dim">)</span></td><td class="l">extload_nxv8f16_nxv8f32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+v,+zfa -O2</code></td></tr><tr><td class="l">mixed-float-bf16-arith.b07767e941.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/mixed-float-bf16-arith.ll">mixed-float-bf16-arith.ll</a><span class="dim">)</span></td><td class="l">test_bf16_half_bf16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh,+experimental-zvfbfa -O1</code></td></tr><tr><td class="l">vreductions-fp-vp-f16.95c5546e9d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vreductions-fp-vp-f16.ll">vreductions-fp-vp-f16.ll</a><span class="dim">)</span></td><td class="l">vpreduce_fminimum_nxv4f16</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zfhmin,+zvfhmin,+v,+zvfh -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

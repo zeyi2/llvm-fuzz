@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 22 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">constantpool.1480ab26e3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/GlobalISel/constantpool.ll">constantpool.ll</a><span class="dim">)</span> @constpool_f64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+m -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define void @constpool_f64(ptr %p) {
+  %G = getelementptr &lt;8 x i8&gt;, ptr %p, i64 9223372036854775807
+  store double 1.000000e+00, ptr %p, align 8
+  store ptr %G, ptr poison, align 8
+  ret void
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+m -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+m -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;8 x i8&gt;, ptr %p, i64 9223372036854775807&#x27; (in function: constpool_f64)
+warning: Instruction selection used fallback path for constpool_f64</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-load-store.0a9a30a51b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/atomic-load-store.ll">atomic-load-store.ll</a><span class="dim">)</span></td><td class="l">atomic_store_i32_unordered</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+-a,+zaamo,+zalrsc,+no-trailing-seq-cst-fence,+zdinx -O2</code></td></tr><tr><td class="l">constantpool.1480ab26e3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/GlobalISel/constantpool.ll">constantpool.ll</a><span class="dim">)</span></td><td class="l">constpool_f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+m -O0</code></td></tr><tr><td class="l">rvp-unaligned-load-store.e40e049b10.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvp-unaligned-load-store.ll">rvp-unaligned-load-store.ll</a><span class="dim">)</span></td><td class="l">test_store_v8i8_align2</td><td class="l"><code>-mtriple=riscv32 -mattr=+experimental-p,+unaligned-scalar-mem,+zdinx,+zihintpause -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

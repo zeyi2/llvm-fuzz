@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(s32) = G_FPEXT N:_(bf16)</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(s32) = G_FPEXT N:_(bf16)</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(s32) = G_FPEXT N:_(bf16) <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 1 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">mixed-float-bf16-arith.2047478e73.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/mixed-float-bf16-arith.ll">mixed-float-bf16-arith.ll</a><span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh,+experimental-zvfbfa,+xtheadba,+zve64d -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global i1 true
+@G.1 = global i128 42
+@G.2 = global bfloat 4.200000e+01
+@G.3 = global i1 false
+
+; Function Attrs: nounwind
+define &lt;vscale x 1 x bfloat&gt; @test_half_bf16(&lt;vscale x 1 x bfloat&gt; %0, &lt;vscale x 1 x bfloat&gt; %1, i64 %2, &lt;vscale x 1 x half&gt; %3, &lt;vscale x 1 x half&gt; %4, ptr %ptr) #0 {
+entry:
+  %LGV = load bfloat, ptr @G.2, align 2
+  %a = call &lt;vscale x 1 x half&gt; @llvm.riscv.vfadd.nxv1f16.nxv1f16.i64(&lt;vscale x 1 x half&gt; poison, &lt;vscale x 1 x half&gt; %3, &lt;vscale x 1 x half&gt; %4, i64 0, i64 %2)
+  %b = call &lt;vscale x 1 x bfloat&gt; @llvm.riscv.vfadd.nxv1bf16.nxv1bf16.i64(&lt;vscale x 1 x bfloat&gt; poison, &lt;vscale x 1 x bfloat&gt; %0, &lt;vscale x 1 x bfloat&gt; %1, i64 0, i64 %2)
+  call void @llvm.riscv.vse.nxv1f16.p0.i64(&lt;vscale x 1 x half&gt; %a, ptr %ptr, i64 %2)
+  %C = fcmp ord bfloat 0.000000e+00, %LGV
+  store i1 %C, ptr @G.3, align 1
+  ret &lt;vscale x 1 x bfloat&gt; %b
+}
+
+; Function Attrs: nounwind
+declare &lt;vscale x 1 x bfloat&gt; @test_i32_bf16(&lt;vscale x 1 x bfloat&gt;, &lt;vscale x 1 x bfloat&gt;, i64, &lt;vscale x 1 x i32&gt;, &lt;vscale x 1 x i32&gt;, ptr) #0
+
+; Function Attrs: nounwind
+declare &lt;vscale x 1 x bfloat&gt; @test_half_bf16_half(&lt;vscale x 1 x bfloat&gt;, &lt;vscale x 1 x bfloat&gt;, i64, &lt;vscale x 1 x half&gt;, &lt;vscale x 1 x half&gt;, ptr) #0
+
+; Function Attrs: nounwind
+define &lt;vscale x 1 x bfloat&gt; @test_bf16_half_bf16(&lt;vscale x 1 x bfloat&gt; %0, &lt;vscale x 1 x bfloat&gt; %1, i64 %2, &lt;vscale x 1 x half&gt; %3, &lt;vscale x 1 x half&gt; %4, ptr %ptr) #0 {
+entry:
+  %LGV = load i1, ptr @G, align 1
+  %a = call &lt;vscale x 1 x bfloat&gt; @llvm.riscv.vfadd.nxv1bf16.nxv1bf16.i64(&lt;vscale x 1 x bfloat&gt; poison, &lt;vscale x 1 x bfloat&gt; %0, &lt;vscale x 1 x bfloat&gt; %1, i64 0, i64 %2)
+  %b = call &lt;vscale x 1 x half&gt; @llvm.riscv.vfadd.nxv1f16.nxv1f16.i64(&lt;vscale x 1 x half&gt; poison, &lt;vscale x 1 x half&gt; %3, &lt;vscale x 1 x half&gt; %4, i64 0, i64 %2)
+  %c = call &lt;vscale x 1 x bfloat&gt; @llvm.riscv.vfadd.nxv1bf16.nxv1bf16.i64(&lt;vscale x 1 x bfloat&gt; poison, &lt;vscale x 1 x bfloat&gt; %a, &lt;vscale x 1 x bfloat&gt; %1, i64 0, i64 %2)
+  store &lt;vscale x 1 x half&gt; %b, ptr %ptr, align 2
+  br i1 %LGV, label %T, label %F
+
+BB:                                               ; preds = %T
+  ret &lt;vscale x 1 x bfloat&gt; %c
+
+T:                                                ; preds = %entry
+  %C = icmp eq i1 %LGV, %LGV
+  store i1 %C, ptr @G, align 1
+  br label %BB
+
+F:                                                ; preds = %entry
+  ret &lt;vscale x 1 x bfloat&gt; splat (bfloat 4.200000e+01)
+}
+
+; Function Attrs: nounwind
+declare &lt;vscale x 1 x bfloat&gt; @test_bf16_i16(&lt;vscale x 1 x bfloat&gt;, &lt;vscale x 1 x bfloat&gt;, i64, &lt;vscale x 1 x i16&gt;, &lt;vscale x 1 x i16&gt;, ptr) #0
+
+define &lt;8 x i64&gt; @test_bf16_i64(&lt;8 x i64&gt; %v, &lt;8 x bfloat&gt; %v2, ptr %p) {
+  %LGV = load i128, ptr @G.1, align 4
+  %A = alloca &lt;8 x i1&gt;, align 1
+  %C2 = icmp ugt i128 %LGV, -170141183460469231731687303715884105728
+  store &lt;8 x i1&gt; poison, ptr %A, align 1
+  %vp2 = add &lt;8 x i64&gt; %v, &lt;i64 poison, i64 2, i64 4, i64 6, i64 8, i64 10, i64 12, i64 14&gt;
+  %sum2 = fadd &lt;8 x bfloat&gt; zeroinitializer, %v2
+  %B = shl &lt;8 x i64&gt; %v, %vp2
+  %C = icmp sle &lt;8 x i64&gt; %B, splat (i64 42)
+  %s0 = extractelement &lt;8 x bfloat&gt; %sum2, i64 0
+  store bfloat %s0, ptr %p, align 2
+  store &lt;8 x i64&gt; %B, ptr poison, align 64
+  store &lt;8 x i1&gt; %C, ptr %A, align 1
+  store i1 %C2, ptr poison, align 1
+  ret &lt;8 x i64&gt; %vp2
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 1 x i16&gt; @llvm.riscv.vadd.nxv1i16.nxv1i16.i64(&lt;vscale x 1 x i16&gt;, &lt;vscale x 1 x i16&gt;, &lt;vscale x 1 x i16&gt;, i64) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 1 x i32&gt; @llvm.riscv.vadd.nxv1i32.nxv1i32.i64(&lt;vscale x 1 x i32&gt;, &lt;vscale x 1 x i32&gt;, &lt;vscale x 1 x i32&gt;, i64) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 1 x bfloat&gt; @llvm.riscv.vfadd.nxv1bf16.nxv1bf16.i64(&lt;vscale x 1 x bfloat&gt;, &lt;vscale x 1 x bfloat&gt;, &lt;vscale x 1 x bfloat&gt;, i64 immarg, i64) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 1 x half&gt; @llvm.riscv.vfadd.nxv1f16.nxv1f16.i64(&lt;vscale x 1 x half&gt;, &lt;vscale x 1 x half&gt;, &lt;vscale x 1 x half&gt;, i64 immarg, i64) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: write)
+declare void @llvm.riscv.vse.nxv1i32.p0.i64(&lt;vscale x 1 x i32&gt;, ptr captures(none), i64) #2
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: write)
+declare void @llvm.riscv.vse.nxv1f16.p0.i64(&lt;vscale x 1 x half&gt;, ptr captures(none), i64) #2
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: write) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh,+experimental-zvfbfa,+xtheadba,+zve64d -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh,+experimental-zvfbfa,+xtheadba,+zve64d -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %24:_(s32) = G_FPEXT %12:_(bf16) (in function: test_half_bf16)
+warning: Instruction selection used fallback path for test_half_bf16
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh,+experimental-zvfbfa,+xtheadba,+zve64d -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@test_bf16_half_bf16&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055897cbf0d1b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055897cbedcf1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055897cbf179b
+3  libc.so.6 0x00007f22b8e45330
+4  llc       0x000055897d575045 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x000055897d4eddee llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x000055897d4ee801 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x000055897b860231 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x000055897be01f87 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x000055897be0a4a2 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x000055897be02d30 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x000055897b04f789
+12 llc       0x000055897b04c913 main + 1747
+13 libc.so.6 0x00007f22b8e2a1ca
+14 libc.so.6 0x00007f22b8e2a28b __libc_start_main + 139
+15 llc       0x000055897b04ba25 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">mixed-float-bf16-arith.2047478e73.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/mixed-float-bf16-arith.ll">mixed-float-bf16-arith.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh,+experimental-zvfbfa,+xtheadba,+zve64d -O2</code></td></tr><tr><td class="l">vfrec7.15aff8f8a4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vfrec7.ll">vfrec7.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh,+zbb,+zbs -O1 -code-model=medium</code></td></tr><tr><td class="l">vfslide1down.f9d179d089.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vfslide1down.ll">vfslide1down.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32d -mattr=+v,+zvfh,+zve64d,+d -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

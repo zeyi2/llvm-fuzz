@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_FPTRUNC s32</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_FPTRUNC s32</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-5d426e15ee-20261204-035816.html">explore-5d426e15ee-20261204-035816</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_FPTRUNC s32 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 933 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">short-forward-branch-opt-with-branch-with-immediates_48_uge.b3a2520dc5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/short-forward-branch-opt-with-branch-with-immediates_48_uge.ll">short-forward-branch-opt-with-branch-with-immediates_48_uge.ll</a><span class="dim">)</span> @branch_with_immSFB_ashri via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32 -mattr=+v -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global bfloat
+
+define i32 @branch_with_immSFB_ashri(i32 %a, i32 %b, i32 %c, i32 %d, i32 %e) {
+entry:
+  %LGV = load bfloat, ptr @G.1, align 2
+  %x = icmp uge i32 %d, 10011
+  %ashri = ashr i32 %a, 11
+  %sel = select i1 %x, i32 %ashri, i32 %c
+  %B = frem bfloat 4.200000e+01, %LGV
+  store bfloat %B, ptr @G.1, align 2
+  ret i32 %sel
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -verify-machineinstrs -mtriple=riscv32 -mattr=+v -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -verify-machineinstrs -mtriple=riscv32 -mattr=+v -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %13:_(bf16) = G_FPTRUNC %16:_(s32) (in function: branch_with_immSFB_ashri)
+warning: Instruction selection used fallback path for branch_with_immSFB_ashri</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">add-imm64-to-sub.06e68280f0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/add-imm64-to-sub.ll">add-imm64-to-sub.ll</a><span class="dim">)</span></td><td class="l">add_both_const_anchored</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zbb,+zbs,+f,+zicond -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-reduction-int.5aa3e74b7b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-reduction-int.ll">fixed-vectors-reduction-int.ll</a><span class="dim">)</span></td><td class="l">vreduce_or_v16i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m,+v,+d,+zvfh -O0</code></td></tr><tr><td class="l">short-forward-branch-opt-with-branch-with-immediates_48_uge.b3a2520dc5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/short-forward-branch-opt-with-branch-with-immediates_48_uge.ll">short-forward-branch-opt-with-branch-with-immediates_48_uge.ll</a><span class="dim">)</span></td><td class="l">branch_with_immSFB_ashri</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32 -mattr=+v -O1</code></td></tr><tr><td class="l">sifive_sf_mm_e4m3_e4m3.7a29f7705a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/sifive_sf_mm_e4m3_e4m3.ll">sifive_sf_mm_e4m3_e4m3.ll</a><span class="dim">)</span></td><td class="l">test_sf_mm_e4m3_e4m3_w4_u8m8_u8m8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xsfmm32a8f,+c,+zcb -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

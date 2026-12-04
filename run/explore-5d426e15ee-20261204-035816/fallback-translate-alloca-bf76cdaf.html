@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: alloca</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: alloca</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-5d426e15ee-20261204-035816.html">explore-5d426e15ee-20261204-035816</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: alloca <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 4 configs, 4 test files, 11 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">calling-conv-ilp32-ilp32f-ilp32d-common.fa487ff5ce.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/calling-conv-ilp32-ilp32f-ilp32d-common.ll">calling-conv-ilp32-ilp32f-ilp32d-common.ll</a><span class="dim">)</span> @caller_large_struct_ret via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32f -verify-machineinstrs -mattr=+zdinx -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">%struct.large = type { i32, i32, i32, i32 }
+
+; Function Attrs: nounwind
+declare void @callee_large_struct_ret(ptr noalias sret(%struct.large)) #0
+
+; Function Attrs: nounwind
+define i32 @caller_large_struct_ret() #0 {
+  %1 = alloca %struct.large, align 8
+  call void @callee_large_struct_ret(ptr sret(%struct.large) %1)
+  %2 = load i32, ptr %1, align 4
+  %3 = getelementptr inbounds %struct.large, ptr %1, i32 0, i32 3
+  %4 = load i32, ptr %3, align 4
+  %5 = add i32 %2, %4
+  %B = add i32 %2, %4
+  store i32 %B, ptr poison, align 4
+  ret i32 %5
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi ilp32f -verify-machineinstrs -mattr=+zdinx -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi ilp32f -verify-machineinstrs -mattr=+zdinx -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: alloca: &#x27;  %1 = alloca %struct.large, align 8&#x27; (in function: caller_large_struct_ret)
+warning: Instruction selection used fallback path for caller_large_struct_ret</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">calling-conv-ilp32-ilp32f-ilp32d-common.fa487ff5ce.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/calling-conv-ilp32-ilp32f-ilp32d-common.ll">calling-conv-ilp32-ilp32f-ilp32d-common.ll</a><span class="dim">)</span></td><td class="l">caller_large_struct_ret</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32f -verify-machineinstrs -mattr=+zdinx -O2</code></td></tr><tr><td class="l">calling-conv-ilp32e.58ad0528df.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/calling-conv-ilp32e.ll">calling-conv-ilp32e.ll</a><span class="dim">)</span></td><td class="l">caller_large_struct</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32e -frame-pointer=all -verify-machineinstrs -mattr=+zhinx,+a -O3</code></td></tr><tr><td class="l">calling-conv-ilp32e.58ad0528df.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/calling-conv-ilp32e.ll">calling-conv-ilp32e.ll</a><span class="dim">)</span></td><td class="l">caller_large_struct_ret</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32e -frame-pointer=all -verify-machineinstrs -mattr=+zhinx,+a -O3</code></td></tr><tr><td class="l">calling-conv-lp64-lp64f-lp64d-common.e159ca67e5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/calling-conv-lp64-lp64f-lp64d-common.ll">calling-conv-lp64-lp64f-lp64d-common.ll</a><span class="dim">)</span></td><td class="l">caller_large_struct_ret</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O1</code></td></tr><tr><td class="l">ipra.bf7e49501c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/ipra.ll">ipra.ll</a><span class="dim">)</span></td><td class="l">foobar</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -frame-pointer=all -enable-ipra -mattr=+zdinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

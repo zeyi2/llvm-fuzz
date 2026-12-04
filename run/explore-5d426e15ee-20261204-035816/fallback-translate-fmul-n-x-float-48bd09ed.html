@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: fmul &lt;N x float&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: fmul &lt;N x float&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-5d426e15ee-20261204-035816.html">explore-5d426e15ee-20261204-035816</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: fmul &lt;N x float&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 16 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-convert.3aee566fc6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span> @fcvt_si_h via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx,+c -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global &lt;4 x float&gt;
+
+; Function Attrs: nounwind
+define i16 @fcvt_si_h(half %a) #0 {
+  %B = fmul &lt;4 x float&gt; splat (float 4.200000e+01), splat (float 4.200000e+01)
+  %1 = fptosi half %a to i16
+  store &lt;4 x float&gt; %B, ptr @G.1, align 16
+  ret i16 %1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx,+c -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx,+c -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: fmul: &#x27;  %B = fmul &lt;4 x float&gt; splat (float 4.200000e+01), splat (float 4.200000e+01)&#x27; (in function: fcvt_si_h)
+warning: Instruction selection used fallback path for fcvt_si_h</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">half-convert.3aee566fc6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span></td><td class="l">fcvt_si_h</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx,+c -O1</code></td></tr><tr><td class="l">rv64-float-convert.0343903457.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rv64-float-convert.ll">rv64-float-convert.ll</a><span class="dim">)</span></td><td class="l">fptoui_sat_f32_to_i128</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64 -verify-machineinstrs -mattr=+zhinx,+c -O3</code></td></tr><tr><td class="l">zilsd.66fb51663b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l">select_f64</td><td class="l"><code>-mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+zfinx -O1 -code-model=medium -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: select: G_INSERT_VECTOR_ELT &lt;vscale x N x bf16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: select: G_INSERT_VECTOR_ELT &lt;vscale x N x bf16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">select: G_INSERT_VECTOR_ELT &lt;vscale x N x bf16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 47 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vfnmadd-sdnode.81da4ad7d7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/vfnmadd-sdnode.ll">vfnmadd-sdnode.ll</a><span class="dim">)</span> @vfnmsub_vv_nxv32bf16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+zvfbfwma,+v -O3 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global bfloat
+
+define &lt;vscale x 32 x bfloat&gt; @vfnmsub_vv_nxv32bf16(&lt;vscale x 32 x bfloat&gt; %va, &lt;vscale x 32 x bfloat&gt; %vb, &lt;vscale x 32 x bfloat&gt; %vc) {
+  %LGV = load bfloat, ptr @G, align 2
+  %I = insertelement &lt;vscale x 32 x bfloat&gt; %vc, bfloat %LGV, i8 42
+  ret &lt;vscale x 32 x bfloat&gt; %I
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+zvfbfwma,+v -O3 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+zvfbfwma,+v -O3 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: cannot select: %6:vrb(&lt;vscale x 32 x bf16&gt;) = G_INSERT_VECTOR_ELT %2:vrb, %4:gprb(bf16), %7:gprb(i32) (in function: vfnmsub_vv_nxv32bf16)
+warning: Instruction selection used fallback path for vfnmsub_vv_nxv32bf16</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vfnmadd-sdnode.81da4ad7d7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/vfnmadd-sdnode.ll">vfnmadd-sdnode.ll</a><span class="dim">)</span></td><td class="l">vfnmsub_vv_nxv32bf16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+zvfbfwma,+v -O3 -code-model=medium</code></td></tr><tr><td class="l">vfrec7-bf.afdd39a0c2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/vfrec7-bf.ll">vfrec7-bf.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vfrec7_v_nxv32bf16_nxv32bf16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32d -mattr=+v,+experimental-zvfbfa -O1</code></td></tr><tr><td class="l">vmfle-bf.ea27217731.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/vmfle-bf.ll">vmfle-bf.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vmfle_mask_vv_nxv16bf16_nxv16bf16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32d -mattr=+experimental-zvfbfa -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

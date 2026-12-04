@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: shufflevector &lt;N x i64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: shufflevector &lt;N x i64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: shufflevector &lt;N x i64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 4 configs, 3 test files, 12 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-shuffle-exact-vlen.34dbff4590.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-shuffle-exact-vlen.ll">fixed-vectors-shuffle-exact-vlen.ll</a><span class="dim">)</span> @m2_splat_in_chunks via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.5 = external global &lt;4 x i64&gt;
+
+; Function Attrs: vscale_range(2,2)
+define &lt;4 x i64&gt; @m2_splat_in_chunks(&lt;4 x i64&gt; %v1) #0 {
+  %res = shufflevector &lt;4 x i64&gt; %v1, &lt;4 x i64&gt; poison, &lt;4 x i32&gt; &lt;i32 0, i32 0, i32 2, i32 2&gt;
+  %I = insertelement &lt;4 x i64&gt; %v1, i64 -1, i16 32767
+  store &lt;4 x i64&gt; %I, ptr @G.5, align 32
+  ret &lt;4 x i64&gt; %res
+}
+
+attributes #0 = { vscale_range(2,2) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: shufflevector: &#x27;  %res = shufflevector &lt;4 x i64&gt; %v1, &lt;4 x i64&gt; poison, &lt;4 x i32&gt; &lt;i32 0, i32 0, i32 2, i32 2&gt;&#x27; (in function: m2_splat_in_chunks)
+warning: Instruction selection used fallback path for m2_splat_in_chunks</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-intrinsics-strict.63d773702f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/double-intrinsics-strict.ll">double-intrinsics-strict.ll</a><span class="dim">)</span></td><td class="l">lrint_f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -disable-strictnode-mutation -target-abi=lp64 -mattr=+zdinx,+zicsr -O1</code></td></tr><tr><td class="l">double-intrinsics-strict.da06999f90.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/double-intrinsics-strict.ll">double-intrinsics-strict.ll</a><span class="dim">)</span></td><td class="l">sinh_f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -disable-strictnode-mutation -mattr=+zbb,+zdinx -O3</code></td></tr><tr><td class="l">fixed-vectors-shuffle-exact-vlen.34dbff4590.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-shuffle-exact-vlen.ll">fixed-vectors-shuffle-exact-vlen.ll</a><span class="dim">)</span></td><td class="l">m2_splat_in_chunks</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O1</code></td></tr><tr><td class="l">fixed-vectors-shuffle-exact-vlen.34dbff4590.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-shuffle-exact-vlen.ll">fixed-vectors-shuffle-exact-vlen.ll</a><span class="dim">)</span></td><td class="l">m2_pair_swap_vl4</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O1</code></td></tr><tr><td class="l">fixed-vectors-shuffle-exact-vlen.34dbff4590.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-shuffle-exact-vlen.ll">fixed-vectors-shuffle-exact-vlen.ll</a><span class="dim">)</span></td><td class="l">shuffle_3_input_vectors</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O1</code></td></tr><tr><td class="l">tls-models.b835ef819b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/tls-models.ll">tls-models.ll</a><span class="dim">)</span></td><td class="l">f2</td><td class="l"><code>-mtriple=riscv32 -mattr=+zhinx -O2 -code-model=medium -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

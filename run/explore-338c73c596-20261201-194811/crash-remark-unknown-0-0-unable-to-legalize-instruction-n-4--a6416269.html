@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;4 x f32&gt;) = G_LOAD N:_(p0) :: (dereferenceable load (&lt;4 x f32&gt;) from @G.6)</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;4 x f32&gt;) = G_LOAD N:_(p0) :: (dereferenceable load (&lt;4 x f32&gt;) from @G.6)</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;4 x f32&gt;) = G_LOAD N:_(p0) :: (dereferenceable load (&lt;4 x f32&gt;) from @G.6) <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zext-with-load-is-free.1ae3b0ba.f20d25fc.e181ee97.ea8daa4bbd.ll <span class="dim">(mutant of</span> zext-with-load-is-free.1ae3b0ba.f20d25fc.e181ee97.ll<span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvbb,+zve64d,+zfh,+m -O2 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@bytes = dso_local global [5 x i8] zeroinitializer, align 1
+@shorts = dso_local global [5 x i16] zeroinitializer, align 2
+@G = global i1 true
+@G.1 = global float f0x7F7FFFFF
+@G.2 = global half 0.000000e+00
+@G.3 = global i1 true
+@G.4 = global double +inf
+@G.5 = global half +qnan
+@G.6 = global &lt;4 x float&gt; splat (float +qnan)
+@G.7 = global i64 -9223372036854775808
+@G.8 = global i64 0
+
+; Function Attrs: nounwind
+define dso_local i32 @test_zext_i8() #0 {
+entry:
+  %A = alloca half, align 2
+  store half poison, ptr %A, align 2
+  %0 = load i8, ptr @bytes, align 1
+  %cmp = icmp eq i8 %0, -120
+  %1 = load i8, ptr getelementptr inbounds ([5 x i8], ptr @bytes, i32 0, i32 1), align 1
+  %cmp3 = icmp eq i8 %1, 7
+  %or.cond = and i1 %cmp, %cmp3
+  br i1 %or.cond, label %if.end, label %if.then
+
+if.then:                                          ; preds = %entry
+  %LGV2 = load half, ptr @G.5, align 2
+  %E = extractelement &lt;4 x float&gt; zeroinitializer, i1 %cmp3
+  %B = fdiv half 6.550400e+04, %LGV2
+  %C = fcmp olt float %E, %E
+  store float %E, ptr @G.1, align 4
+  store i1 %C, ptr @G, align 1
+  store half %B, ptr %A, align 2
+  br i1 %cmp3, label %T7, label %F8
+
+BB6:                                              ; preds = %F8, %T7
+  ret i32 1
+
+if.end:                                           ; preds = %entry
+  %LGV = load i1, ptr @G, align 1
+  %C1 = icmp sle i1 %LGV, true
+  br i1 %C1, label %T, label %F
+
+BB:                                               ; preds = %T
+  ret i32 0
+
+T:                                                ; preds = %if.end
+  %LGV3 = load &lt;4 x float&gt;, ptr @G.6, align 16
+  %B4 = frem &lt;4 x float&gt; splat (float 1.401300e-45), %LGV3
+  store &lt;4 x float&gt; %B4, ptr %A, align 16
+  br label %BB
+
+F:                                                ; preds = %if.end
+  %C5 = icmp ugt i32 0, 65536
+  store i1 %C5, ptr @G, align 1
+  ret i32 1
+
+T7:                                               ; preds = %if.then
+  br label %BB6
+
+F8:                                               ; preds = %if.then
+  br label %BB6
+}
+
+; Function Attrs: nounwind
+define dso_local i32 @test_zext_i16() #0 {
+entry:
+  %LGV2 = load i64, ptr @G.7, align 4
+  %B6 = urem i64 %LGV2, %LGV2
+  %B = srem i64 %B6, %LGV2
+  %LGV = load half, ptr @G.2, align 2
+  %0 = load i16, ptr @shorts, align 2
+  %cmp = icmp eq i16 %0, -120
+  %C = fcmp false half 4.200000e+01, %LGV
+  %or.cond = and i1 %cmp, %C
+  store i64 %B, ptr @G.8, align 4
+  br i1 %or.cond, label %if.end, label %if.then
+
+if.then:                                          ; preds = %entry
+  %LGV1 = load double, ptr @G.4, align 8
+  %B4 = xor i1 %cmp, true
+  %C2 = fcmp ord double f0x7FEFFFFFFFFFFFFF, %LGV1
+  store i1 %C2, ptr @G.3, align 1
+  store i1 %B4, ptr @G.3, align 1
+  ret i32 1
+
+if.end:                                           ; preds = %entry
+  %C3 = icmp eq i8 1, 42
+  store i1 %C3, ptr @G.3, align 1
+  ret i32 0
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvbb,+zve64d,+zfh,+m -O2 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvbb,+zve64d,+zfh,+m -O2 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %33:_(&lt;4 x f32&gt;) = G_LOAD %34:_(p0) :: (dereferenceable load (&lt;4 x f32&gt;) from @G.6) (in function: test_zext_i8)
+warning: Instruction selection used fallback path for test_zext_i8
+Unhandled predicate
+UNREACHABLE executed at /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVInstructionSelector.cpp:2343!
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvbb,+zve64d,+zfh,+m -O2 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@test_zext_i16&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000556edaa7292b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000556edaa6f901 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000556edaa733ab
+3  libc.so.6 0x00007f005f445330
+4  libc.so.6 0x00007f005f49ebec pthread_kill + 284
+5  libc.so.6 0x00007f005f44527e gsignal + 30
+6  libc.so.6 0x00007f005f4288ff abort + 223
+7  llc       0x0000556eda9cb1ef
+8  llc       0x0000556ed90e07ae
+9  llc       0x0000556ed90d47b6
+10 llc       0x0000556edb36d6f7 llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 1255
+11 llc       0x0000556edb36ee91 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+12 llc       0x0000556ed96e51f1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+13 llc       0x0000556ed9c86f27 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+14 llc       0x0000556ed9c8f442 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+15 llc       0x0000556ed9c87cd0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+16 llc       0x0000556ed8ed5a09
+17 llc       0x0000556ed8ed2b93 main + 1747
+18 libc.so.6 0x00007f005f42a1ca
+19 libc.so.6 0x00007f005f42a28b __libc_start_main + 139
+20 llc       0x0000556ed8ed1ca5 _start + 37</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">zext-with-load-is-free.1ae3b0ba.f20d25fc.e181ee97.7d584cd744.ll <span class="dim">(mutant of</span> zext-with-load-is-free.1ae3b0ba.f20d25fc.e181ee97.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zve64d,+zfh -O3</code></td></tr><tr><td class="l">zext-with-load-is-free.1ae3b0ba.f20d25fc.e181ee97.ea8daa4bbd.ll <span class="dim">(mutant of</span> zext-with-load-is-free.1ae3b0ba.f20d25fc.e181ee97.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvbb,+zve64d,+zfh,+m -O2 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

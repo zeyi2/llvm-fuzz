@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;8 x i8&gt;) = G_SHUFFLE_VECTOR N:_(&lt;8 x i8&gt;), N:_, shufflemask(undef, undef, undef, undef, undef, undef, undef, undef)</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;8 x i8&gt;) = G_SHUFFLE_VECTOR N:_(&lt;8 x i8&gt;), N:_, shufflemask(undef, undef, undef, undef, undef, undef, undef, undef)</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;8 x i8&gt;) = G_SHUFFLE_VECTOR N:_(&lt;8 x i8&gt;), N:_, shufflemask(undef, undef, undef, undef, undef, undef, undef, undef) <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsplats-bf16.3087b1a5ab.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vsplats-bf16.ll">vsplats-bf16.ll</a><span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64d -verify-machineinstrs -mattr=+f,+d,+zfbfmin,+zvfbfmin,+v,+zvfh -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global i64 -9223372036854775808
+
+declare &lt;vscale x 8 x bfloat&gt; @vsplat_nxv8bf16(bfloat)
+
+define &lt;vscale x 8 x bfloat&gt; @vsplat_zero_nxv8bf16() {
+  %S = shufflevector &lt;8 x i8&gt; splat (i8 42), &lt;8 x i8&gt; splat (i8 -1), &lt;8 x i32&gt; poison
+  store &lt;8 x i8&gt; %S, ptr poison, align 8
+  ret &lt;vscale x 8 x bfloat&gt; zeroinitializer
+}
+
+define &lt;vscale x 8 x bfloat&gt; @vsplat_negzero_nxv8bf16() {
+  %A = alloca i64, align 8
+  store i64 poison, ptr %A, align 4
+  %LGV = load i64, ptr @G, align 4
+  %B = lshr i64 42, %LGV
+  store i64 %B, ptr %A, align 4
+  ret &lt;vscale x 8 x bfloat&gt; splat (bfloat -0.000000e+00)
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi lp64d -verify-machineinstrs -mattr=+f,+d,+zfbfmin,+zvfbfmin,+v,+zvfh -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi lp64d -verify-machineinstrs -mattr=+f,+d,+zfbfmin,+zvfbfmin,+v,+zvfh -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %0:_(&lt;8 x i8&gt;) = G_SHUFFLE_VECTOR %1:_(&lt;8 x i8&gt;), %3:_, shufflemask(undef, undef, undef, undef, undef, undef, undef, undef) (in function: vsplat_zero_nxv8bf16)
+warning: Instruction selection used fallback path for vsplat_zero_nxv8bf16
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -target-abi lp64d -verify-machineinstrs -mattr=+f,+d,+zfbfmin,+zvfbfmin,+v,+zvfh -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@vsplat_negzero_nxv8bf16&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000560944b89d1b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000560944b86cf1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000560944b8a79b
+3  libc.so.6 0x00007f332f645330
+4  llc       0x000056094550e045 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x0000560945486dee llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x0000560945487801 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x00005609437f9231 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x0000560943d9af87 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x0000560943da34a2 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x0000560943d9bd30 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x0000560942fe8789
+12 llc       0x0000560942fe5913 main + 1747
+13 libc.so.6 0x00007f332f62a1ca
+14 libc.so.6 0x00007f332f62a28b __libc_start_main + 139
+15 llc       0x0000560942fe4a25 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vsplats-bf16.3087b1a5ab.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vsplats-bf16.ll">vsplats-bf16.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -target-abi lp64d -verify-machineinstrs -mattr=+f,+d,+zfbfmin,+zvfbfmin,+v,+zvfh -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

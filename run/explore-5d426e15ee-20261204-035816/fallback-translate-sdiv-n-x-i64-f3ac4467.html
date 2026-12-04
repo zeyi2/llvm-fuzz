@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: sdiv &lt;N x i64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: sdiv &lt;N x i64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-5d426e15ee-20261204-035816.html">explore-5d426e15ee-20261204-035816</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: sdiv &lt;N x i64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 8 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">disable-tail-calls.44efdc7085.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/disable-tail-calls.ll">disable-tail-calls.ll</a><span class="dim">)</span> @caller3 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32-unknown-elf -disable-tail-calls -mattr=+zfinx -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global &lt;2 x i64&gt;
+
+define i32 @caller3(i32 %a) {
+entry:
+  %B = sdiv &lt;2 x i64&gt; splat (i64 4294967296), splat (i64 42)
+  %call = tail call i32 @callee(i32 %a)
+  store &lt;2 x i64&gt; %B, ptr @G.1, align 16
+  ret i32 %call
+}
+
+declare i32 @callee(i32)
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32-unknown-elf -disable-tail-calls -mattr=+zfinx -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32-unknown-elf -disable-tail-calls -mattr=+zfinx -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: sdiv: &#x27;  %B = sdiv &lt;2 x i64&gt; splat (i64 4294967296), splat (i64 42)&#x27; (in function: caller3)
+warning: Instruction selection used fallback path for caller3</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abds-neg.22b9bfefa7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/abds-neg.ll">abds-neg.ll</a><span class="dim">)</span></td><td class="l">abd_subnsw_i32</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+zfinx,+zdinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">disable-tail-calls.44efdc7085.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/disable-tail-calls.ll">disable-tail-calls.ll</a><span class="dim">)</span></td><td class="l">caller3</td><td class="l"><code>-mtriple=riscv32-unknown-elf -disable-tail-calls -mattr=+zfinx -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">double-imm.342dc64073.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/double-imm.ll">double-imm.ll</a><span class="dim">)</span></td><td class="l">negzero_sel</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zdinx -O2</code></td></tr><tr><td class="l">rv32zksed-intrinsic.185e5172d4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rv32zksed-intrinsic.ll">rv32zksed-intrinsic.ll</a><span class="dim">)</span></td><td class="l">sm4ed_i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zksed,+zbb,+zfinx -O0</code></td></tr><tr><td class="l">xandesvsinload-vlnu8.b08005f6e1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/xandesvsinload-vlnu8.ll">xandesvsinload-vlnu8.ll</a><span class="dim">)</span></td><td class="l">intrinsic_nds_vlnu_v_nxv2i8_nxv2i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zve64x,+xandesvsintload,+zhinx,+m -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

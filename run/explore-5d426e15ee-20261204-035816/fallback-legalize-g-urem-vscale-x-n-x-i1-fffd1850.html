@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_UREM &lt;vscale x N x i1&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_UREM &lt;vscale x N x i1&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-5d426e15ee-20261204-035816.html">explore-5d426e15ee-20261204-035816</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_UREM &lt;vscale x N x i1&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 21 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vadc.f29e85c904.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vadc.ll">vadc.ll</a><span class="dim">)</span> @intrinsic_vadc_vim_nxv4i8_nxv4i8_i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O1 -code-model=small</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define &lt;vscale x 4 x i8&gt; @intrinsic_vadc_vim_nxv4i8_nxv4i8_i8(&lt;vscale x 4 x i8&gt; %0, &lt;vscale x 4 x i1&gt; %1, i64 %2) #0 {
+entry:
+  %B = urem &lt;vscale x 4 x i1&gt; %1, zeroinitializer
+  %a = call &lt;vscale x 4 x i8&gt; @llvm.riscv.vadc.nxv4i8.i8.i64(&lt;vscale x 4 x i8&gt; poison, &lt;vscale x 4 x i8&gt; %0, i8 -9, &lt;vscale x 4 x i1&gt; %B, i64 %2)
+  ret &lt;vscale x 4 x i8&gt; %a
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 4 x i8&gt; @llvm.riscv.vadc.nxv4i8.i8.i64(&lt;vscale x 4 x i8&gt;, &lt;vscale x 4 x i8&gt;, i8, &lt;vscale x 4 x i1&gt;, i64) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v -O1 -code-model=small -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v -O1 -code-model=small -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %5:_(&lt;vscale x 4 x i1&gt;) = G_UREM %1:_, %3:_ (in function: intrinsic_vadc_vim_nxv4i8_nxv4i8_i8)
+warning: Instruction selection used fallback path for intrinsic_vadc_vim_nxv4i8_nxv4i8_i8</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vadc.f29e85c904.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vadc.ll">vadc.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vadc_vim_nxv4i8_nxv4i8_i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O1 -code-model=small</code></td></tr><tr><td class="l">vfadd.265972e73a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/GlobalISel/rvv/vfadd.ll">vfadd.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vfadd_mask_vv_nxv4f16_nxv4f16_nxv4f16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zfhmin,+zvfh -O2</code></td></tr><tr><td class="l">vmsbf.a96b934cac.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vmsbf.ll">vmsbf.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vmsbf_mask_m_nxv4i1_nxv4i1</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zicsr -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

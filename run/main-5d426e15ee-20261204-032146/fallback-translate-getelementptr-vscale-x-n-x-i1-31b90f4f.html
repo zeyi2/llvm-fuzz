@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x i1&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x i1&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../main-5d426e15ee-20261204-032146.html">main-5d426e15ee-20261204-032146</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x i1&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">9 in 7 configs, 4 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">extractelt-i1.87066926a3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/extractelt-i1.ll">extractelt-i1.ll</a><span class="dim">)</span> @extractelt_nxv8i1_idx0 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+v -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i64
+@G.1 = external global ptr
+
+; Function Attrs: nounwind
+define i1 @extractelt_nxv8i1_idx0(ptr %x) #0 {
+  %LGV = load i64, ptr @G, align 4
+  %a = load &lt;vscale x 8 x i8&gt;, ptr %x, align 8
+  %b = icmp eq &lt;vscale x 8 x i8&gt; %a, zeroinitializer
+  %G = getelementptr &lt;vscale x 8 x i1&gt;, ptr %x, i64 %LGV
+  %c = extractelement &lt;vscale x 8 x i1&gt; %b, i64 0
+  store ptr %G, ptr @G.1, align 8
+  ret i1 %c
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+v -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+v -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 8 x i1&gt;, ptr %x, i64 %LGV&#x27; (in function: extractelt_nxv8i1_idx0)
+warning: Instruction selection used fallback path for extractelt_nxv8i1_idx0</pre>
+<h4>Occurrences (9):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">extractelt-i1.87066926a3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/extractelt-i1.ll">extractelt-i1.ll</a><span class="dim">)</span></td><td class="l">extractelt_nxv8i1_idx0</td><td class="l"><code>-mtriple=riscv32 -mattr=+v -verify-machineinstrs</code></td></tr><tr><td class="l">extractelt-i1.cc2494e376.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/extractelt-i1.ll">extractelt-i1.ll</a><span class="dim">)</span></td><td class="l">extractelt_nxv8i1_idx0</td><td class="l"><code>-mtriple=riscv64 -mattr=+v -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-fp.4f6636e021.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/masked-load-fp.ll">masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_nxv1f32</td><td class="l"><code>-mtriple=riscv32 -mattr=+d,+zvfhmin,+zvfbfmin,+v -target-abi=ilp32d -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-fp.bd0c927da4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/masked-load-fp.ll">masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_nxv1f32</td><td class="l"><code>-mtriple=riscv32 -mattr=+d,+zvfh,+zvfbfmin,+v -target-abi=ilp32d -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-fp.d9f4dc7169.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/masked-load-fp.ll">masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_nxv1f32</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+zvfh,+zvfbfmin,+v -target-abi=lp64d -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-fp.e872ead449.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/masked-load-fp.ll">masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_nxv1f32</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+zvfhmin,+zvfbfmin,+v -target-abi=lp64d -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-int.413c6d6be6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/masked-load-int.ll">masked-load-int.ll</a><span class="dim">)</span></td><td class="l">masked_load_nxv1i16</td><td class="l"><code>-mtriple=riscv64 -mattr=+v -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-int.6eacf21338.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/masked-load-int.ll">masked-load-int.ll</a><span class="dim">)</span></td><td class="l">masked_load_nxv1i16</td><td class="l"><code>-mtriple=riscv32 -mattr=+v -verify-machineinstrs</code></td></tr><tr><td class="l">redundant-copy-from-tail-duplicate.ecd6d065ab.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/redundant-copy-from-tail-duplicate.ll">redundant-copy-from-tail-duplicate.ll</a><span class="dim">)</span></td><td class="l">sum</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

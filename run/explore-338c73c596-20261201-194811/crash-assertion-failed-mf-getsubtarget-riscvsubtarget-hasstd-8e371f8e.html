@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (MF.getSubtarget&lt;RISCVSubtarget&gt;().hasStdExtD()), function getInstrMapping, file RISCVRegisterBankInfo.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (MF.getSubtarget&lt;RISCVSubtarget&gt;().hasStdExtD()), function getInstrMapping, file RISCVRegisterBankInfo.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (MF.getSubtarget&lt;RISCVSubtarget&gt;().hasStdExtD()), function getInstrMapping, file RISCVRegisterBankInfo.cpp <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 2 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">sf_vfexp32e.67375a05f9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/sf_vfexp32e.ll">sf_vfexp32e.ll</a><span class="dim">)</span> @intrinsic_sf_vfexp_mask_v_nxv4f32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xsfvfexp32e,+zicond -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+
+; Function Attrs: nounwind
+define &lt;vscale x 4 x float&gt; @intrinsic_sf_vfexp_mask_v_nxv4f32(&lt;vscale x 4 x float&gt; %0, &lt;vscale x 4 x float&gt; %1, &lt;vscale x 4 x i1&gt; %m, i32 %2) #0 {
+entry:
+  %LGV = load i1, ptr @G, align 1
+  br i1 %LGV, label %T, label %F
+
+BB:                                               ; preds = %T
+  %a = call &lt;vscale x 4 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv4f32.i32(&lt;vscale x 4 x float&gt; %0, &lt;vscale x 4 x float&gt; %1, &lt;vscale x 4 x i1&gt; %m, i32 %2, i32 0)
+  ret &lt;vscale x 4 x float&gt; %a
+
+T:                                                ; preds = %entry
+  br label %BB
+
+F:                                                ; preds = %entry
+  ret &lt;vscale x 4 x float&gt; splat (float 1.401300e-45)
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 4 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv4f32.i32(&lt;vscale x 4 x float&gt;, &lt;vscale x 4 x float&gt;, &lt;vscale x 4 x i1&gt;, i32, i32 immarg) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+xsfvfexp32e,+zicond -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+xsfvfexp32e,+zicond -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVRegisterBankInfo.cpp:610: virtual const RegisterBankInfo::InstructionMapping &amp;llvm::RISCVRegisterBankInfo::getInstrMapping(const MachineInstr &amp;) const: Assertion `MF.getSubtarget&lt;RISCVSubtarget&gt;().hasStdExtD()&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -verify-machineinstrs -mattr=+xsfvfexp32e,+zicond -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;RegBankSelect&#x27; on function &#x27;@intrinsic_sf_vfexp_mask_v_nxv4f32&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x00005643f698092b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x00005643f697d901 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x00005643f69813ab
+3  libc.so.6 0x00007f64a2045330
+4  libc.so.6 0x00007f64a209ebec pthread_kill + 284
+5  libc.so.6 0x00007f64a204527e gsignal + 30
+6  libc.so.6 0x00007f64a20288ff abort + 223
+7  libc.so.6 0x00007f64a202881b
+8  libc.so.6 0x00007f64a203b517
+9  llc       0x00005643f505e3cd
+10 llc       0x00005643f72fd6a7
+11 llc       0x00005643f72fcac5 llvm::RegBankSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 197
+12 llc       0x00005643f55f31f1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+13 llc       0x00005643f5b94f27 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+14 llc       0x00005643f5b9d442 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+15 llc       0x00005643f5b95cd0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+16 llc       0x00005643f4de3a09
+17 llc       0x00005643f4de0b93 main + 1747
+18 libc.so.6 0x00007f64a202a1ca
+19 libc.so.6 0x00007f64a202a28b __libc_start_main + 139
+20 llc       0x00005643f4ddfca5 _start + 37</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">sf_vfexp32e.67375a05f9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/sf_vfexp32e.ll">sf_vfexp32e.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xsfvfexp32e,+zicond -O3</code></td></tr><tr><td class="l">sf_vfexpa.e84c6b8d9b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/sf_vfexpa.ll">sf_vfexpa.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64f,+zvfh,+xsfvfexpa,+zve32x -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

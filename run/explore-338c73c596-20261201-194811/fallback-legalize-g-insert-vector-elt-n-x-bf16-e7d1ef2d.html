@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x bf16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x bf16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_INSERT_VECTOR_ELT &lt;N x bf16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 4 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vfmul-sdnode.2d7704d6f7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmul-sdnode.ll">fixed-vectors-vfmul-sdnode.ll</a><span class="dim">)</span> @vfmul_vv_v32bf16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zicond -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global bfloat
+@G.1 = external global i64
+
+define &lt;32 x bfloat&gt; @vfmul_vv_v32bf16(&lt;32 x bfloat&gt; %va, &lt;32 x bfloat&gt; %vb) {
+  %LGV1 = load i64, ptr @G.1, align 4
+  %LGV = load bfloat, ptr @G, align 2
+  %vc = fmul &lt;32 x bfloat&gt; %va, %vb
+  %I = insertelement &lt;32 x bfloat&gt; %vc, bfloat %LGV, i64 %LGV1
+  ret &lt;32 x bfloat&gt; %I
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zicond -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zicond -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %130:_(&lt;32 x bf16&gt;) = G_INSERT_VECTOR_ELT %129:_, %127:_(bf16), %125:_(i64) (in function: vfmul_vv_v32bf16)
+warning: Instruction selection used fallback path for vfmul_vv_v32bf16</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-interleave-store.6f96febe6b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-interleave-store.ll">fixed-vectors-interleave-store.ll</a><span class="dim">)</span></td><td class="l">vector_interleave_store_v8bf16_v4bf16</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+zvfhmin,+zvfbfmin -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-shuffle-deinterleave2.25b693e276.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-shuffle-deinterleave2.ll">fixed-vectors-shuffle-deinterleave2.ll</a><span class="dim">)</span></td><td class="l">vnsrl_0_bfloat_two_source</td><td class="l"><code>-mtriple=riscv64 -lower-interleaved-accesses=false -verify-machineinstrs -mattr=+f,+zvfh,+zvfbfmin,+zvl256b,+v -O2</code></td></tr><tr><td class="l">fixed-vectors-vfmul-sdnode.2d7704d6f7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmul-sdnode.ll">fixed-vectors-vfmul-sdnode.ll</a><span class="dim">)</span></td><td class="l">vfmul_vv_v32bf16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zicond -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

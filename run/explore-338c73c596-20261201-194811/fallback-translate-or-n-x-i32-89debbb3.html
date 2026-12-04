@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: or &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: or &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: or &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 2 test files, 5 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">atomic-rmw-minmax.bc07bb3aac.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/atomic-rmw-minmax.ll">atomic-rmw-minmax.ll</a><span class="dim">)</span> @atomicrmw_umin_i32_seq_cst via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+b,+zalrsc,+permissive-zalrsc,+a,+zihintpause,+zhinx -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i16
+@G.3 = external global &lt;4 x i32&gt;
+
+; Function Attrs: nounwind
+define i32 @atomicrmw_umin_i32_seq_cst(ptr %a, i32 %b) #0 {
+  %B3 = or &lt;4 x i32&gt; splat (i32 -2147483648), zeroinitializer
+  %LGV = load i16, ptr @G.2, align 2
+  %B = shl i16 %LGV, 32767
+  %1 = atomicrmw umin ptr %a, i32 %b seq_cst, align 4
+  store i16 %B, ptr poison, align 2
+  store &lt;4 x i32&gt; %B3, ptr @G.3, align 16
+  ret i32 %1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+b,+zalrsc,+permissive-zalrsc,+a,+zihintpause,+zhinx -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+b,+zalrsc,+permissive-zalrsc,+a,+zihintpause,+zhinx -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: or: &#x27;  %B3 = or &lt;4 x i32&gt; splat (i32 -2147483648), zeroinitializer&#x27; (in function: atomicrmw_umin_i32_seq_cst)
+warning: Instruction selection used fallback path for atomicrmw_umin_i32_seq_cst</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-rmw-minmax.bc07bb3aac.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/atomic-rmw-minmax.ll">atomic-rmw-minmax.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_umin_i32_seq_cst</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+b,+zalrsc,+permissive-zalrsc,+a,+zihintpause,+zhinx -O1</code></td></tr><tr><td class="l">double-intrinsics-strict.2dc1770264.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/double-intrinsics-strict.ll">double-intrinsics-strict.ll</a><span class="dim">)</span></td><td class="l">llround_f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -disable-strictnode-mutation -target-abi=lp64 -mattr=+zdinx,+a,+zvbb -O1</code></td></tr><tr><td class="l">double-intrinsics-strict.93cb70fa21.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/double-intrinsics-strict.ll">double-intrinsics-strict.ll</a><span class="dim">)</span></td><td class="l">ldexp_f64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -disable-strictnode-mutation -target-abi=ilp32 -mattr=+zdinx,+m,+zvbb -O2 -code-model=small</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

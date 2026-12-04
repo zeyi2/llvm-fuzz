@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: call llvm.umin.nxv1i64</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: call llvm.umin.nxv1i64</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: call llvm.umin.nxv1i64 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 6 configs, 1 test files, 1 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vminu-vp.e4e4c4a826.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vminu-vp.ll">vminu-vp.ll</a><span class="dim">)</span> @vminu_vv_nxv1i64_unmasked via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfa -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global double
+@G.1 = external global double
+@G.2 = external global i1
+
+define &lt;vscale x 1 x i64&gt; @vminu_vv_nxv1i64_unmasked(&lt;vscale x 1 x i64&gt; %va, &lt;vscale x 1 x i64&gt; %b, i32 zeroext %evl) {
+  %LGV1 = load double, ptr @G.1, align 8
+  %LGV = load double, ptr @G, align 8
+  %C = fcmp ogt double %LGV, %LGV1
+  %v = call &lt;vscale x 1 x i64&gt; @llvm.umin.nxv1i64(&lt;vscale x 1 x i64&gt; %va, &lt;vscale x 1 x i64&gt; %b)
+  store i1 %C, ptr @G.2, align 1
+  ret &lt;vscale x 1 x i64&gt; %v
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;vscale x 1 x i64&gt; @llvm.umin.nxv1i64(&lt;vscale x 1 x i64&gt;, &lt;vscale x 1 x i64&gt;) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfa -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfa -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: call llvm.umin.nxv1i64: &#x27;  %v = call &lt;vscale x 1 x i64&gt; @llvm.umin.nxv1i64(&lt;vscale x 1 x i64&gt; %va, &lt;vscale x 1 x i64&gt; %b)&#x27; (in function: vminu_vv_nxv1i64_unmasked)
+warning: Instruction selection used fallback path for vminu_vv_nxv1i64_unmasked</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vminu-vp.157112f9c8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vminu-vp.ll">vminu-vp.ll</a><span class="dim">)</span></td><td class="l">vminu_vx_nxv1i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v -O1</code></td></tr><tr><td class="l">vminu-vp.411c9d9c0b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vminu-vp.ll">vminu-vp.ll</a><span class="dim">)</span></td><td class="l">vminu_vv_nxv1i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+d -O2</code></td></tr><tr><td class="l">vminu-vp.7fa6ab311d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vminu-vp.ll">vminu-vp.ll</a><span class="dim">)</span></td><td class="l">vminu_vx_nxv1i64_unmasked</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O1 -code-model=small</code></td></tr><tr><td class="l">vminu-vp.83ca9eb754.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vminu-vp.ll">vminu-vp.ll</a><span class="dim">)</span></td><td class="l">vminu_vx_nxv1i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zbs -O0</code></td></tr><tr><td class="l">vminu-vp.dda2fb4d21.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vminu-vp.ll">vminu-vp.ll</a><span class="dim">)</span></td><td class="l">vminu_vv_nxv1i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zbkb,+zbs -O0</code></td></tr><tr><td class="l">vminu-vp.dda2fb4d21.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vminu-vp.ll">vminu-vp.ll</a><span class="dim">)</span></td><td class="l">vminu_vv_nxv1i64_unmasked</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zbkb,+zbs -O0</code></td></tr><tr><td class="l">vminu-vp.e4e4c4a826.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vminu-vp.ll">vminu-vp.ll</a><span class="dim">)</span></td><td class="l">vminu_vv_nxv1i64_unmasked</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfa -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

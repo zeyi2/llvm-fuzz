@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (hasVInstructions() &amp;&amp; &quot;Tried to get vector length without Zve or V extension support!&quot;), function getMinRVVVectorSizeInBits, file RISCVSubtarget.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (hasVInstructions() &amp;&amp; &quot;Tried to get vector length without Zve or V extension support!&quot;), function getMinRVVVectorSizeInBits, file RISCVSubtarget.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-338c73c596-20261201-194811.html">explore-338c73c596-20261201-194811</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (hasVInstructions() &amp;&amp; &quot;Tried to get vector length without Zve or V extension support!&quot;), function getMinRVVVectorSizeInBits, file RISCVSubtarget.cpp <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">known-never-zero.881e7c1794.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/known-never-zero.ll">known-never-zero.ll</a><span class="dim">)</span> @vscale_known_nonzero via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 338c73c596</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+@G.1 = external global i1
+@G.2 = external global i8
+
+define i32 @vscale_known_nonzero() {
+  %LGV = load i8, ptr @G.2, align 1
+  %x = call i32 @llvm.vscale.i32()
+  %B = udiv i32 %x, 0
+  %r = call i32 @llvm.cttz.i32(i32 %B, i1 false)
+  %C = icmp ugt i16 0, 256
+  store i1 %C, ptr @G, align 1
+  %C2 = icmp ule i8 -1, %LGV
+  store i1 %C2, ptr @G.1, align 1
+  ret i32 %r
+}
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i32 @llvm.cttz.i32(i32, i1 immarg) #0
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i32 @llvm.vscale.i32() #0
+
+attributes #0 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/RISCVSubtarget.cpp:213: unsigned int llvm::RISCVSubtarget::getMinRVVVectorSizeInBits() const: Assertion `hasVInstructions() &amp;&amp; &quot;Tried to get vector length without Zve or V extension support!&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -verify-machineinstrs -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;Legalizer&#x27; on function &#x27;@vscale_known_nonzero&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x00005590754c992b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x00005590754c6901 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x00005590754ca3ab
+3  libc.so.6 0x00007fdd07245330
+4  libc.so.6 0x00007fdd0729ebec pthread_kill + 284
+5  libc.so.6 0x00007fdd0724527e gsignal + 30
+6  libc.so.6 0x00007fdd072288ff abort + 223
+7  libc.so.6 0x00007fdd0722881b
+8  libc.so.6 0x00007fdd0723b517
+9  llc       0x0000559073a81f5a
+10 llc       0x0000559073b5dbec
+11 llc       0x0000559075dd805f llvm::LegalizerHelper::legalizeInstrStep(llvm::MachineInstr&amp;, llvm::LostDebugLocObserver&amp;) + 959
+12 llc       0x0000559075dcc119 llvm::legalizeMachineFunction(llvm::MachineFunction&amp;, llvm::LegalizerInfo const&amp;, llvm::ArrayRef&lt;llvm::GISelChangeObserver*&gt;, llvm::LostDebugLocObserver&amp;, llvm::MachineIRBuilder&amp;, llvm::LibcallLoweringInfo const*, llvm::GISelValueTracking*) + 1753
+13 llc       0x0000559075dcde60
+14 llc       0x0000559075dcda82 llvm::LegalizerLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 242
+15 llc       0x000055907413c1f1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+16 llc       0x00005590746ddf27 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+17 llc       0x00005590746e6442 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+18 llc       0x00005590746decd0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+19 llc       0x000055907392ca09
+20 llc       0x0000559073929b93 main + 1747
+21 libc.so.6 0x00007fdd0722a1ca
+22 libc.so.6 0x00007fdd0722a28b __libc_start_main + 139
+23 llc       0x0000559073928ca5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">known-never-zero.881e7c1794.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/338c73c59637375ec1c29b2258b6e17dcef4b120/llvm/test/CodeGen/RISCV/rvv/known-never-zero.ll">known-never-zero.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

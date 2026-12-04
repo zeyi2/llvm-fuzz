@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: alloca &lt;vscale x N x i1&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: alloca &lt;vscale x N x i1&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-5d426e15ee-20261204-035816.html">explore-5d426e15ee-20261204-035816</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: alloca &lt;vscale x N x i1&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 7 configs, 7 test files, 15 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vremu-sdnode.1406fb812f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vremu-sdnode.ll">vremu-sdnode.ll</a><span class="dim">)</span> @vremu_vv_nxv1i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zve64x,+zdinx -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;vscale x 1 x i64&gt; @vremu_vv_nxv1i64(&lt;vscale x 1 x i64&gt; %va, &lt;vscale x 1 x i64&gt; %vb) {
+  %A = alloca &lt;vscale x 1 x i1&gt;, align 1
+  store &lt;vscale x 1 x i1&gt; poison, ptr %A, align 1
+  %vc = urem &lt;vscale x 1 x i64&gt; %va, %vb
+  %C = icmp ule &lt;vscale x 1 x i64&gt; %vc, %vc
+  store &lt;vscale x 1 x i1&gt; %C, ptr %A, align 1
+  ret &lt;vscale x 1 x i64&gt; %vc
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zve64x,+zdinx -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zve64x,+zdinx -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: alloca: &#x27;  %A = alloca &lt;vscale x 1 x i1&gt;, align 1&#x27; (in function: vremu_vv_nxv1i64)
+warning: Instruction selection used fallback path for vremu_vv_nxv1i64</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abdu-neg.1276356b5c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/abdu-neg.ll">abdu-neg.ll</a><span class="dim">)</span></td><td class="l">abd_ext_i32</td><td class="l"><code>-mtriple=riscv32 -mattr=+zdinx,+zve32x -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">commutable-zvdot4a8i.d1e0b44947.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/commutable-zvdot4a8i.ll">commutable-zvdot4a8i.ll</a><span class="dim">)</span></td><td class="l">commutable_vdot4a_vv_masked</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zfinx,+zicsr -O3</code></td></tr><tr><td class="l">vaeskf2.6909c022.dcd2f99551.ll <span class="dim">(mutant of</span> vaeskf2.6909c022.ll<span class="dim">)</span></td><td class="l">intrinsic_vaeskf2_vi_nxv16i32_i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvkned,+zfinx,+zvbb,+zbkb -O2</code></td></tr><tr><td class="l">vdot4asu.c0ee9f93.b7c8d6c227.ll <span class="dim">(mutant of</span> vdot4asu.c0ee9f93.ll<span class="dim">)</span></td><td class="l">intrinsic_vdot4asu_vv_nxv8i32_nxv8i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zhinx -O2 -code-model=small</code></td></tr><tr><td class="l">vdot4au.90982c4e6b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vdot4au.ll">vdot4au.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vdot4au_vx_nxv2i32_i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zfinx,+zve32x -O1</code></td></tr><tr><td class="l">vrem-sdnode.094c7d22c7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vrem-sdnode.ll">vrem-sdnode.ll</a><span class="dim">)</span></td><td class="l">vrem_vi_nxv16i16_0</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zve64x,+zdinx,+zicond -O1 -code-model=small</code></td></tr><tr><td class="l">vremu-sdnode.1406fb812f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vremu-sdnode.ll">vremu-sdnode.ll</a><span class="dim">)</span></td><td class="l">vremu_vv_nxv1i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zve64x,+zdinx -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

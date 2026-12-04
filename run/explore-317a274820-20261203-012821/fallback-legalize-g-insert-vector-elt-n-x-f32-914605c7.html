@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x f32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x f32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_INSERT_VECTOR_ELT &lt;N x f32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 451 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-fcmp.1b0d34532f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/half-fcmp.ll">half-fcmp.ll</a><span class="dim">)</span> @fcmp_ule via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32f -mattr=+zfh,+zicsr,+d -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global i16
+@G.4 = external global &lt;4 x float&gt;
+
+; Function Attrs: nounwind
+define i32 @fcmp_ule(half %a, half %b) #0 {
+  %LGV = load i16, ptr @G.3, align 2
+  %I = insertelement &lt;4 x float&gt; zeroinitializer, float +inf, i16 %LGV
+  %1 = fcmp ule half %a, %b
+  %2 = zext i1 %1 to i32
+  store &lt;4 x float&gt; %I, ptr @G.4, align 16
+  ret i32 %2
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -target-abi ilp32f -mattr=+zfh,+zicsr,+d -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -target-abi ilp32f -mattr=+zfh,+zicsr,+d -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %4:_(&lt;4 x f32&gt;) = G_INSERT_VECTOR_ELT %5:_, %7:_(f32), %8:_(i32) (in function: fcmp_ule)
+warning: Instruction selection used fallback path for fcmp_ule</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-bitextract.475aa0058b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-bitextract.ll">fixed-vectors-bitextract.ll</a><span class="dim">)</span></td><td class="l">test_bitextract_v2f32</td><td class="l"><code>-mtriple=riscv64 -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-fp2i-sat.ac96d86ace.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp2i-sat.ll">fixed-vectors-fp2i-sat.ll</a><span class="dim">)</span></td><td class="l">fp2ui_v8f32_v8i32</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+v,+zvfh,+f,+d -O1</code></td></tr><tr><td class="l">half-fcmp.1b0d34532f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/half-fcmp.ll">half-fcmp.ll</a><span class="dim">)</span></td><td class="l">fcmp_ule</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32f -mattr=+zfh,+zicsr,+d -O3</code></td></tr><tr><td class="l">short-forward-branch-opt-with-branch-with-immediates_48_ne.79ba1b0415.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/short-forward-branch-opt-with-branch-with-immediates_48_ne.ll">short-forward-branch-opt-with-branch-with-immediates_48_ne.ll</a><span class="dim">)</span></td><td class="l">branch_with_immSFB_xori</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32 -O3 -code-model=medium</code></td></tr><tr><td class="l">target-abi-valid.2fe38574ba.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/target-abi-valid.ll">target-abi-valid.ll</a><span class="dim">)</span></td><td class="l">nothing</td><td class="l"><code>-mtriple=riscv32 -mattr=+f -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: note: hard-float &#x27;d&#x27; ABI can&#x27;t be used for a target that doesn&#x27;t support the D instruction set extension (ignoring target-abi)</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: note: hard-float &#x27;d&#x27; ABI can&#x27;t be used for a target that doesn&#x27;t support the D instruction set extension (ignoring target-abi)</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-317a274820-20261203-012821.html">explore-317a274820-20261203-012821</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">note: hard-float &#x27;d&#x27; ABI can&#x27;t be used for a target that doesn&#x27;t support the D instruction set extension (ignoring target-abi) <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 2 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vfwcvt-f-xu.ee7998b969.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vfwcvt-f-xu.ll">vfwcvt-f-xu.ll</a><span class="dim">)</span> @intrinsic_vfwcvt_mask_f.xu.v_nxv8f16_nxv8i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+zvfh -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 317a274820</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i32
+@G.1 = external global i1
+
+; Function Attrs: nounwind
+define &lt;vscale x 8 x half&gt; @intrinsic_vfwcvt_mask_f.xu.v_nxv8f16_nxv8i8(&lt;vscale x 8 x half&gt; %0, &lt;vscale x 8 x i8&gt; %1, &lt;vscale x 8 x i1&gt; %2, i64 %3) #0 {
+entry:
+  %LGV = load i32, ptr @G, align 4
+  switch i32 %LGV, label %SW_D [
+    i32 -999848891, label %SW_C
+    i32 1766437921, label %SW_C1
+    i32 -1050876559, label %SW_C2
+    i32 -385890602, label %SW_C3
+  ]
+
+BB:                                               ; preds = %SW_C3, %SW_C1, %SW_C, %SW_D
+  %a = call &lt;vscale x 8 x half&gt; @llvm.riscv.vfwcvt.f.xu.v.mask.nxv8f16.nxv8i8.i64(&lt;vscale x 8 x half&gt; %0, &lt;vscale x 8 x i8&gt; %1, &lt;vscale x 8 x i1&gt; %2, i64 %3, i64 1)
+  ret &lt;vscale x 8 x half&gt; %a
+
+SW_D:                                             ; preds = %entry
+  br label %BB
+
+SW_C:                                             ; preds = %entry
+  br label %BB
+
+SW_C1:                                            ; preds = %entry
+  br label %BB
+
+SW_C2:                                            ; preds = %entry
+  ret &lt;vscale x 8 x half&gt; splat (half +inf)
+
+SW_C3:                                            ; preds = %SW_C3, %entry
+  %LGV4 = load i1, ptr @G.1, align 1
+  br i1 %LGV4, label %SW_C3, label %BB
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 8 x half&gt; @llvm.riscv.vfwcvt.f.xu.v.mask.nxv8f16.nxv8i8.i64(&lt;vscale x 8 x half&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i1&gt;, i64, i64 immarg) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+zvfh -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+zvfh -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">note: hard-float &#x27;d&#x27; ABI can&#x27;t be used for a target that doesn&#x27;t support the D instruction set extension (ignoring target-abi)
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+zvfh -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@intrinsic_vfwcvt_mask_f.xu.v_nxv8f16_nxv8i8&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000564e17b46d1b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000564e17b43cf1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000564e17b4779b
+3  libc.so.6 0x00007fbca6c45330
+4  llc       0x0000564e184cb045 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x0000564e18443dee llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x0000564e18444801 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x0000564e167b6231 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x0000564e16d57f87 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x0000564e16d604a2 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x0000564e16d58d30 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x0000564e15fa5789
+12 llc       0x0000564e15fa2913 main + 1747
+13 libc.so.6 0x00007fbca6c2a1ca
+14 libc.so.6 0x00007fbca6c2a28b __libc_start_main + 139
+15 llc       0x0000564e15fa1a25 _start + 37</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vfwcvt-f-xu.ee7998b969.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vfwcvt-f-xu.ll">vfwcvt-f-xu.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+zvfh -O0</code></td></tr><tr><td class="l">vfwsub-w-bf.3a687ce064.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/317a274820fa0166ed49073d2bb33adf0a88bf51/llvm/test/CodeGen/RISCV/rvv/vfwsub-w-bf.ll">vfwsub-w-bf.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+experimental-zvfbfa,+m -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: select: G_SPLAT_VECTOR &lt;vscale x N x f64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: select: G_SPLAT_VECTOR &lt;vscale x N x f64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../main-5d426e15ee-20261204-032146.html">main-5d426e15ee-20261204-032146</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">select: G_SPLAT_VECTOR &lt;vscale x N x f64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 3 configs, 2 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsplats-zfa.8ba424b6f3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vsplats-zfa.ll">vsplats-zfa.ll</a><span class="dim">)</span> @vsplat_f64_neg1 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfh,+zfa,+zvfh,+v -target-abi ilp32d -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 5d426e15ee</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;2 x i64&gt;
+@G.1 = external global i64
+@G.2 = external global &lt;2 x i64&gt;
+
+define &lt;vscale x 8 x double&gt; @vsplat_f64_neg1() {
+  %LGV1 = load i64, ptr @G.1, align 4
+  %LGV = load &lt;2 x i64&gt;, ptr @G, align 16
+  %I = insertelement &lt;2 x i64&gt; %LGV, i64 %LGV1, i16 32767
+  store &lt;2 x i64&gt; %I, ptr @G.2, align 16
+  ret &lt;vscale x 8 x double&gt; splat (double -1.000000e+00)
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+zfh,+zfa,+zvfh,+v -target-abi ilp32d -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+zfh,+zfa,+zvfh,+v -target-abi ilp32d -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: cannot select: %7:vrb(&lt;vscale x 8 x f64&gt;) = G_SPLAT_VECTOR %8:fprb(f64) (in function: vsplat_f64_neg1)
+warning: Instruction selection used fallback path for vsplat_f64_neg1</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vsetvli-insert-crossbb.640c2ec377.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vsetvli-insert-crossbb.ll">vsetvli-insert-crossbb.ll</a><span class="dim">)</span></td><td class="l">vector_init_vsetvli_N</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+f,+d,+a,+c,+v -target-abi=lp64d -verify-machineinstrs -O2</code></td></tr><tr><td class="l">vsetvli-insert-crossbb.7d53796717.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vsetvli-insert-crossbb.ll">vsetvli-insert-crossbb.ll</a><span class="dim">)</span></td><td class="l">vector_init_vsetvli_fv</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+f,+d,+a,+c,+v -target-abi=lp64d -verify-machineinstrs -O2</code></td></tr><tr><td class="l">vsplats-zfa.8ba424b6f3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vsplats-zfa.ll">vsplats-zfa.ll</a><span class="dim">)</span></td><td class="l">vsplat_f64_neg1</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfh,+zfa,+zvfh,+v -target-abi ilp32d -verify-machineinstrs</code></td></tr><tr><td class="l">vsplats-zfa.cb5c098814.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/5d426e15ee031eaa3461f28751939010bb5958a9/llvm/test/CodeGen/RISCV/rvv/vsplats-zfa.ll">vsplats-zfa.ll</a><span class="dim">)</span></td><td class="l">vsplat_f64_neg1</td><td class="l"><code>-mtriple=riscv64 -mattr=+zfh,+zfa,+zvfh,+v -target-abi lp64d -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-04 07:49 UTC.</p>
