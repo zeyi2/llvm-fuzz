@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: note: hard-float &#x27;d&#x27; ABI can&#x27;t be used for a target that doesn&#x27;t support the D instruction set extension (ignoring target-abi)</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: note: hard-float &#x27;d&#x27; ABI can&#x27;t be used for a target that doesn&#x27;t support the D instruction set extension (ignoring target-abi)</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">note: hard-float &#x27;d&#x27; ABI can&#x27;t be used for a target that doesn&#x27;t support the D instruction set extension (ignoring target-abi) <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 2 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsplats-bf16.ca02524328.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vsplats-bf16.ll">vsplats-bf16.ll</a><span class="dim">)</span> @vsplat_zero_nxv8bf16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+experimental-zvfbfa -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global double
+@G.1 = external global i1
+
+define &lt;vscale x 8 x bfloat&gt; @vsplat_zero_nxv8bf16() {
+  %LGV = load double, ptr @G, align 8
+  %C = fcmp ugt double +qnan, %LGV
+  store i1 %C, ptr @G.1, align 1
+  ret &lt;vscale x 8 x bfloat&gt; zeroinitializer
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+experimental-zvfbfa -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+experimental-zvfbfa -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">note: hard-float &#x27;d&#x27; ABI can&#x27;t be used for a target that doesn&#x27;t support the D instruction set extension (ignoring target-abi)
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+experimental-zvfbfa -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@vsplat_zero_nxv8bf16&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x00005648f22e891b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x00005648f22e58f1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x00005648f22e939b
+3  libc.so.6 0x00007fd75bc45330
+4  llc       0x00005648f2c60ae5 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x00005648f2bd926e llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x00005648f2bd9c81 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x00005648f0f56051 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x00005648f14f7207 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x00005648f14ff722 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x00005648f14f7fb0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x00005648f073b9c9
+12 llc       0x00005648f0738b53 main + 1747
+13 libc.so.6 0x00007fd75bc2a1ca
+14 libc.so.6 0x00007fd75bc2a28b __libc_start_main + 139
+15 llc       0x00005648f0737c65 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vfmax.c3b1330c1e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vfmax.ll">vfmax.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+zvfh -O0</code></td></tr><tr><td class="l">vfrec7-bf.1ed02783f5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vfrec7-bf.ll">vfrec7-bf.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+experimental-zvfbfa,+zfhmin -O2</code></td></tr><tr><td class="l">vsplats-bf16.ca02524328.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vsplats-bf16.ll">vsplats-bf16.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+experimental-zvfbfa -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

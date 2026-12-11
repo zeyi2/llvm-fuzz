@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: load &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: load &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: load &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">70 in 61 configs, 60 test files, 1409 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-imm.0e82ec4843.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/half-imm.ll">half-imm.ll</a><span class="dim">)</span> @undef via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinxmin -O1 -code-model=small</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global &lt;4 x i32&gt;
+
+; Function Attrs: nounwind
+define half @undef() #0 {
+  %LGV = load &lt;4 x i32&gt;, ptr @G.2, align 16
+  %B = sdiv &lt;4 x i32&gt; %LGV, splat (i32 65536)
+  store &lt;4 x i32&gt; %B, ptr poison, align 16
+  ret half undef
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinxmin -O1 -code-model=small -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinxmin -O1 -code-model=small -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: load: &#x27;  %LGV = load &lt;4 x i32&gt;, ptr @G.2, align 16&#x27; (in function: undef)
+warning: Instruction selection used fallback path for undef</pre>
+<h4>Occurrences (70) (first 15):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abds.dc57d0ff26.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/abds.ll">abds.ll</a><span class="dim">)</span></td><td class="l">abd_minmax_i32</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+zhinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">abdu-neg.91bbc23c1b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/abdu-neg.ll">abdu-neg.ll</a><span class="dim">)</span></td><td class="l">abd_ext_i64</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx,+zicsr -O3 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">atomic-load-store-fp.e690d32533.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/GlobalISel/atomic-load-store-fp.ll">atomic-load-store-fp.ll</a><span class="dim">)</span></td><td class="l">atomic_store_f32_seq_cst</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O3</code></td></tr><tr><td class="l">atomic-load-store.9c7e4d1191.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/atomic-load-store.ll">atomic-load-store.ll</a><span class="dim">)</span></td><td class="l">atomic_store_i16_release</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx,+zhinx -O3</code></td></tr><tr><td class="l">attributes.47ed53a2c7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/attributes.ll">attributes.ll</a><span class="dim">)</span></td><td class="l">addi</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">bswap-shift.7c27e6d970.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/bswap-shift.ll">bswap-shift.ll</a><span class="dim">)</span></td><td class="l">test_bswap_shli_7_bswap_i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbkb,+zdinx -O0</code></td></tr><tr><td class="l">codemodel-lowering.e1070ad17e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/codemodel-lowering.ll">codemodel-lowering.ll</a><span class="dim">)</span></td><td class="l">lower_global_half</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32 -verify-machineinstrs -mattr=+zfinx,+zhinx -O0</code></td></tr><tr><td class="l">constantpool.00ce8b79d7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/GlobalISel/constantpool.ll">constantpool.ll</a><span class="dim">)</span></td><td class="l">constpool_f32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O3</code></td></tr><tr><td class="l">cttz-elts-scalarize.0f947e96f9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/cttz-elts-scalarize.ll">cttz-elts-scalarize.ll</a><span class="dim">)</span></td><td class="l">v4i32_zero_is_poison</td><td class="l"><code>-mtriple=riscv32 -mattr=+zba,+zdinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">ctz_zero_return_test.c02775724d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/ctz_zero_return_test.ll">ctz_zero_return_test.ll</a><span class="dim">)</span></td><td class="l">ctz1</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zhinx -O0</code></td></tr><tr><td class="l">div_minsize.4879c55cb5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/div_minsize.ll">div_minsize.ll</a><span class="dim">)</span></td><td class="l">testsize3</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zdinx,+zfinx -O3</code></td></tr><tr><td class="l">double-fcmp-strict.7420238dea.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/double-fcmp-strict.ll">double-fcmp-strict.ll</a><span class="dim">)</span></td><td class="l">fcmp_ule</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -disable-strictnode-mutation -target-abi=ilp32 -mattr=+zdinx -O3</code></td></tr><tr><td class="l">double-fcmp.eb1e51b7a6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/double-fcmp.ll">double-fcmp.ll</a><span class="dim">)</span></td><td class="l">fcmp_uge</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx -O3</code></td></tr><tr><td class="l">fastcc-without-f-reg.2f9e107ae1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/fastcc-without-f-reg.ll">fastcc-without-f-reg.ll</a><span class="dim">)</span></td><td class="l">d</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O3 -code-model=small</code></td></tr><tr><td class="l">fastcc-without-f-reg.5a468297ed.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/fastcc-without-f-reg.ll">fastcc-without-f-reg.ll</a><span class="dim">)</span></td><td class="l">callee_half_32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx,+zvkb -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;), function getCommonMinimalPhysRegClass, file TargetRegisterInfo.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;), function getCommonMinimalPhysRegClass, file TargetRegisterInfo.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-ab026c4941-20261211-184246.html">explore-ab026c4941-20261211-184246</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;), function getCommonMinimalPhysRegClass, file TargetRegisterInfo.cpp <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 1 test files, 12 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zilsd.4e64fef384.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span> @select_i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd,+zfh -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at ab026c4941</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/d17x1Ph4d">https://godbolt.org/z/d17x1Ph4d</a> (llc-assertions-trunk, checked 2026-12-11 22:34 UTC): <a href="https://godbolt.org/z/d17x1Ph4d">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global i1
+
+; Function Attrs: nounwind
+define i64 @select_i64(i1 %c, i64 %a, i64 %b) #0 {
+  %r = select i1 %c, i64 %a, i64 %b
+  %B = udiv i1 %c, true
+  store i1 %B, ptr @G.3, align 1
+  ret i64 %r
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd,+zfh -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">llc: /root/llvm-project/llvm/lib/CodeGen/TargetRegisterInfo.cpp:216: const TargetRegisterClass* getCommonMinimalPhysRegClass(const llvm::TargetRegisterInfo*, llvm::MCRegister, llvm::MCRegister): Assertion `BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;&#x27; failed.<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.<br>Stack dump:</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd,+zfh -O1 -verify-machineinstrs -global-isel=0</code></td><td>0</td><td>9</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd,+zfh -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd,+zfh -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/CodeGen/TargetRegisterInfo.cpp:216: const TargetRegisterClass *getCommonMinimalPhysRegClass(const TargetRegisterInfo *, MCRegister, MCRegister): Assertion `BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd,+zfh -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;Post-RA pseudo instruction expansion pass&#x27; on function &#x27;@select_i64&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055799e30177b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055799e2fe751 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055799e3021fb
+3  libc.so.6 0x00007f5e5ba45330
+4  libc.so.6 0x00007f5e5ba9ebec pthread_kill + 284
+5  libc.so.6 0x00007f5e5ba4527e gsignal + 30
+6  libc.so.6 0x00007f5e5ba288ff abort + 223
+7  libc.so.6 0x00007f5e5ba2881b
+8  libc.so.6 0x00007f5e5ba3b517
+9  llc       0x000055799d2cd8e8 llvm::TargetRegisterInfo::getCommonMinimalPhysRegClass(llvm::MCRegister, llvm::MCRegister) const + 248
+10 llc       0x000055799c78707c
+11 llc       0x000055799d2a7857 llvm::TargetInstrInfo::lowerCopy(llvm::MachineInstr*) const + 359
+12 llc       0x000055799ce155eb
+13 llc       0x000055799ce15d43
+14 llc       0x000055799cf6c021 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+15 llc       0x000055799d50a2c7 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+16 llc       0x000055799d5127e2 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+17 llc       0x000055799d50b070 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+18 llc       0x000055799c74e409
+19 llc       0x000055799c74b593 main + 1747
+20 libc.so.6 0x00007f5e5ba2a1ca
+21 libc.so.6 0x00007f5e5ba2a28b __libc_start_main + 139
+22 llc       0x000055799c74a6a5 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">zilsd.32dd1aa13a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">zilsd.4e64fef384.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd,+zfh -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">zilsd.621924e75e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -mattr=+d,+zilsd -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

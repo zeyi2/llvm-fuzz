@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: urem &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: urem &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: urem &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 11 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">reduction-formation.10982e75c7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/reduction-formation.ll">reduction-formation.ll</a><span class="dim">)</span> @reduce_sum_4xi32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zicond,+zdinx -O1 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define i32 @reduce_sum_4xi32(&lt;4 x i32&gt; %v) {
+  %B = urem &lt;4 x i32&gt; %v, %v
+  %e0 = extractelement &lt;4 x i32&gt; %v, i32 0
+  %e1 = extractelement &lt;4 x i32&gt; %v, i32 1
+  %e2 = extractelement &lt;4 x i32&gt; %v, i32 2
+  %e3 = extractelement &lt;4 x i32&gt; %B, i32 3
+  %add0 = add i32 %e0, %e1
+  %add1 = add i32 %add0, %e2
+  %add2 = add i32 %add1, %e3
+  ret i32 %add2
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zicond,+zdinx -O1 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zicond,+zdinx -O1 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: urem: &#x27;  %B = urem &lt;4 x i32&gt; %v, %v&#x27; (in function: reduce_sum_4xi32)
+warning: Instruction selection used fallback path for reduce_sum_4xi32</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">float-intrinsics.68f5423a3b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/float-intrinsics.ll">float-intrinsics.ll</a><span class="dim">)</span></td><td class="l">atan2_f32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zfinx,+xtheadba -O2</code></td></tr><tr><td class="l">float-round-conv.f7ec02a3d9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/float-round-conv.ll">float-round-conv.ll</a><span class="dim">)</span></td><td class="l">test_floor_ui32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zfinx -O3 -code-model=small</code></td></tr><tr><td class="l">reduction-formation.10982e75c7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/reduction-formation.ll">reduction-formation.ll</a><span class="dim">)</span></td><td class="l">reduce_sum_4xi32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zicond,+zdinx -O1 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

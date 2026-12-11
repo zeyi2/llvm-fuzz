@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: or i64</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: or i64</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: or i64 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 7 configs, 7 test files, 99 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zcb-regalloc-hints.46f1bab9bb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/zcb-regalloc-hints.ll">zcb-regalloc-hints.ll</a><span class="dim">)</span> @c_sext_h via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zba,+zbb,+zcb,+zdinx -O0 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i64
+
+define i64 @c_sext_h(i64 %x, i16 %y, i64 %z) {
+  %B = or i64 %x, %x
+  %a = sext i16 %y to i64
+  %b = or i64 %a, 4096
+  store i64 %B, ptr @G, align 4
+  ret i64 %b
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+m,+zba,+zbb,+zcb,+zdinx -O0 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+m,+zba,+zbb,+zcb,+zdinx -O0 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: or: &#x27;  %B = or i64 %x, %x&#x27; (in function: c_sext_h)
+warning: Instruction selection used fallback path for c_sext_h</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">condops.5558e1fe06.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/condops.ll">condops.ll</a><span class="dim">)</span></td><td class="l">or3</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32f -mattr=+zbs,+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">memcpy-inline.3890b08657.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/memcpy-inline.ll">memcpy-inline.ll</a><span class="dim">)</span></td><td class="l">unaligned_memcpy31</td><td class="l"><code>-mtriple=riscv32 -mattr=+unaligned-scalar-mem,+zfinx,+zbs -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">rotl-rotr.8174307cd9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/GlobalISel/rotl-rotr.ll">rotl-rotr.ll</a><span class="dim">)</span></td><td class="l">rotl_64_mask_or_128_or_64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -enable-legalize-types-checking -mattr=+zhinx,+zba -O1</code></td></tr><tr><td class="l">rv64zimop-intrinsic.e0ee07f68a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rv64zimop-intrinsic.ll">rv64zimop-intrinsic.ll</a><span class="dim">)</span></td><td class="l">mopr31_64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zimop,+zfinx -O3 -code-model=small</code></td></tr><tr><td class="l">smulh.8a30f7f32f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/smulh.ll">smulh.ll</a><span class="dim">)</span></td><td class="l">smulh_i64</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">xaluo.e793eca5b6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/xaluo.ll">xaluo.ll</a><span class="dim">)</span></td><td class="l">ssub.not.i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zicond,+zhinx -O1 -code-model=medium</code></td></tr><tr><td class="l">zcb-regalloc-hints.46f1bab9bb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/zcb-regalloc-hints.ll">zcb-regalloc-hints.ll</a><span class="dim">)</span></td><td class="l">c_sext_h</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zba,+zbb,+zcb,+zdinx -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

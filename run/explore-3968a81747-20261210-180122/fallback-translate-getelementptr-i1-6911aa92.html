@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr i1</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr i1</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr i1 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 24 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zdinx-boundary-check.633f86056a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/zdinx-boundary-check.ll">zdinx-boundary-check.ll</a><span class="dim">)</span> @foo9 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@e = external global double, align 4
+
+; Function Attrs: nounwind
+define void @foo9(ptr captures(none) %p) #0 {
+entry:
+  %G = getelementptr i1, ptr %p, i64 0
+  %A = alloca double, align 8
+  store double poison, ptr %A, align 8
+  %0 = load double, ptr @e, align 4
+  store double %0, ptr %G, align 8
+  %B = fsub double %0, %0
+  store double %B, ptr %A, align 8
+  ret void
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr i1, ptr %p, i64 0&#x27; (in function: foo9)
+warning: Instruction selection used fallback path for foo9</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">attributes.2d74ff0fae.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/attributes.ll">attributes.ll</a><span class="dim">)</span></td><td class="l">atomic_load_i8_seq_cst</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+zfinx,+c -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">half-mem.732ef91038.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/half-mem.ll">half-mem.ll</a><span class="dim">)</span></td><td class="l">flh</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -mattr=+zhinxmin -O3</code></td></tr><tr><td class="l">zdinx-boundary-check.633f86056a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/zdinx-boundary-check.ll">zdinx-boundary-check.ll</a><span class="dim">)</span></td><td class="l">foo9</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

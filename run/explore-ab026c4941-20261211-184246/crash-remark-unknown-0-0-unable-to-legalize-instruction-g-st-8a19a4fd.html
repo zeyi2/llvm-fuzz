@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: G_STORE N:_(&lt;2 x i1&gt;), N:_(p0) :: (store (&lt;2 x i1&gt;) into @G.4)</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: G_STORE N:_(&lt;2 x i1&gt;), N:_(p0) :: (store (&lt;2 x i1&gt;) into @G.4)</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-ab026c4941-20261211-184246.html">explore-ab026c4941-20261211-184246</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: G_STORE N:_(&lt;2 x i1&gt;), N:_(p0) :: (store (&lt;2 x i1&gt;) into @G.4) </td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsplats-fp.ff705e9160.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/vsplats-fp.ll">vsplats-fp.ll</a><span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfhmin,+zvfbfmin,+zihintpause -O2 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at ab026c4941</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global i1 false
+@G.1 = global &lt;2 x i64&gt; zeroinitializer
+@G.2 = global &lt;2 x i64&gt; splat (i64 42)
+@G.3 = global &lt;2 x i64&gt; splat (i64 -9223372036854775808)
+@G.4 = global &lt;2 x i1&gt; zeroinitializer
+@G.5 = global float +qnan
+
+declare &lt;vscale x 8 x bfloat&gt; @vsplat_nxv8bf16(bfloat)
+
+declare &lt;vscale x 8 x bfloat&gt; @vsplat_zero_nxv8bf16()
+
+define &lt;vscale x 8 x half&gt; @vsplat_nxv8f16(half %f) {
+  %LGV = load &lt;2 x i64&gt;, ptr @G.3, align 16
+  %C = icmp sle &lt;2 x i64&gt; splat (i64 -1), %LGV
+  %head = insertelement &lt;vscale x 8 x half&gt; poison, half %f, i32 0
+  %splat = shufflevector &lt;vscale x 8 x half&gt; %head, &lt;vscale x 8 x half&gt; poison, &lt;vscale x 8 x i32&gt; zeroinitializer
+  store &lt;2 x i1&gt; %C, ptr @G.4, align 1
+  ret &lt;vscale x 8 x half&gt; %splat
+}
+
+define &lt;vscale x 8 x half&gt; @vsplat_zero_nxv8f16() {
+  %A = alloca i1, align 1
+  store i1 poison, ptr %A, align 1
+  %LGV1 = load float, ptr @G.5, align 4
+  %C = fcmp true float %LGV1, +inf
+  %LGV = load &lt;2 x i64&gt;, ptr @G.1, align 16
+  %B = or &lt;2 x i64&gt; zeroinitializer, %LGV
+  store &lt;2 x i64&gt; %B, ptr @G.2, align 16
+  store i1 %C, ptr %A, align 1
+  ret &lt;vscale x 8 x half&gt; zeroinitializer
+}
+
+define &lt;vscale x 8 x float&gt; @vsplat_nxv8f32(float %f) {
+  %LGV = load i1, ptr @G, align 1
+  %head = insertelement &lt;vscale x 8 x float&gt; poison, float %f, i32 0
+  %splat = shufflevector &lt;vscale x 8 x float&gt; %head, &lt;vscale x 8 x float&gt; poison, &lt;vscale x 8 x i32&gt; zeroinitializer
+  br i1 %LGV, label %T, label %F
+
+BB:                                               ; preds = %F, %T
+  ret &lt;vscale x 8 x float&gt; %splat
+
+T:                                                ; preds = %0
+  br label %BB
+
+F:                                                ; preds = %F, %0
+  br i1 %LGV, label %BB, label %F
+}
+
+define &lt;vscale x 8 x float&gt; @vsplat_zero_nxv8f32() {
+  %A6 = alloca i1, align 1
+  store i1 true, ptr %A6, align 1
+  %A4 = alloca i1, align 1
+  store i1 true, ptr %A4, align 1
+  %A = alloca i8, align 1
+  store i8 16, ptr %A, align 1
+  %L = load i8, ptr %A, align 1
+  switch i8 %L, label %SW_D [
+    i8 -21, label %SW_C
+    i8 86, label %SW_C1
+    i8 -72, label %SW_C2
+    i8 -65, label %SW_C3
+  ]
+
+BB:                                               ; preds = %SW_C3, %SW_C2, %SW_D
+  ret &lt;vscale x 8 x float&gt; zeroinitializer
+
+SW_D:                                             ; preds = %SW_D, %0
+  %L5 = load i1, ptr %A4, align 1
+  br i1 %L5, label %BB, label %SW_D
+
+SW_C:                                             ; preds = %0
+  ret &lt;vscale x 8 x float&gt; splat (float 4.200000e+01)
+
+SW_C1:                                            ; preds = %0
+  ret &lt;vscale x 8 x float&gt; splat (float 1.000000e+00)
+
+SW_C2:                                            ; preds = %SW_C2, %0
+  %L7 = load i1, ptr %A6, align 1
+  br i1 %L7, label %SW_C2, label %BB
+
+SW_C3:                                            ; preds = %0
+  br label %BB
+}
+
+declare &lt;vscale x 8 x double&gt; @vsplat_nxv8f64(double)
+
+declare &lt;vscale x 8 x double&gt; @vsplat_zero_nxv8f64()
+
+declare &lt;vscale x 8 x float&gt; @vsplat_load_nxv8f32(ptr)
+
+define &lt;vscale x 8 x float&gt; @vsplat_load_nxv8f32_optimized(ptr %ptr) #0 {
+  %A = alloca ptr, align 8
+  store ptr poison, ptr %A, align 8
+  %G = getelementptr ptr, ptr %ptr, i128 170141183460469231731687303715884105727
+  %f = load float, ptr %ptr, align 4
+  %head = insertelement &lt;vscale x 8 x float&gt; poison, float %f, i32 0
+  %splat = shufflevector &lt;vscale x 8 x float&gt; %head, &lt;vscale x 8 x float&gt; poison, &lt;vscale x 8 x i32&gt; zeroinitializer
+  store ptr %G, ptr %A, align 8
+  ret &lt;vscale x 8 x float&gt; %splat
+}
+
+attributes #0 = { &quot;target-features&quot;=&quot;+optimized-zero-stride-load&quot; }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfhmin,+zvfbfmin,+zihintpause -O2 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfhmin,+zvfbfmin,+zihintpause -O2 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: G_STORE %8:_(&lt;2 x i1&gt;), %15:_(p0) :: (store (&lt;2 x i1&gt;) into @G.4) (in function: vsplat_nxv8f16)
+warning: Instruction selection used fallback path for vsplat_nxv8f16
+remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %7:_(&lt;2 x i64&gt;) = G_LOAD %8:_(p0) :: (dereferenceable load (&lt;2 x i64&gt;) from @G.1) (in function: vsplat_zero_nxv8f16)
+warning: Instruction selection used fallback path for vsplat_zero_nxv8f16
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfhmin,+zvfbfmin,+zihintpause -O2 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@vsplat_nxv8f32&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055f953e0177b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055f953dfe751 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055f953e021fb
+3  libc.so.6 0x00007ff9c7045330
+4  llc       0x000055f95477a645 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x000055f9546f2dce llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x000055f9546f37e1 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x000055f952a6c021 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x000055f95300a2c7 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x000055f9530127e2 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x000055f95300b070 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x000055f95224e409
+12 llc       0x000055f95224b593 main + 1747
+13 libc.so.6 0x00007ff9c702a1ca
+14 libc.so.6 0x00007ff9c702a28b __libc_start_main + 139
+15 llc       0x000055f95224a6a5 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vfrec7-bf.2b739b9a79.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/vfrec7-bf.ll">vfrec7-bf.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32d -mattr=+v,+experimental-zvfbfa,+zbkb -O1</code></td></tr><tr><td class="l">vsplats-fp.ff705e9160.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/vsplats-fp.ll">vsplats-fp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfhmin,+zvfbfmin,+zihintpause -O2 -code-model=medium</code></td></tr><tr><td class="l">vfsgnj-bf.c06b3f3b.ll</td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+experimental-zvfbfa,+zvkb -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

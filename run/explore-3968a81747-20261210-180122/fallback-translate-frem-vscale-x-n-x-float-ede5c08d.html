@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: frem &lt;vscale x N x float&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: frem &lt;vscale x N x float&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: frem &lt;vscale x N x float&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 15 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-scalarized.6ae7db78c1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-scalarized.ll">fixed-vectors-scalarized.ll</a><span class="dim">)</span> @fpext_v8f16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+a -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;8 x float&gt;
+@G.1 = external global &lt;8 x i1&gt;
+
+define &lt;8 x float&gt; @fpext_v8f16(&lt;8 x bfloat&gt; %x) {
+  %LGV = load &lt;8 x float&gt;, ptr @G, align 32
+  %y = fpext &lt;8 x bfloat&gt; %x to &lt;8 x float&gt;
+  %B = frem &lt;vscale x 2 x float&gt; zeroinitializer, splat (float 4.200000e+01)
+  store &lt;vscale x 2 x float&gt; %B, ptr poison, align 8
+  %C = fcmp ugt &lt;8 x float&gt; %y, %LGV
+  store &lt;8 x i1&gt; %C, ptr @G.1, align 1
+  ret &lt;8 x float&gt; %y
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+a -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+a -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: frem: &#x27;  %B = frem &lt;vscale x 2 x float&gt; zeroinitializer, splat (float 4.200000e+01)&#x27; (in function: fpext_v8f16)
+warning: Instruction selection used fallback path for fpext_v8f16</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-scalarized.6ae7db78c1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-scalarized.ll">fixed-vectors-scalarized.ll</a><span class="dim">)</span></td><td class="l">fpext_v8f16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+a -O0</code></td></tr><tr><td class="l">fixed-vectors-shuffle-exact-vlen.1e4c3b0e16.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-shuffle-exact-vlen.ll">fixed-vectors-shuffle-exact-vlen.ll</a><span class="dim">)</span></td><td class="l">multi_chunks_shuffle</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+a -O3</code></td></tr><tr><td class="l">setcc-int-vp.6f90c32716.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/setcc-int-vp.ll">setcc-int-vp.ll</a><span class="dim">)</span></td><td class="l">icmp_sge_vx_swap_nxv1i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+m,+zfh,+zvkb -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

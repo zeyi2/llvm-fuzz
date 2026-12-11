@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;4 x f32&gt;) = G_FADD N:_, N:_</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;4 x f32&gt;) = G_FADD N:_, N:_</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(&lt;4 x f32&gt;) = G_FADD N:_, N:_ <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">sf_vfexp32e.df3212f779.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/sf_vfexp32e.ll">sf_vfexp32e.ll</a><span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+xsfvfexp32e -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global i64 -9223372036854775808
+@G.1 = global half +inf
+@G.2 = global half 4.200000e+01
+@G.3 = global i1 true
+@G.4 = global i64 42
+@G.5 = global &lt;4 x float&gt; splat (float f0x7F7FFFFF)
+@G.6 = global &lt;4 x float&gt; splat (float 4.200000e+01)
+
+; Function Attrs: nounwind
+define &lt;vscale x 1 x float&gt; @intrinsic_sf_vfexp_v_nxv1f32(&lt;vscale x 1 x float&gt; %0, i64 %1) #0 {
+entry:
+  %LGV1 = load half, ptr @G.2, align 2
+  %LGV = load half, ptr @G.1, align 2
+  %a = call &lt;vscale x 1 x float&gt; @llvm.riscv.sf.vfexp.nxv1f32.i64(&lt;vscale x 1 x float&gt; poison, &lt;vscale x 1 x float&gt; %0, i64 %1)
+  %C = fcmp ole half %LGV, %LGV1
+  store i1 %C, ptr @G.3, align 1
+  ret &lt;vscale x 1 x float&gt; %a
+}
+
+; Function Attrs: nounwind
+declare &lt;vscale x 2 x float&gt; @intrinsic_sf_vfexp_v_nxv2f32(&lt;vscale x 2 x float&gt;, i64) #0
+
+; Function Attrs: nounwind
+define &lt;vscale x 4 x float&gt; @intrinsic_sf_vfexp_v_nxv4f32(&lt;vscale x 4 x float&gt; %0, i64 %1) #0 {
+entry:
+  %B = shl i64 %1, %1
+  %a = call &lt;vscale x 4 x float&gt; @llvm.riscv.sf.vfexp.nxv4f32.i64(&lt;vscale x 4 x float&gt; poison, &lt;vscale x 4 x float&gt; %0, i64 %1)
+  store i64 %B, ptr poison, align 4
+  ret &lt;vscale x 4 x float&gt; %a
+}
+
+; Function Attrs: nounwind
+define &lt;vscale x 8 x float&gt; @intrinsic_sf_vfexp_v_nxv8f32(&lt;vscale x 8 x float&gt; %0, i64 %1) #0 {
+entry:
+  %LGV = load &lt;4 x float&gt;, ptr @G.5, align 16
+  %A = alloca i1, align 1
+  store i1 poison, ptr %A, align 1
+  %B = fadd &lt;4 x float&gt; %LGV, splat (float f0x7F7FFFFF)
+  %C = icmp sle i64 %1, 9223372036854775807
+  %a = call &lt;vscale x 8 x float&gt; @llvm.riscv.sf.vfexp.nxv8f32.i64(&lt;vscale x 8 x float&gt; poison, &lt;vscale x 8 x float&gt; %0, i64 %1)
+  store i1 %C, ptr %A, align 1
+  store &lt;4 x float&gt; %B, ptr @G.6, align 16
+  ret &lt;vscale x 8 x float&gt; %a
+}
+
+; Function Attrs: nounwind
+define &lt;vscale x 16 x float&gt; @intrinsic_sf_vfexp_v_nxv16f32(&lt;vscale x 16 x float&gt; %0, i64 %1) #0 {
+entry:
+  %A = alloca &lt;vscale x 16 x i1&gt;, align 2
+  store &lt;vscale x 16 x i1&gt; poison, ptr %A, align 2
+  %a = call &lt;vscale x 16 x float&gt; @llvm.riscv.sf.vfexp.nxv16f32.i64(&lt;vscale x 16 x float&gt; poison, &lt;vscale x 16 x float&gt; %0, i64 %1)
+  %C = fcmp oge &lt;vscale x 16 x float&gt; %a, splat (float 1.000000e+00)
+  store &lt;vscale x 16 x i1&gt; %C, ptr %A, align 2
+  ret &lt;vscale x 16 x float&gt; %a
+}
+
+; Function Attrs: nounwind
+define &lt;vscale x 1 x float&gt; @intrinsic_sf_vfexp_mask_v_nxv1f32(&lt;vscale x 1 x float&gt; %0, &lt;vscale x 1 x float&gt; %1, &lt;vscale x 1 x i1&gt; %m, i64 %2) #0 {
+entry:
+  %A = alloca i64, align 8
+  store i64 poison, ptr %A, align 4
+  %LGV = load i64, ptr @G, align 4
+  switch i64 %LGV, label %SW_D [
+    i64 -4528759643406710905, label %SW_C
+    i64 4184979596191356932, label %SW_C1
+    i64 -529331112626124577, label %SW_C2
+  ]
+
+BB:                                               ; preds = %SW_C2, %SW_C1, %SW_C
+  %a = call &lt;vscale x 1 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv1f32.i64(&lt;vscale x 1 x float&gt; %0, &lt;vscale x 1 x float&gt; %1, &lt;vscale x 1 x i1&gt; %m, i64 %2, i64 0)
+  ret &lt;vscale x 1 x float&gt; %a
+
+SW_D:                                             ; preds = %entry
+  ret &lt;vscale x 1 x float&gt; splat (float +inf)
+
+SW_C:                                             ; preds = %entry
+  br label %BB
+
+SW_C1:                                            ; preds = %entry
+  %LGV3 = load i64, ptr @G.4, align 4
+  %B = udiv i64 %LGV, %LGV3
+  store i64 %B, ptr %A, align 4
+  br label %BB
+
+SW_C2:                                            ; preds = %entry
+  br label %BB
+}
+
+; Function Attrs: nounwind
+declare &lt;vscale x 2 x float&gt; @intrinsic_sf_vfexp_mask_v_nxv2f32(&lt;vscale x 2 x float&gt;, &lt;vscale x 2 x float&gt;, &lt;vscale x 2 x i1&gt;, i64) #0
+
+; Function Attrs: nounwind
+declare &lt;vscale x 4 x float&gt; @intrinsic_sf_vfexp_mask_v_nxv4f32(&lt;vscale x 4 x float&gt;, &lt;vscale x 4 x float&gt;, &lt;vscale x 4 x i1&gt;, i64) #0
+
+; Function Attrs: nounwind
+declare &lt;vscale x 8 x float&gt; @intrinsic_sf_vfexp_mask_v_nxv8f32(&lt;vscale x 8 x float&gt;, &lt;vscale x 8 x float&gt;, &lt;vscale x 8 x i1&gt;, i64) #0
+
+; Function Attrs: nounwind
+define &lt;vscale x 16 x float&gt; @intrinsic_sf_vfexp_mask_v_nxv16f32(&lt;vscale x 16 x float&gt; %0, &lt;vscale x 16 x float&gt; %1, &lt;vscale x 16 x i1&gt; %m, i64 %2) #0 {
+entry:
+  %a = call &lt;vscale x 16 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv16f32.i64(&lt;vscale x 16 x float&gt; %0, &lt;vscale x 16 x float&gt; %1, &lt;vscale x 16 x i1&gt; %m, i64 %2, i64 0)
+  %C = icmp ne i64 %2, %2
+  store i1 %C, ptr poison, align 1
+  ret &lt;vscale x 16 x float&gt; %a
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 16 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv16f32.i64(&lt;vscale x 16 x float&gt;, &lt;vscale x 16 x float&gt;, &lt;vscale x 16 x i1&gt;, i64, i64 immarg) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 1 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv1f32.i64(&lt;vscale x 1 x float&gt;, &lt;vscale x 1 x float&gt;, &lt;vscale x 1 x i1&gt;, i64, i64 immarg) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 2 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv2f32.i64(&lt;vscale x 2 x float&gt;, &lt;vscale x 2 x float&gt;, &lt;vscale x 2 x i1&gt;, i64, i64 immarg) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 4 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv4f32.i64(&lt;vscale x 4 x float&gt;, &lt;vscale x 4 x float&gt;, &lt;vscale x 4 x i1&gt;, i64, i64 immarg) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 8 x float&gt; @llvm.riscv.sf.vfexp.mask.nxv8f32.i64(&lt;vscale x 8 x float&gt;, &lt;vscale x 8 x float&gt;, &lt;vscale x 8 x i1&gt;, i64, i64 immarg) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 16 x float&gt; @llvm.riscv.sf.vfexp.nxv16f32.i64(&lt;vscale x 16 x float&gt;, &lt;vscale x 16 x float&gt;, i64) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 1 x float&gt; @llvm.riscv.sf.vfexp.nxv1f32.i64(&lt;vscale x 1 x float&gt;, &lt;vscale x 1 x float&gt;, i64) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 2 x float&gt; @llvm.riscv.sf.vfexp.nxv2f32.i64(&lt;vscale x 2 x float&gt;, &lt;vscale x 2 x float&gt;, i64) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 4 x float&gt; @llvm.riscv.sf.vfexp.nxv4f32.i64(&lt;vscale x 4 x float&gt;, &lt;vscale x 4 x float&gt;, i64) #1
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 8 x float&gt; @llvm.riscv.sf.vfexp.nxv8f32.i64(&lt;vscale x 8 x float&gt;, &lt;vscale x 8 x float&gt;, i64) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+xsfvfexp32e -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+xsfvfexp32e -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %8:_(&lt;4 x f32&gt;) = G_FADD %2:_, %6:_ (in function: intrinsic_sf_vfexp_v_nxv8f32)
+warning: Instruction selection used fallback path for intrinsic_sf_vfexp_v_nxv8f32
+remark: &lt;unknown&gt;:0:0: unable to translate instruction: fcmp: &#x27;  %C = fcmp oge &lt;vscale x 16 x float&gt; %a, splat (float 1.000000e+00)&#x27; (in function: intrinsic_sf_vfexp_v_nxv16f32)
+warning: Instruction selection used fallback path for intrinsic_sf_vfexp_v_nxv16f32
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+xsfvfexp32e -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@intrinsic_sf_vfexp_mask_v_nxv1f32&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000560fcded491b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000560fcded18f1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000560fcded539b
+3  libc.so.6 0x00007f7b31a45330
+4  llc       0x0000560fce84cae5 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x0000560fce7c526e llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x0000560fce7c5c81 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x0000560fccb42051 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x0000560fcd0e3207 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x0000560fcd0eb722 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x0000560fcd0e3fb0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x0000560fcc3279c9
+12 llc       0x0000560fcc324b53 main + 1747
+13 libc.so.6 0x00007f7b31a2a1ca
+14 libc.so.6 0x00007f7b31a2a28b __libc_start_main + 139
+15 llc       0x0000560fcc323c65 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">sf_vfexp32e.df3212f779.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/sf_vfexp32e.ll">sf_vfexp32e.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+xsfvfexp32e -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

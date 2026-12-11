@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Found 5 machine code errors.</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Found 5 machine code errors.</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Found 5 machine code errors. <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-masked-load-fp.766bcd68a2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span> @masked_load_v64f16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+zvkb -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;64 x half&gt; @masked_load_v64f16(ptr %a, &lt;64 x i1&gt; %mask) {
+  %G = getelementptr i32, ptr %a, i128 18446744073709551616
+  %load = call &lt;64 x half&gt; %G(ptr align 8 %a, &lt;64 x i1&gt; %mask, &lt;64 x half&gt; poison)
+  ret &lt;64 x half&gt; %load
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+zvkb -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+zvkb -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code"># After IRTranslator
+# Machine code for function masked_load_v64f16: IsSSA, TracksLiveness
+Frame Objects:
+  fi#0: size=128, align=128, at location [SP]
+  fi#1: size=1, align=8, at location [SP]
+save/restore points:
+save points are empty
+restore points are empty
+Function Live Ins: $x10, $x11, $x12
+bb.1 (%ir-block.0):
+  liveins: $x10, $x11, $x12
+  %2:_(p0) = COPY $x10
+  %0:_(p0) = COPY $x11
+  %3:_(p0) = COPY $x12
+  %1:_(&lt;64 x i1&gt;) = G_LOAD %3:_(p0) :: (load (&lt;64 x i1&gt;))
+  %4:_(i128) = G_CONSTANT i128 18446744073709551616
+  %10:_(&lt;64 x f16&gt;) = G_IMPLICIT_DEF
+  %5:_(i64) = G_TRUNC %4:_(i128)
+  %6:_(i64) = G_CONSTANT i64 4
+  %7:_(i64) = G_MUL %5:_, %6:_
+  %8:gprjalrnonx7(p0) = G_PTR_ADD %0:_, %7:_(i64)
+  %11:_(p0) = G_FRAME_INDEX %stack.0
+  ADJCALLSTACKDOWN 408, 0, implicit-def $x2, implicit $x2
+  %12:_(p0) = G_FRAME_INDEX %stack.1
+  G_STORE %1:_(&lt;64 x i1&gt;), %12:_(p0) :: (store (&lt;64 x i1&gt;) into %stack.1)
+  %13:_(f16), %14:_(f16), %15:_(f16), %16:_(f16), %17:_(f16), %18:_(f16), %19:_(f16), %20:_(f16), %21:_(f16), %22:_(f16), %23:_(f16), %24:_(f16), %25:_(f16), %26:_(f16), %27:_(f16), %28:_(f16), %29:_(f16), %30:_(f16), %31:_(f16), %32:_(f16), %33:_(f16), %34:_(f16), %35:_(f16), %36:_(f16), %37:_(f16), %38:_(f16), %39:_(f16), %40:_(f16), %41:_(f16), %42:_(f16), %43:_(f16), %44:_(f16), %45:_(f16), %46:_(f16), %47:_(f16), %48:_(f16), %49:_(f16), %50:_(f16), %51:_(f16), %52:_(f16), %53:_(f16), %54:_(f16), %55:_(f16), %56:_(f16), %57:_(f16), %58:_(f16), %59:_(f16), %60:_(f16), %61:_(f16), %62:_(f16), %63:_(f16), %64:_(f16), %65:_(f16), %66:_(f16), %67:_(f16), %68:_(f16), %69:_(f16), %70:_(f16), %71:_(f16), %72:_(f16), %73:_(f16), %74:_(f16), %75:_(f16), %76:_(f16) = G_UNMERGE_VALUES %10:_(&lt;64 x f16&gt;)
+  %77:_(p0) = COPY $x2
+  %78:_(i64) = G_CONSTANT i64 0
+  %79:_(p0) = G_PTR_ADD %77:_, %78:_(i64)
+  G_STORE %26:_(f16), %79:_(p0) :: (store (f16) into stack, align 16)
+  %80:_(i64) = G_CONSTANT i64 8
+  %81:_(p0) = G_PTR_ADD %77:_, %80:_(i64)
+  G_STORE %27:_(f16), %81:_(p0) :: (store (f16) into stack + 8, align 8)
+  %82:_(i64) = G_CONSTANT i64 16
+  %83:_(p0) = G_PTR_ADD %77:_, %82:_(i64)
+  G_STORE %28:_(f16), %83:_(p0) :: (store (f16) into stack + 16, align 16)
+  %84:_(i64) = G_CONSTANT i64 24
+  %85:_(p0) = G_PTR_ADD %77:_, %84:_(i64)
+  G_STORE %29:_(f16), %85:_(p0) :: (store (f16) into stack + 24, align 8)
+  %86:_(i64) = G_CONSTANT i64 32
+  %87:_(p0) = G_PTR_ADD %77:_, %86:_(i64)
+  G_STORE %30:_(f16), %87:_(p0) :: (store (f16) into stack + 32, align 16)
+  %88:_(i64) = G_CONSTANT i64 40
+  %89:_(p0) = G_PTR_ADD %77:_, %88:_(i64)
+  G_STORE %31:_(f16), %89:_(p0) :: (store (f16) into stack + 40, align 8)
+  %90:_(i64) = G_CONSTANT i64 48
+  %91:_(p0) = G_PTR_ADD %77:_, %90:_(i64)
+  G_STORE %32:_(f16), %91:_(p0) :: (store (f16) into stack + 48, align 16)
+  %92:_(i64) = G_CONSTANT i64 56
+  %93:_(p0) = G_PTR_ADD %77:_, %92:_(i64)
+  G_STORE %33:_(f16), %93:_(p0) :: (store (f16) into stack + 56, align 8)
+  %94:_(i64) = G_CONSTANT i64 64
+  %95:_(p0) = G_PTR_ADD %77:_, %94:_(i64)
+  G_STORE %34:_(f16), %95:_(p0) :: (store (f16) into stack + 64, align 16)
+  %96:_(i64) = G_CONSTANT i64 72
+  %97:_(p0) = G_PTR_ADD %77:_, %96:_(i64)
+  G_STORE %35:_(f16), %97:_(p0) :: (store (f16) into stack + 72, align 8)
+  %98:_(i64) = G_CONSTANT i64 80
+  %99:_(p0) = G_PTR_ADD %77:_, %98:_(i64)
+  G_STORE %36:_(f16), %99:_(p0) :: (store (f16) into stack + 80, align 16)
+  %100:_(i64) = G_CONSTANT i64 88
+  %101:_(p0) = G_PTR_ADD %77:_, %100:_(i64)
+  G_STORE %37:_(f16), %101:_(p0) :: (store (f16) into stack + 88, align 8)
+  %102:_(i64) = G_CONSTANT i64 96
+  %103:_(p0) = G_PTR_ADD %77:_, %102:_(i64)
+  G_STORE %38:_(f16), %103:_(p0) :: (store (f16) into stack + 96, align 16)
+  %104:_(i64) = G_CONSTANT i64 104
+  %105:_(p0) = G_PTR_ADD %77:_, %104:_(i64)
+  G_STORE %39:_(f16), %105:_(p0) :: (store (f16) into stack + 104, align 8)
+  %106:_(i64) = G_CONSTANT i64 112
+  %107:_(p0) = G_PTR_ADD %77:_, %106:_(i64)
+  G_STORE %40:_(f16), %107:_(p0) :: (store (f16) into stack + 112, align 16)
+  %</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-masked-load-fp.766bcd68a2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+zvkb -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

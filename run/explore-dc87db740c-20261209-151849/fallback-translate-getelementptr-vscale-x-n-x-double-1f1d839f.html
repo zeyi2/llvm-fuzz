@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x double&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x double&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x double&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 2 test files, 31 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">rv64-spill-vector-csr.62de223526.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/rv64-spill-vector-csr.ll">rv64-spill-vector-csr.ll</a><span class="dim">)</span> @foo via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+d,+zcmp,+zbb -O0 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@.str = external hidden unnamed_addr constant [6 x i8], align 1
+@G = external global &lt;4 x float&gt;
+@G.1 = external global &lt;4 x i1&gt;
+@G.2 = external global i64
+@G.4 = external global i32
+
+; Function Attrs: nounwind
+define &lt;vscale x 1 x double&gt; @foo(&lt;vscale x 1 x double&gt; %a, &lt;vscale x 1 x double&gt; %b, &lt;vscale x 1 x double&gt; %c, i64 %gvl) #0 {
+  %A = alloca i32, align 4
+  %G = getelementptr &lt;vscale x 1 x double&gt;, ptr %A, i64 %gvl
+  store i32 poison, ptr %A, align 4
+  %LGV4 = load i32, ptr @G.4, align 4
+  %LGV1 = load i64, ptr @G.2, align 4
+  %LGV = load &lt;4 x float&gt;, ptr @G, align 16
+  %C = fcmp oge &lt;4 x float&gt; %LGV, splat (float +inf)
+  %x = call &lt;vscale x 1 x double&gt; @llvm.riscv.vfadd.nxv1f64.nxv1f64.i64(&lt;vscale x 1 x double&gt; poison, &lt;vscale x 1 x double&gt; %a, &lt;vscale x 1 x double&gt; %b, i64 7, i64 %gvl)
+  %call = call signext i32 @puts(ptr @.str)
+  %B = lshr i64 %gvl, %LGV1
+  %C3 = fcmp ole &lt;vscale x 1 x double&gt; %c, %x
+  %z = call &lt;vscale x 1 x double&gt; @llvm.riscv.vfadd.nxv1f64.nxv1f64.i64(&lt;vscale x 1 x double&gt; poison, &lt;vscale x 1 x double&gt; %a, &lt;vscale x 1 x double&gt; %x, i64 7, i64 %B)
+  store &lt;4 x i1&gt; %C, ptr @G.1, align 1
+  %B5 = shl i32 1, %LGV4
+  store &lt;vscale x 1 x i1&gt; %C3, ptr poison, align 1
+  store &lt;4 x i1&gt; %C, ptr %G, align 1
+  store i32 %B5, ptr %A, align 4
+  ret &lt;vscale x 1 x double&gt; %z
+}
+
+declare i32 @puts(ptr)
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 1 x double&gt; @llvm.riscv.vfadd.nxv1f64.nxv1f64.i64(&lt;vscale x 1 x double&gt;, &lt;vscale x 1 x double&gt;, &lt;vscale x 1 x double&gt;, i64 immarg, i64) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+v,+d,+zcmp,+zbb -O0 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+v,+d,+zcmp,+zbb -O0 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 1 x double&gt;, ptr %A, i64 %gvl&#x27; (in function: foo)
+warning: Instruction selection used fallback path for foo</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">rv64-spill-vector-csr.62de223526.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/rv64-spill-vector-csr.ll">rv64-spill-vector-csr.ll</a><span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+d,+zcmp,+zbb -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">rv64-spill-vector-csr.e2ba1e451d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/rv64-spill-vector-csr.ll">rv64-spill-vector-csr.ll</a><span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+d,+prefer-vsetvli-over-read-vlenb,+zba,+zihintpause -O2 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">vfadd.c6eb4847.5e7df6af.998b3060.ea5b63834e.ll <span class="dim">(mutant of</span> vfadd.c6eb4847.5e7df6af.998b3060.ll<span class="dim">)</span></td><td class="l">intrinsic_vfadd_mask_vv_nxv4f64_nxv4f64_nxv4f64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32d -mattr=+v,+zvfh,+m,+zicsr,+zfa -O0 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

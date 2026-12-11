@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: zext i16</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: zext i16</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-ab026c4941-20261211-184246.html">explore-ab026c4941-20261211-184246</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: zext i16 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">10 in 9 configs, 8 test files, 61 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zcb-regalloc-hints.fa97356cf5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/zcb-regalloc-hints.ll">zcb-regalloc-hints.ll</a><span class="dim">)</span> @c_zext_h via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zba,+zcb,+zdinx -O1 -code-model=small -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at ab026c4941</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.4 = external global i64
+
+define i64 @c_zext_h(i64 %x, i16 %y) {
+  %a = zext i16 %y to i64
+  %b = or i64 %a, 16777216
+  %B = xor i64 %a, %x
+  store i64 %B, ptr @G.4, align 4
+  ret i64 %b
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+m,+zba,+zcb,+zdinx -O1 -code-model=small -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+m,+zba,+zcb,+zdinx -O1 -code-model=small -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: zext: &#x27;  %a = zext i16 %y to i64&#x27; (in function: c_zext_h)
+warning: Instruction selection used fallback path for c_zext_h</pre>
+<h4>Occurrences (10):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abdu-neg.de01a85888.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/abdu-neg.ll">abdu-neg.ll</a><span class="dim">)</span></td><td class="l">abd_ext_i16_i32</td><td class="l"><code>-mtriple=riscv64 -mattr=+zbb,+zvkb,+zfinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">abdu.373136f057.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/abdu.ll">abdu.ll</a><span class="dim">)</span></td><td class="l">abd_ext_i16</td><td class="l"><code>-mtriple=riscv64 -mattr=+zicsr,+zhinx -O1 -code-model=small -verify-machineinstrs</code></td></tr><tr><td class="l">avgceilu.bb999aa684.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/avgceilu.ll">avgceilu.ll</a><span class="dim">)</span></td><td class="l">test_ext_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3</code></td></tr><tr><td class="l">clmulh.6c87d17ef9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/clmulh.ll">clmulh.ll</a><span class="dim">)</span></td><td class="l">clmulh_i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zfinx,+c -O3</code></td></tr><tr><td class="l">clmulh.cb28d59cc7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/clmulh.ll">clmulh.ll</a><span class="dim">)</span></td><td class="l">clmulh_i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zbs,+zve32x,+zdinx -O2</code></td></tr><tr><td class="l">clmulr.fd6bb78905.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/clmulr.ll">clmulr.ll</a><span class="dim">)</span></td><td class="l">clmulr_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m,+zhinx,+zvbb -O1</code></td></tr><tr><td class="l">rv32zbkb.efde81b340.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rv32zbkb.ll">rv32zbkb.ll</a><span class="dim">)</span></td><td class="l">pack_lo_zext_hi_packh</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx,+a -O3</code></td></tr><tr><td class="l">rvp-widening-shift.b11c907154.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvp-widening-shift.ll">rvp-widening-shift.ll</a><span class="dim">)</span></td><td class="l">pwsll_v4i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p,+zhinx -O1</code></td></tr><tr><td class="l">rvp-widening-shift.b11c907154.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvp-widening-shift.ll">rvp-widening-shift.ll</a><span class="dim">)</span></td><td class="l">pwsla_v4i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p,+zhinx -O1</code></td></tr><tr><td class="l">zcb-regalloc-hints.fa97356cf5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/zcb-regalloc-hints.ll">zcb-regalloc-hints.ll</a><span class="dim">)</span></td><td class="l">c_zext_h</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zba,+zcb,+zdinx -O1 -code-model=small -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

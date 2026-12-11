@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: add &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: add &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-ab026c4941-20261211-184246.html">explore-ab026c4941-20261211-184246</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: add &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 25 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">calling-conv-p-ext-vector.ab7a1caddd.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/calling-conv-p-ext-vector.ll">calling-conv-p-ext-vector.ll</a><span class="dim">)</span> @test_cc_v4i32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zhinx,+xtheadba -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at ab026c4941</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global &lt;4 x i1&gt;
+
+define &lt;4 x i32&gt; @test_cc_v4i32(&lt;4 x i32&gt; %a, &lt;4 x i32&gt; %b) {
+  %res = add &lt;4 x i32&gt; %a, %b
+  %C = icmp sge &lt;4 x i32&gt; %b, splat (i32 -1)
+  %C1 = icmp ugt &lt;4 x i32&gt; %res, %res
+  store &lt;4 x i1&gt; %C, ptr @G.1, align 1
+  store &lt;4 x i1&gt; %C1, ptr poison, align 1
+  ret &lt;4 x i32&gt; %res
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zhinx,+xtheadba -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zhinx,+xtheadba -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: add: &#x27;  %res = add &lt;4 x i32&gt; %a, %b&#x27; (in function: test_cc_v4i32)
+warning: Instruction selection used fallback path for test_cc_v4i32</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">calling-conv-p-ext-vector.ab7a1caddd.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/calling-conv-p-ext-vector.ll">calling-conv-p-ext-vector.ll</a><span class="dim">)</span></td><td class="l">test_cc_v4i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zhinx,+xtheadba -O2</code></td></tr><tr><td class="l">half-round-conv-sat.637f51759a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/half-round-conv-sat.ll">half-round-conv-sat.ll</a><span class="dim">)</span></td><td class="l">test_ceil_si64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zhinx -O1</code></td></tr><tr><td class="l">half-round-conv.44e079a57f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/half-round-conv.ll">half-round-conv.ll</a><span class="dim">)</span></td><td class="l">test_roundeven_half</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zhinx,+xtheadba -O1</code></td></tr><tr><td class="l">vslide1up-constant-vl-rv32.53d0bda6a0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/vslide1up-constant-vl-rv32.ll">vslide1up-constant-vl-rv32.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vslide1up_vx_nxv1i64_nxv1i64_i64_vl15</td><td class="l"><code>-mtriple=riscv32 -riscv-v-vector-bits-max=64 -verify-machineinstrs -mattr=+zve64x,+zvl64b,+zvkb,+zdinx -O2 -code-model=small</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

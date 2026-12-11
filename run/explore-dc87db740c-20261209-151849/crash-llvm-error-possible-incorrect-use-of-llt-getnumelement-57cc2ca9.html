@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Possible incorrect use of LLT::getNumElements() for scalable vector. Scalable flag may be dropped, use LLT::getElementCount() instead</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Possible incorrect use of LLT::getNumElements() for scalable vector. Scalable flag may be dropped, use LLT::getElementCount() instead</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Possible incorrect use of LLT::getNumElements() for scalable vector. Scalable flag may be dropped, use LLT::getElementCount() instead </td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">8 in 8 configs, 1 test files, 12 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a> @store_extractelt_nxv8f64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/hc5rzjvWE">https://godbolt.org/z/hc5rzjvWE</a> (llc-assertions-trunk, checked 2026-12-08 13:57 UTC): <a href="https://godbolt.org/z/hc5rzjvWE">G</a> <span class="fp">no crash on trunk</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define void @store_extractelt_nxv8f64(ptr %x, ptr %p) {
+  %a = load &lt;vscale x 8 x double&gt;, ptr %x, align 64
+  %b = extractelement &lt;vscale x 8 x double&gt; %a, i64 1
+  store double %b, ptr %p, align 8
+  ret void
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>0</td><td>5</td><td class="msg err">remark: &lt;unknown&gt;:0:0: unable to translate instruction: extractelement: &#x27;  %b = extractelement &lt;vscale x 8 x double&gt; %a, i64 1&#x27; (in function: store_extractelt_nxv8f64)<br>warning: Instruction selection used fallback path for store_extractelt_nxv8f64</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin -verify-machineinstrs -global-isel=0</code></td><td>0</td><td>5</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+v,+d,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+v,+d,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">LLVM ERROR: Possible incorrect use of LLT::getNumElements() for scalable vector. Scalable flag may be dropped, use LLT::getElementCount() instead
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -mattr=+v,+d,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;RISCVPreLegalizerCombiner&#x27; on function &#x27;@store_extractelt_nxv8f64&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x00005584d796a52b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x00005584d7967501 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x00005584d796afab
+3  libc.so.6 0x00007fa7ec045330
+4  libc.so.6 0x00007fa7ec09ebec pthread_kill + 284
+5  libc.so.6 0x00007fa7ec04527e gsignal + 30
+6  libc.so.6 0x00007fa7ec0288ff abort + 223
+7  llc       0x00005584d78c25bd llvm::report_fatal_error(llvm::Twine const&amp;, bool) + 429
+8  llc       0x00005584d78c2406
+9  llc       0x00005584d78c26ab
+10 llc       0x00005584d82a3b22 llvm::LegalizerHelper::getVectorElementPointer(llvm::Register, llvm::LLT, llvm::Register) + 2114
+11 llc       0x00005584d8216681
+12 llc       0x00005584d81f6f04 llvm::CombinerHelper::applyBuildFn(llvm::MachineInstr&amp;, std::function&lt;void (llvm::MachineIRBuilder&amp;)&gt;&amp;) const + 20
+13 llc       0x00005584d602c16d
+14 llc       0x00005584d6038ea3
+15 llc       0x00005584d602cb3b
+16 llc       0x00005584d81d8f3d llvm::Combiner::combineMachineInstrs() + 2301
+17 llc       0x00005584d6021801
+18 llc       0x00005584d6021a36
+19 llc       0x00005584d65d80c1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+20 llc       0x00005584d6b7ab27 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+21 llc       0x00005584d6b83042 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+22 llc       0x00005584d6b7b8d0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+23 llc       0x00005584d5dbe349
+24 llc       0x00005584d5dbb4d3 main + 1747
+25 libc.so.6 0x00007fa7ec02a1ca
+26 libc.so.6 0x00007fa7ec02a28b __libc_start_main + 139
+27 llc       0x00005584d5dba5e5 _start + 37</pre>
+<h4>Occurrences (8):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+zfhmin,+zvfhmin,+experimental-zvfbfa -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+zvfh,+zvfbfmin -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+zvfhmin,+zvfbfmin -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+d,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+d,+zfhmin,+zvfhmin,+experimental-zvfbfa -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+d,+zvfh,+zvfbfmin -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/extractelt-fp.ll">extractelt-fp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+d,+zvfhmin,+zvfbfmin -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

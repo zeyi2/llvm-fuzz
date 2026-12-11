@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: phi &lt;vscale x N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: phi &lt;vscale x N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../main-3968a81747-20261210-171516.html">main-3968a81747-20261210-171516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: phi &lt;vscale x N x i32&gt; </td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">31 in 4 configs, 4 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a> @vp_reduce_add via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define i32 @vp_reduce_add(ptr %a) {
+entry:
+  br label %vector.body
+
+vector.body:                                      ; preds = %vector.body, %entry
+  %trip.count = phi i64 [ 1024, %entry ], [ %remaining.trip.count, %vector.body ]
+  %scalar.ind = phi i64 [ 0, %entry ], [ %next.ind, %vector.body ]
+  %red.phi = phi i32 [ 0, %entry ], [ %red, %vector.body ]
+  %evl = tail call i32 @llvm.experimental.get.vector.length.i64(i64 %trip.count, i32 4, i1 true)
+  %evl2 = zext i32 %evl to i64
+  %arrayidx6 = getelementptr inbounds i32, ptr %a, i64 %scalar.ind
+  %wide.load = tail call &lt;vscale x 4 x i32&gt; @llvm.vp.load.nxv4i32.p0(ptr %arrayidx6, &lt;vscale x 4 x i1&gt; splat (i1 true), i32 %evl)
+  %red = tail call i32 @llvm.vp.reduce.add.nxv4i32(i32 %red.phi, &lt;vscale x 4 x i32&gt; %wide.load, &lt;vscale x 4 x i1&gt; splat (i1 true), i32 %evl)
+  %remaining.trip.count = sub nuw i64 %trip.count, %evl2
+  %next.ind = add i64 %scalar.ind, %evl2
+  %m = icmp eq i64 %remaining.trip.count, 0
+  br i1 %m, label %for.cond.cleanup, label %vector.body
+
+for.cond.cleanup:                                 ; preds = %vector.body
+  ret i32 %red
+}
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i32 @llvm.experimental.get.vector.length.i64(i64, i32 immarg, i1 immarg) #0
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
+declare &lt;vscale x 4 x i32&gt; @llvm.vp.load.nxv4i32.p0(ptr captures(none), &lt;vscale x 4 x i1&gt;, i32) #1
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare i32 @llvm.vp.reduce.add.nxv4i32(i32, &lt;vscale x 4 x i32&gt;, &lt;vscale x 4 x i1&gt;, i32) #0
+
+attributes #0 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+v -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+v -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: phi: &#x27;  %0 = phi &lt;vscale x 4 x i32&gt; [ insertelement (&lt;vscale x 4 x i32&gt; poison, i32 0, i64 0), %entry ], [ %2, %vector.body ]&#x27; (in function: vp_reduce_add)
+warning: Instruction selection used fallback path for vp_reduce_add</pre>
+<h4>Occurrences (31) (first 15):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/pr141907.ll">pr141907.ll</a></td><td class="l">pr141907</td><td class="l"><code>-mtriple=riscv64 -mcpu=sifive-p670</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/reproducer-pr146855.ll">reproducer-pr146855.ll</a></td><td class="l">_ZN4Mesh12rezone_countESt6vectorIiSaIiEERiS3_</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a></td><td class="l">vp_reduce_add</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a></td><td class="l">vp_reduce_and</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a></td><td class="l">vp_reduce_or</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a></td><td class="l">vp_reduce_xor</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a></td><td class="l">vp_reduce_smax</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a></td><td class="l">vp_reduce_smin</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a></td><td class="l">vp_reduce_umax</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/riscv-codegenprepare-asm.ll">riscv-codegenprepare-asm.ll</a></td><td class="l">vp_reduce_umin</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr><tr><td class="l">pr141907.2e8ab49876.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/pr141907.ll">pr141907.ll</a><span class="dim">)</span></td><td class="l">pr141907</td><td class="l"><code>-mtriple=riscv64 -mcpu=sifive-p670</code></td></tr><tr><td class="l">pr141907.d9a12ce7c8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/pr141907.ll">pr141907.ll</a><span class="dim">)</span></td><td class="l">pr141907</td><td class="l"><code>-mtriple=riscv64 -mcpu=sifive-p670</code></td></tr><tr><td class="l">pr141907.e62d144ee7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/pr141907.ll">pr141907.ll</a><span class="dim">)</span></td><td class="l">pr141907</td><td class="l"><code>-mtriple=riscv64 -mcpu=sifive-p670</code></td></tr><tr><td class="l">pr141907.fe7be50d8d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/pr141907.ll">pr141907.ll</a><span class="dim">)</span></td><td class="l">pr141907</td><td class="l"><code>-mtriple=riscv64 -mcpu=sifive-p670</code></td></tr><tr><td class="l">reproducer-pr146855.8454e66041.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/reproducer-pr146855.ll">reproducer-pr146855.ll</a><span class="dim">)</span></td><td class="l">_ZN4Mesh12rezone_countESt6vectorIiSaIiEERiS3_</td><td class="l"><code>-mtriple=riscv64 -mattr=+v</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

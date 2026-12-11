@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(f32) = G_EXTRACT_VECTOR_ELT N:_(&lt;vscale x 4 x f32&gt;), N:_(i32)</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(f32) = G_EXTRACT_VECTOR_ELT N:_(&lt;vscale x 4 x f32&gt;), N:_(i32)</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(f32) = G_EXTRACT_VECTOR_ELT N:_(&lt;vscale x 4 x f32&gt;), N:_(i32) <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">splat-vectors.b6d3717786.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/splat-vectors.ll">splat-vectors.ll</a><span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+d,+zvfh -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global i64 -9223372036854775808
+@G.1 = global i64 0
+@G.2 = global i1 false
+
+declare &lt;vscale x 4 x i32&gt; @splat_c3_nxv4i32(&lt;vscale x 4 x i32&gt;)
+
+declare &lt;vscale x 4 x i32&gt; @splat_idx_nxv4i32(&lt;vscale x 4 x i32&gt;, i64)
+
+declare &lt;vscale x 8 x i16&gt; @splat_c4_nxv8i16(&lt;vscale x 8 x i16&gt;)
+
+declare &lt;vscale x 8 x i16&gt; @splat_idx_nxv8i16(&lt;vscale x 8 x i16&gt;, i64)
+
+declare &lt;vscale x 2 x half&gt; @splat_c1_nxv2f16(&lt;vscale x 2 x half&gt;)
+
+declare &lt;vscale x 2 x half&gt; @splat_idx_nxv2f16(&lt;vscale x 2 x half&gt;, i64)
+
+define &lt;vscale x 4 x float&gt; @splat_c3_nxv4f32(&lt;vscale x 4 x float&gt; %v) {
+  %x = extractelement &lt;vscale x 4 x float&gt; %v, i64 3
+  %ins = insertelement &lt;vscale x 4 x float&gt; poison, float %x, i32 0
+  %splat = shufflevector &lt;vscale x 4 x float&gt; %ins, &lt;vscale x 4 x float&gt; poison, &lt;vscale x 4 x i32&gt; zeroinitializer
+  ret &lt;vscale x 4 x float&gt; %ins
+}
+
+define &lt;vscale x 4 x float&gt; @splat_idx_nxv4f32(&lt;vscale x 4 x float&gt; %v, i64 %idx) {
+  %A5 = alloca i1, align 1
+  store i1 false, ptr %A5, align 1
+  %LGV = load i1, ptr @G.2, align 1
+  %A = alloca i1, align 1
+  %L = load i64, ptr %A, align 4
+  store i1 poison, ptr %A, align 1
+  %B4 = urem i64 %idx, %L
+  %C = fcmp une bfloat 0.000000e+00, 1.000000e+00
+  %LGV1 = load i64, ptr @G.1, align 4
+  %x = extractelement &lt;vscale x 4 x float&gt; %v, i64 %idx
+  %ins = insertelement &lt;vscale x 4 x float&gt; poison, float %x, i32 0
+  %splat = shufflevector &lt;vscale x 4 x float&gt; %ins, &lt;vscale x 4 x float&gt; poison, &lt;vscale x 4 x i32&gt; zeroinitializer
+  br i1 %LGV, label %T, label %F
+
+BB:                                               ; preds = %F, %T
+  %B = lshr i64 %B4, %LGV1
+  store i64 %B, ptr @G, align 4
+  store i1 %C, ptr %A, align 1
+  ret &lt;vscale x 4 x float&gt; %splat
+
+T:                                                ; preds = %0
+  br label %BB
+
+F:                                                ; preds = %F, %0
+  %L6 = load i1, ptr %A5, align 1
+  br i1 %L6, label %BB, label %F
+}
+
+declare &lt;vscale x 8 x float&gt; @splat_idx_nxv4f32_nxv8f32(&lt;vscale x 4 x float&gt;, i64)
+
+declare &lt;vscale x 4 x float&gt; @splat_idx_v4f32_nxv4f32(&lt;4 x float&gt;, i64)
+
+declare &lt;8 x float&gt; @splat_idx_nxv4f32_v8f32(&lt;vscale x 4 x float&gt;, i64)
+
+declare &lt;vscale x 4 x float&gt; @splat_idx_nxv8f32_nxv4f32_constant_0(&lt;vscale x 8 x float&gt;)
+
+declare &lt;vscale x 4 x i8&gt; @splat_idx_nxv8i8_nxv4i8_constant_0(&lt;vscale x 8 x i8&gt;)
+
+declare &lt;vscale x 4 x i8&gt; @splat_idx_nxv8i8_nxv4i8_constant_3(&lt;vscale x 8 x i8&gt;)
+
+declare &lt;vscale x 4 x i8&gt; @splat_idx_nxv8i8_nxv4i8_constant_15(&lt;vscale x 8 x i8&gt;)
+
+declare &lt;8 x float&gt; @splat_idx_nxv4f32_v8f32_constant_0(&lt;vscale x 4 x float&gt;)
+
+declare &lt;8 x float&gt; @splat_idx_nxv4f32_v8f32_constant_7(&lt;vscale x 4 x float&gt;)
+
+define &lt;vscale x 2 x float&gt; @splat_idx_illegal_type(&lt;3 x float&gt; %v) {
+entry:
+  %x = extractelement &lt;3 x float&gt; %v, i64 0
+  %ins = insertelement &lt;vscale x 2 x float&gt; poison, float %x, i64 0
+  %splat = shufflevector &lt;vscale x 2 x float&gt; poison, &lt;vscale x 2 x float&gt; %ins, &lt;vscale x 2 x i32&gt; zeroinitializer
+  ret &lt;vscale x 2 x float&gt; %splat
+}
+
+declare &lt;8 x float&gt; @splat_idx_nxv4f32_v8f32_constant_8(&lt;vscale x 4 x float&gt;)
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+d,+zvfh -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+d,+zvfh -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %1:_(f32) = G_EXTRACT_VECTOR_ELT %0:_(&lt;vscale x 4 x f32&gt;), %2:_(i32) (in function: splat_c3_nxv4f32)
+warning: Instruction selection used fallback path for splat_c3_nxv4f32
+remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %20:_(f32) = G_EXTRACT_VECTOR_ELT %16:_(&lt;vscale x 4 x f32&gt;), %19:_(i32) (in function: splat_idx_nxv4f32)
+warning: Instruction selection used fallback path for splat_idx_nxv4f32
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+d,+zvfh -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@splat_idx_illegal_type&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000561ecdf5b52b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000561ecdf58501 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000561ecdf5bfab
+3  libc.so.6 0x00007f615c445330
+4  llc       0x0000561ece8cc6a5 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x0000561ece844dee llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x0000561ece845801 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x0000561eccbc90c1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x0000561ecd16bb27 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x0000561ecd174042 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x0000561ecd16c8d0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x0000561ecc3af349
+12 llc       0x0000561ecc3ac4d3 main + 1747
+13 libc.so.6 0x00007f615c42a1ca
+14 libc.so.6 0x00007f615c42a28b __libc_start_main + 139
+15 llc       0x0000561ecc3ab5e5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">splat-vectors.b6d3717786.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/splat-vectors.ll">splat-vectors.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+d,+zvfh -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

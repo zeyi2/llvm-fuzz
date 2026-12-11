@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_CTLZ</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_CTLZ</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_CTLZ <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 127 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">rvp-merge.efb358d2a9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvp-merge.ll">rvp-merge.ll</a><span class="dim">)</span> @merge_const via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i128
+
+define i32 @merge_const(i32 %a, i32 %b, i32 %c) {
+  %B = urem i128 0, -1
+  %x = and i32 %c, -1431655766
+  %y = and i32 %b, 1431655765
+  %r = or disjoint i32 %x, %y
+  store i128 %B, ptr @G, align 4
+  ret i32 %r
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %1168:_(i32) = G_CTLZ %3:_(i128) (in function: merge_const)
+warning: Instruction selection used fallback path for merge_const</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">elf-preemption.1f004621.fb36e45cef.ll <span class="dim">(mutant of</span> elf-preemption.1f004621.ll<span class="dim">)</span></td><td class="l">get_weak_dsolocal_var</td><td class="l"><code>-mtriple=riscv32 -relocation-model=static -verify-machineinstrs -mattr=+zbb -O1</code></td></tr><tr><td class="l">rv32zbb.837a7903c5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rv32zbb.ll">rv32zbb.ll</a><span class="dim">)</span></td><td class="l">ctpop_i32_ne_one</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+m -O1</code></td></tr><tr><td class="l">rvp-merge.efb358d2a9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvp-merge.ll">rvp-merge.ll</a><span class="dim">)</span></td><td class="l">merge_const</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

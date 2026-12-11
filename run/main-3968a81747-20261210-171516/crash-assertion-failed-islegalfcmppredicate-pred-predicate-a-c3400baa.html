@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (!isLegalFCmpPredicate(Pred) &amp;&amp; &quot;Predicate already legal?&quot;), function legalizeFCmpPredicate, file RISCVInstructionSelector.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (!isLegalFCmpPredicate(Pred) &amp;&amp; &quot;Predicate already legal?&quot;), function legalizeFCmpPredicate, file RISCVInstructionSelector.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../main-3968a81747-20261210-171516.html">main-3968a81747-20261210-171516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (!isLegalFCmpPredicate(Pred) &amp;&amp; &quot;Predicate already legal?&quot;), function legalizeFCmpPredicate, file RISCVInstructionSelector.cpp <span class="new" title="never reported by any earlier run">NEW</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">18 in 4 configs, 5 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-select-fcmp.ll">bfloat-select-fcmp.ll</a> @select_fcmp_oeq_1_2 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/ooWK8xEz8">https://godbolt.org/z/ooWK8xEz8</a> (llc-assertions-trunk, checked 2026-12-10 18:00 UTC): <a href="https://godbolt.org/z/ooWK8xEz8">G</a> <span class="fp">no crash on trunk</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define i32 @select_fcmp_oeq_1_2(bfloat %a, bfloat %b) {
+  %1 = fcmp fast oeq bfloat %a, %b
+  %2 = select i1 %1, i32 1, i32 2
+  ret i32 %2
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>0</td><td>6</td><td class="msg err">remark: &lt;unknown&gt;:0:0: unable to lower arguments: i32 (bfloat, bfloat) (in function: select_fcmp_oeq_1_2)<br>warning: Instruction selection used fallback path for select_fcmp_oeq_1_2</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f -global-isel=0</code></td><td>0</td><td>6</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVInstructionSelector.cpp:2379: bool legalizeFCmpPredicate(Register &amp;, Register &amp;, CmpInst::Predicate &amp;, bool &amp;): Assertion `!isLegalFCmpPredicate(Pred) &amp;&amp; &quot;Predicate already legal?&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@select_fcmp_oeq_1_2&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000563db507291b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000563db506f8f1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000563db507339b
+3  libc.so.6 0x00007fe099c45330
+4  libc.so.6 0x00007fe099c9ebec pthread_kill + 284
+5  libc.so.6 0x00007fe099c4527e gsignal + 30
+6  libc.so.6 0x00007fe099c288ff abort + 223
+7  libc.so.6 0x00007fe099c2881b
+8  libc.so.6 0x00007fe099c3b517
+9  llc       0x0000563db36d7a38
+10 llc       0x0000563db36cb49a
+11 llc       0x0000563db59624e7 llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 1255
+12 llc       0x0000563db5963c81 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+13 llc       0x0000563db3ce0051 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+14 llc       0x0000563db4281207 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+15 llc       0x0000563db4289722 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+16 llc       0x0000563db4281fb0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+17 llc       0x0000563db34c59c9
+18 llc       0x0000563db34c2b53 main + 1747
+19 libc.so.6 0x00007fe099c2a1ca
+20 libc.so.6 0x00007fe099c2a28b __libc_start_main + 139
+21 llc       0x0000563db34c1c65 _start + 37</pre>
+<h4>Occurrences (18) (first 15):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-br-fcmp.ll">bfloat-br-fcmp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-br-fcmp.ll">bfloat-br-fcmp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zfbfmin -verify-machineinstrs -target-abi lp64f</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-fcmp.ll">bfloat-fcmp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-fcmp.ll">bfloat-fcmp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zfbfmin -verify-machineinstrs -target-abi lp64f</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-select-fcmp.ll">bfloat-select-fcmp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-select-fcmp.ll">bfloat-select-fcmp.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zfbfmin -verify-machineinstrs -target-abi lp64f</code></td></tr><tr><td class="l">bfloat-arith.5aad719736.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-arith.ll">bfloat-arith.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f</code></td></tr><tr><td class="l">bfloat-arith.661fab0e6a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-arith.ll">bfloat-arith.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zfbfmin -verify-machineinstrs -target-abi lp64f</code></td></tr><tr><td class="l">bfloat-br-fcmp.10b06cd4e0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-br-fcmp.ll">bfloat-br-fcmp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f</code></td></tr><tr><td class="l">bfloat-br-fcmp.f447e10c1c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-br-fcmp.ll">bfloat-br-fcmp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zfbfmin -verify-machineinstrs -target-abi lp64f</code></td></tr><tr><td class="l">bfloat-fcmp.43bb3302d6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-fcmp.ll">bfloat-fcmp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zfbfmin -verify-machineinstrs -target-abi lp64f</code></td></tr><tr><td class="l">bfloat-fcmp.a813c08458.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-fcmp.ll">bfloat-fcmp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zfbfmin -verify-machineinstrs -target-abi lp64f</code></td></tr><tr><td class="l">bfloat-fcmp.abc97c9c8a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-fcmp.ll">bfloat-fcmp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f</code></td></tr><tr><td class="l">bfloat-fcmp.db9ae21e18.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-fcmp.ll">bfloat-fcmp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zfbfmin -verify-machineinstrs -target-abi ilp32f</code></td></tr><tr><td class="l">bfloat-select-fcmp.127e3352ea.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/bfloat-select-fcmp.ll">bfloat-select-fcmp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zfbfmin -verify-machineinstrs -target-abi lp64f</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

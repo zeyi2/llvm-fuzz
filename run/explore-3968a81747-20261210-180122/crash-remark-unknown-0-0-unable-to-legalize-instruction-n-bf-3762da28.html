@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(bf16) = G_FDIV N:_, N:_</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(bf16) = G_FDIV N:_, N:_</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: N:_(bf16) = G_FDIV N:_, N:_ <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsplats-bf16.9edac6f6cb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vsplats-bf16.ll">vsplats-bf16.ll</a><span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+d,+experimental-zvfbfa,+v -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global i128 0
+
+define &lt;vscale x 8 x bfloat&gt; @vsplat_nxv8bf16(bfloat %f) {
+  %A = alloca bfloat, align 2
+  store bfloat poison, ptr %A, align 2
+  %head = insertelement &lt;vscale x 8 x bfloat&gt; poison, bfloat %f, i32 0
+  %B = fdiv bfloat %f, +qnan
+  %splat = shufflevector &lt;vscale x 8 x bfloat&gt; poison, &lt;vscale x 8 x bfloat&gt; %head, &lt;vscale x 8 x i32&gt; zeroinitializer
+  store bfloat %B, ptr %A, align 2
+  ret &lt;vscale x 8 x bfloat&gt; %splat
+}
+
+declare &lt;vscale x 8 x bfloat&gt; @vsplat_zero_nxv8bf16()
+
+define &lt;vscale x 8 x bfloat&gt; @vsplat_negzero_nxv8bf16() {
+  %LGV = load i128, ptr @G, align 4
+  %C = icmp sgt i128 0, %LGV
+  store i1 %C, ptr poison, align 1
+  ret &lt;vscale x 8 x bfloat&gt; splat (bfloat -0.000000e+00)
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+d,+experimental-zvfbfa,+v -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+d,+experimental-zvfbfa,+v -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %7:_(bf16) = G_FDIV %0:_, %6:_ (in function: vsplat_nxv8bf16)
+warning: Instruction selection used fallback path for vsplat_nxv8bf16
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+d,+experimental-zvfbfa,+v -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@vsplat_negzero_nxv8bf16&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055e1d8b6891b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055e1d8b658f1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055e1d8b6939b
+3  libc.so.6 0x00007f3a0ca45330
+4  llc       0x000055e1d94e0ae5 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x000055e1d945926e llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x000055e1d9459c81 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x000055e1d77d6051 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x000055e1d7d77207 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x000055e1d7d7f722 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x000055e1d7d77fb0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x000055e1d6fbb9c9
+12 llc       0x000055e1d6fb8b53 main + 1747
+13 libc.so.6 0x00007f3a0ca2a1ca
+14 libc.so.6 0x00007f3a0ca2a28b __libc_start_main + 139
+15 llc       0x000055e1d6fb7c65 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vsplats-bf16.9edac6f6cb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vsplats-bf16.ll">vsplats-bf16.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+f,+d,+experimental-zvfbfa,+v -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

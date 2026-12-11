@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: call llvm.vector.deinterleave4.nxv32i8</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: call llvm.vector.deinterleave4.nxv32i8</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: call llvm.vector.deinterleave4.nxv32i8 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">9 in 7 configs, 1 test files, 2 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vector-deinterleave-load.d08bd4ec15.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span> @masked_load_factor4_passthru via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+zvfh,+zvfbfmin,+c -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define { &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt; } @masked_load_factor4_passthru(ptr %p, &lt;vscale x 8 x i1&gt; %mask, &lt;vscale x 32 x i8&gt; %passthru) {
+  %B = or &lt;vscale x 32 x i8&gt; %passthru, %passthru
+  %deinterleaved.results = call { &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt; } @llvm.vector.deinterleave4.nxv32i8(&lt;vscale x 32 x i8&gt; %B)
+  ret { &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt; } %deinterleaved.results
+}
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare { &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt; } @llvm.vector.deinterleave4.nxv32i8(&lt;vscale x 32 x i8&gt;) #0
+
+attributes #0 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+v,+zvfh,+zvfbfmin,+c -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+v,+zvfh,+zvfbfmin,+c -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: call llvm.vector.deinterleave4.nxv32i8: &#x27;  %deinterleaved.results = call { &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt;, &lt;vscale x 8 x i8&gt; } @llvm.vector.deinterleave4.nxv32i8(&lt;vscale x 32 x i8&gt; %B)&#x27; (in function: masked_load_factor4_passthru)
+warning: Instruction selection used fallback path for masked_load_factor4_passthru</pre>
+<h4>Occurrences (9):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vector-deinterleave-load.06c3d1ff22.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor4_twoactive</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+zvfhmin,+zvfbfmin,+m,+zfh -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.0999dc3823.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor4_twoactive</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+zvfh,+zvfbfmin,+m -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.172a48a69e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor4_oneactive</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+zvfh,+zvfbfmin,+m -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.5d83e4150c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor4_twoactive</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+zvfh,+zvfbfmin,+m -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.64b6638d20.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor4_oneactive2</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+zvfhmin,+zvfbfmin,+m -O0 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.64b6638d20.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor4_twoactive</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+zvfhmin,+zvfbfmin,+m -O0 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.8f3a496749.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor4_oneactive</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+zvfh,+zvfbfmin,+m,+zihintpause -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.d08bd4ec15.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">masked_load_factor4_passthru</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+zvfh,+zvfbfmin,+c -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.ff4f6da023.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor4_oneactive</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+zvfhmin,+zvfbfmin,+m,+zfhmin,+zvkb -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

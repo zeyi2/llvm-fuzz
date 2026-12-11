@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: alloca &lt;vscale x N x i1&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: alloca &lt;vscale x N x i1&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: alloca &lt;vscale x N x i1&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 5 configs, 5 test files, 7 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-convert.c318d529ff.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span> @fcvt_w_s_sat_i16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -mattr=+zhinx,+zihintpause,+zve32x -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define signext i16 @fcvt_w_s_sat_i16(half %a) #0 {
+start:
+  %A = alloca &lt;vscale x 8 x i1&gt;, align 1
+  store &lt;vscale x 8 x i1&gt; poison, ptr %A, align 1
+  %C = icmp ule &lt;vscale x 8 x i8&gt; splat (i8 -128), splat (i8 127)
+  %0 = tail call i16 @llvm.fptosi.sat.i16.f16(half %a)
+  store &lt;vscale x 8 x i1&gt; %C, ptr %A, align 1
+  ret i16 %0
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare i16 @llvm.fptosi.sat.i16.f16(half) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -mattr=+zhinx,+zihintpause,+zve32x -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -mattr=+zhinx,+zihintpause,+zve32x -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: alloca: &#x27;  %A = alloca &lt;vscale x 8 x i1&gt;, align 1&#x27; (in function: fcvt_w_s_sat_i16)
+warning: Instruction selection used fallback path for fcvt_w_s_sat_i16</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">bitreverse-vp.2c3bdc2290.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/bitreverse-vp.ll">bitreverse-vp.ll</a><span class="dim">)</span></td><td class="l">vp_bitreverse_nxv2i32</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+zvbb,+m,+zhinx -O1</code></td></tr><tr><td class="l">half-convert.c318d529ff.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span></td><td class="l">fcvt_w_s_sat_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -mattr=+zhinx,+zihintpause,+zve32x -O2</code></td></tr><tr><td class="l">sf_vqmaccsu_4x8x4.a736c81708.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/sf_vqmaccsu_4x8x4.ll">sf_vqmaccsu_4x8x4.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vqmaccsu_4x8x4_tu_i32m2</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+xsfvqmaccqoq,+zfinx -O1</code></td></tr><tr><td class="l">vclmul.b9cb04d8.3b36d3c3c0.ll <span class="dim">(mutant of</span> vclmul.b9cb04d8.ll<span class="dim">)</span></td><td class="l">intrinsic_vclmul_mask_vx_nxv4i64_i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvbc,+zdinx -O0</code></td></tr><tr><td class="l">vclmul.b9cb04d8.f43bec0828.ll <span class="dim">(mutant of</span> vclmul.b9cb04d8.ll<span class="dim">)</span></td><td class="l">intrinsic_vclmul_mask_vx_nxv4i64_i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvbc,+zdinx -O0</code></td></tr><tr><td class="l">xandesvdot-vd4dotsu.789e45deff.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/rvv/xandesvdot-vd4dotsu.ll">xandesvdot-vd4dotsu.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vd4dotsu_vv_nxv8i32_nxv32i8_nxv32i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zve64x,+xandesvdot,+zfinx -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 2 x bfloat&gt;, ptr %p, i8 %LGV&#x27;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 2 x bfloat&gt;, ptr %p, i8 %LGV&#x27;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 2 x bfloat&gt;, ptr %p, i8 %LGV&#x27; <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">load-bf16.cc8175b57e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/load-bf16.ll">load-bf16.ll</a><span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvfbfmin,+zbkb -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global i8 16
+@G.1 = global ptr poison
+
+declare &lt;vscale x 1 x bfloat&gt; @load_nxv1bf16(ptr)
+
+define &lt;vscale x 2 x bfloat&gt; @load_nxv2bf16(ptr %p) {
+  %LGV = load i8, ptr @G, align 1
+  %x = load &lt;vscale x 2 x bfloat&gt;, ptr %p, align 4
+  %G = getelementptr &lt;vscale x 2 x bfloat&gt;, ptr %p, i8 %LGV
+  store ptr %G, ptr @G.1, align 8
+  ret &lt;vscale x 2 x bfloat&gt; %x
+}
+
+declare &lt;vscale x 4 x bfloat&gt; @load_nxv4bf16(ptr)
+
+define &lt;vscale x 8 x bfloat&gt; @load_nxv8bf16(ptr %p) {
+  %A10 = alloca i1, align 1
+  store i1 true, ptr %A10, align 1
+  %A8 = alloca i1, align 1
+  store i1 false, ptr %A8, align 1
+  %A = alloca i64, align 8
+  store i64 42, ptr %A, align 4
+  %x = load &lt;vscale x 8 x bfloat&gt;, ptr %p, align 16
+  %L = load i64, ptr %A, align 4
+  switch i64 %L, label %SW_D [
+    i64 6461548221452114350, label %SW_C
+    i64 3178472187890568568, label %SW_C1
+    i64 7755019217459297550, label %SW_C2
+    i64 5579063429651395129, label %SW_C3
+    i64 5401473236212123568, label %SW_C4
+    i64 6444693694189274515, label %SW_C5
+    i64 7781035628973941195, label %SW_C6
+    i64 -2992617410343174485, label %SW_C7
+  ]
+
+BB:                                               ; preds = %SW_C7, %SW_C5, %SW_C4, %SW_C2, %SW_C1, %SW_C, %SW_D
+  ret &lt;vscale x 8 x bfloat&gt; %x
+
+SW_D:                                             ; preds = %0
+  br label %BB
+
+SW_C:                                             ; preds = %SW_C, %0
+  %L9 = load i1, ptr %A8, align 1
+  br i1 %L9, label %SW_C, label %BB
+
+SW_C1:                                            ; preds = %SW_C1, %0
+  %L11 = load i1, ptr %A10, align 1
+  br i1 %L11, label %BB, label %SW_C1
+
+SW_C2:                                            ; preds = %0
+  br label %BB
+
+SW_C3:                                            ; preds = %0
+  ret &lt;vscale x 8 x bfloat&gt; %x
+
+SW_C4:                                            ; preds = %0
+  br label %BB
+
+SW_C5:                                            ; preds = %0
+  br label %BB
+
+SW_C6:                                            ; preds = %0
+  ret &lt;vscale x 8 x bfloat&gt; splat (bfloat +inf)
+
+SW_C7:                                            ; preds = %0
+  br label %BB
+}
+
+declare &lt;vscale x 16 x bfloat&gt; @load_nxv16bf16(ptr)
+
+declare &lt;vscale x 32 x bfloat&gt; @load_nxv32bf16(ptr)
+
+declare &lt;vscale x 4 x float&gt; @extload(ptr)
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvfbfmin,+zbkb -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvfbfmin,+zbkb -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 2 x bfloat&gt;, ptr %p, i8 %LGV&#x27; (in function: load_nxv2bf16)
+warning: Instruction selection used fallback path for load_nxv2bf16
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvfbfmin,+zbkb -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@load_nxv8bf16&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055975acea91b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055975ace78f1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055975aceb39b
+3  libc.so.6 0x00007f0cee045330
+4  llc       0x000055975b662ae5 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x000055975b5db26e llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x000055975b5dbc81 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x0000559759958051 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x0000559759ef9207 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x0000559759f01722 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x0000559759ef9fb0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x000055975913d9c9
+12 llc       0x000055975913ab53 main + 1747
+13 libc.so.6 0x00007f0cee02a1ca
+14 libc.so.6 0x00007f0cee02a28b __libc_start_main + 139
+15 llc       0x0000559759139c65 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">load-bf16.cc8175b57e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/load-bf16.ll">load-bf16.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvfbfmin,+zbkb -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

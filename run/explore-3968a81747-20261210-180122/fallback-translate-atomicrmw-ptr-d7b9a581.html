@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: atomicrmw ptr</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: atomicrmw ptr</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: atomicrmw ptr <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 5 configs, 5 test files, 77 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">atomicrmw-max-min-umax-umin.5f06a5b547.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-max-min-umax-umin.ll">atomicrmw-max-min-umax-umin.ll</a><span class="dim">)</span> @atomicrmw_umax_i64_acquire via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+a,+zdinx,+zihintpause -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define i64 @atomicrmw_umax_i64_acquire(ptr %ptr, i64 %val) #0 {
+  %res = atomicrmw umax ptr %ptr, i64 %val acquire, align 8
+  %B = xor i64 %val, 0
+  store i64 %B, ptr poison, align 4
+  ret i64 %res
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+a,+zdinx,+zihintpause -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+a,+zdinx,+zihintpause -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: atomicrmw: &#x27;  %res = atomicrmw umax ptr %ptr, i64 %val acquire, align 8&#x27; (in function: atomicrmw_umax_i64_acquire)
+warning: Instruction selection used fallback path for atomicrmw_umax_i64_acquire</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-rmw-minmax.a2f4736f86.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/atomic-rmw-minmax.ll">atomic-rmw-minmax.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_umax_i64_seq_cst</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+b,+zalrsc,+zfinx -O0</code></td></tr><tr><td class="l">atomic-rmw-minmax.a2f4736f86.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/atomic-rmw-minmax.ll">atomic-rmw-minmax.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_umin_i64_seq_cst</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+b,+zalrsc,+zfinx -O0</code></td></tr><tr><td class="l">atomic-signext.8263268675.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/atomic-signext.ll">atomic-signext.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_sub_i32_monotonic</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+a,+zacas,+zfinx -O1</code></td></tr><tr><td class="l">atomicrmw-and-or-xor.d801865ac9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-and-or-xor.ll">atomicrmw-and-or-xor.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_and_i64_release</td><td class="l"><code>-mtriple=riscv64 -mattr=+zalrsc,+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">atomicrmw-max-min-umax-umin.5f06a5b547.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-max-min-umax-umin.ll">atomicrmw-max-min-umax-umin.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_umax_i64_acquire</td><td class="l"><code>-mtriple=riscv64 -mattr=+a,+zdinx,+zihintpause -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">atomicrmw-max-min-umax-umin.5f06a5b547.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-max-min-umax-umin.ll">atomicrmw-max-min-umax-umin.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_max_i32_release</td><td class="l"><code>-mtriple=riscv64 -mattr=+a,+zdinx,+zihintpause -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">atomicrmw-xchg.f5cc40e1ab.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-xchg.ll">atomicrmw-xchg.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_xchg_i64_acquire</td><td class="l"><code>-mtriple=riscv64 -mattr=+a,+zabha,+zdinx -O3 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

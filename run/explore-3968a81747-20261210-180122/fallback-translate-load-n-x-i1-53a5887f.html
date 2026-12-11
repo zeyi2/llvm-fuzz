@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: load &lt;N x i1&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: load &lt;N x i1&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: load &lt;N x i1&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 6 test files, 17 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vor-vp.770eeb1845.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vor-vp.ll">fixed-vectors-vor-vp.ll</a><span class="dim">)</span> @vor_vi_v16i16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O2 -code-model=small</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global &lt;16 x i1&gt;
+
+define &lt;16 x i16&gt; @vor_vi_v16i16(&lt;16 x i16&gt; %va, &lt;16 x i1&gt; %m, i32 zeroext %evl) {
+  %LGV = load &lt;16 x i1&gt;, ptr @G.2, align 2
+  %S = shufflevector &lt;16 x i1&gt; %m, &lt;16 x i1&gt; %LGV, &lt;16 x i32&gt; poison
+  %v = or &lt;16 x i16&gt; %va, splat (i16 5)
+  store &lt;16 x i1&gt; %S, ptr @G.2, align 2
+  ret &lt;16 x i16&gt; %v
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O2 -code-model=small -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O2 -code-model=small -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: load: &#x27;  %LGV = load &lt;16 x i1&gt;, ptr @G.2, align 2&#x27; (in function: vor_vi_v16i16)
+warning: Instruction selection used fallback path for vor_vi_v16i16</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">attributes.e600cb0148.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/attributes.ll">attributes.ll</a><span class="dim">)</span></td><td class="l">atomic_load_i8_seq_cst</td><td class="l"><code>-mtriple=riscv32 -mattr=+zihintpause,+zicsr,+zdinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-masked-store-int.a9bfa0a641.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-store-int.ll">fixed-vectors-masked-store-int.ll</a><span class="dim">)</span></td><td class="l">masked_store_v32i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O0</code></td></tr><tr><td class="l">fixed-vectors-vmul-vp-mask.00e4ad8235.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vmul-vp-mask.ll">fixed-vectors-vmul-vp-mask.ll</a><span class="dim">)</span></td><td class="l">vmul_vv_v16i1</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O3 -code-model=small</code></td></tr><tr><td class="l">fixed-vectors-vor-vp.770eeb1845.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vor-vp.ll">fixed-vectors-vor-vp.ll</a><span class="dim">)</span></td><td class="l">vor_vi_v16i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O2 -code-model=small</code></td></tr><tr><td class="l">fixed-vectors-vreductions-mask.8641ac706f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vreductions-mask.ll">fixed-vectors-vreductions-mask.ll</a><span class="dim">)</span></td><td class="l">vreduce_umax_v2i1</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m,+zhinx -O1</code></td></tr><tr><td class="l">rvp-simd-32.6488e9b8.b61c78847d.ll <span class="dim">(mutant of</span> rvp-simd-32.6488e9b8.ll<span class="dim">)</span></td><td class="l">test_pmerge_mvm_u8x4</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+zbb,+zhinx -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

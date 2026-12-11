@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_FPTRUNC s32</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_FPTRUNC s32</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_FPTRUNC s32 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 489 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">saverestore.0fc32c022e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/saverestore.ll">saverestore.ll</a><span class="dim">)</span> @callee_saved1 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+zbb -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@var1 = external global [24 x i32]
+@G.1 = external global bfloat
+@G.2 = external global double
+
+; Function Attrs: nounwind
+define void @callee_saved1() #0 {
+  %B2 = fadd double 4.940660e-324, +qnan
+  %LGV = load bfloat, ptr @G.1, align 2
+  %B = frem bfloat +inf, %LGV
+  %val = load [24 x i32], ptr @var1, align 4
+  store volatile [24 x i32] %val, ptr @var1, align 4
+  store bfloat %B, ptr poison, align 2
+  store double %B2, ptr @G.2, align 8
+  ret void
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+zbb -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+zbb -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %6:_(bf16) = G_FPTRUNC %105:_(s32) (in function: callee_saved1)
+warning: Instruction selection used fallback path for callee_saved1</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">saverestore.0fc32c022e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/saverestore.ll">saverestore.ll</a><span class="dim">)</span></td><td class="l">callee_saved1</td><td class="l"><code>-mtriple=riscv64 -mattr=+zbb -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">sifive-O0-ATM-ATK.ca1ccf7b0c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/sifive-O0-ATM-ATK.ll">sifive-O0-ATM-ATK.ll</a><span class="dim">)</span></td><td class="l">matmul</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+xsfmmbase,+zbs,+zve64d -O2</code></td></tr><tr><td class="l">sifive_sf_vlte8.b62713e874.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/sifive_sf_vlte8.ll">sifive_sf_vlte8.ll</a><span class="dim">)</span></td><td class="l">test_sf_vlte8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+xsfmmbase,+zicsr -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

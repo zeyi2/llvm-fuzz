@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_STORE &lt;N x i8~&gt;,p0</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_STORE &lt;N x i8~&gt;,p0</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-ab026c4941-20261211-184246.html">explore-ab026c4941-20261211-184246</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_STORE &lt;N x i8~&gt;,p0 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">13 in 11 configs, 6 test files, 69 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-bitextract.8975e03be5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-bitextract.ll">fixed-vectors-bitextract.ll</a><span class="dim">)</span> @test_bitextract_v16i4_var via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at ab026c4941</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global bfloat
+
+define &lt;16 x i4&gt; @test_bitextract_v16i4_var(&lt;16 x b8&gt; %src, &lt;16 x i32&gt; %off) {
+  %A = alloca i1, align 1
+  store i1 poison, ptr %A, align 1
+  %LGV1 = load bfloat, ptr @G.2, align 2
+  %result = bitextract &lt;16 x i4&gt;, &lt;16 x b8&gt; %src, &lt;16 x i32&gt; %off
+  %C = fcmp ule bfloat +inf, %LGV1
+  store i1 %C, ptr %A, align 1
+  ret &lt;16 x i4&gt; %result
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: G_STORE %9:_(&lt;16 x i4&gt;), %2:_(p0) :: (store (&lt;16 x i4&gt;)) (in function: test_bitextract_v16i4_var)
+warning: Instruction selection used fallback path for test_bitextract_v16i4_var</pre>
+<h4>Occurrences (13):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-bitextract.12b50440e7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-bitextract.ll">fixed-vectors-bitextract.ll</a><span class="dim">)</span></td><td class="l">test_bitextract_v16i4_var</td><td class="l"><code>-mtriple=riscv32 -mattr=+zicond -O0 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-bitextract.1f1951075c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-bitextract.ll">fixed-vectors-bitextract.ll</a><span class="dim">)</span></td><td class="l">test_bitextract_v16i4_var</td><td class="l"><code>-mtriple=riscv32 -mattr=+zvbb -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-bitextract.40e6dc1ac5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-bitextract.ll">fixed-vectors-bitextract.ll</a><span class="dim">)</span></td><td class="l">test_bitextract_v16i4_var</td><td class="l"><code>-mtriple=riscv64 -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-bitextract.43ce55aab0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-bitextract.ll">fixed-vectors-bitextract.ll</a><span class="dim">)</span></td><td class="l">test_bitextract_v16i4_var</td><td class="l"><code>-mtriple=riscv64 -mattr=+zbs -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-bitextract.8975e03be5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-bitextract.ll">fixed-vectors-bitextract.ll</a><span class="dim">)</span></td><td class="l">test_bitextract_v16i4_var</td><td class="l"><code>-mtriple=riscv32 -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-fptosi-vp.2af1ec7183.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fptosi-vp.ll">fixed-vectors-fptosi-vp.ll</a><span class="dim">)</span></td><td class="l">vfptosi_v4i7_v4f16</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zvfhmin -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-fptosi-vp.ab3a5cabbd.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fptosi-vp.ll">fixed-vectors-fptosi-vp.ll</a><span class="dim">)</span></td><td class="l">vfptosi_v4i7_v4f16</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zvfhmin -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-fptosi-vp.d9d8b5ff7c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fptosi-vp.ll">fixed-vectors-fptosi-vp.ll</a><span class="dim">)</span></td><td class="l">vfptosi_v4i7_v4f16</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+zvfh,+zfh -O1 -code-model=small -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-fptoui-vp.3870b50c03.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fptoui-vp.ll">fixed-vectors-fptoui-vp.ll</a><span class="dim">)</span></td><td class="l">vfptoui_v4i7_v4f16</td><td class="l"><code>-mtriple=riscv32 -mattr=+m -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-fptoui-vp.ea4b954c54.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fptoui-vp.ll">fixed-vectors-fptoui-vp.ll</a><span class="dim">)</span></td><td class="l">vfptoui_v4i7_v4f16</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zvfhmin -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-sitofp-vp.6aca24e7ee.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-sitofp-vp.ll">fixed-vectors-sitofp-vp.ll</a><span class="dim">)</span></td><td class="l">vsitofp_v4f16_v4i7</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zvfhmin,+zcb -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-vand-vp.c6c5cd96f8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vand-vp.ll">fixed-vectors-vand-vp.ll</a><span class="dim">)</span></td><td class="l">vand_vv_v8i7</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbs -O2 -code-model=small</code></td></tr><tr><td class="l">fp4-bitcast.55d1547aa3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fp4-bitcast.ll">fp4-bitcast.ll</a><span class="dim">)</span></td><td class="l">fp4</td><td class="l"><code>-mtriple=riscv64 -mattr=+zvkb -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

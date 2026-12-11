@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: unable to translate instruction: fadd: &#x27;  %B1 = fadd &lt;vscale x 8 x float&gt; %head, %splat&#x27;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: unable to translate instruction: fadd: &#x27;  %B1 = fadd &lt;vscale x 8 x float&gt; %head, %splat&#x27;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: unable to translate instruction: fadd: &#x27;  %B1 = fadd &lt;vscale x 8 x float&gt; %head, %splat&#x27; </td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsplats-fp.cdfbb61f.aa8f231d5c.ll <span class="dim">(mutant of</span> vsplats-fp.cdfbb61f.ll<span class="dim">)</span> via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+c,+xtheadba,+zvkb -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global float f0x7F7FFFFF
+@G.1 = global float f0x7F7FFFFF
+@G.2 = global i1 true
+@G.3 = global i128 18446744073709551616
+@G.4 = global &lt;4 x i32&gt; splat (i32 -1)
+@G.5 = global i1 true
+
+declare &lt;vscale x 8 x bfloat&gt; @vsplat_nxv8bf16(bfloat)
+
+declare &lt;vscale x 8 x bfloat&gt; @vsplat_zero_nxv8bf16()
+
+declare &lt;vscale x 8 x half&gt; @vsplat_nxv8f16(half)
+
+declare &lt;vscale x 8 x half&gt; @vsplat_zero_nxv8f16()
+
+define &lt;vscale x 8 x float&gt; @vsplat_nxv8f32(float %f) {
+  %B = mul &lt;2 x i64&gt; splat (i64 4294967296), splat (i64 1)
+  %head = insertelement &lt;vscale x 8 x float&gt; poison, float %f, i32 0
+  %splat = shufflevector &lt;vscale x 8 x float&gt; %head, &lt;vscale x 8 x float&gt; poison, &lt;vscale x 8 x i32&gt; zeroinitializer
+  %C = fcmp one bfloat +inf, +inf
+  %B1 = fadd &lt;vscale x 8 x float&gt; %head, %splat
+  store &lt;2 x i64&gt; %B, ptr poison, align 16
+  store i1 %C, ptr @G.5, align 1
+  ret &lt;vscale x 8 x float&gt; %B1
+}
+
+define &lt;vscale x 8 x float&gt; @vsplat_zero_nxv8f32() {
+  %A = alloca float, align 4
+  %L = load i1, ptr %A, align 1
+  %G = getelementptr ptr, ptr %A, i1 %L
+  store float poison, ptr %A, align 4
+  %LGV1 = load float, ptr %G, align 4
+  %LGV = load float, ptr @G, align 4
+  %C = fcmp true float %LGV, %LGV1
+  store i1 %C, ptr @G.2, align 1
+  %B = fmul float %LGV1, f0x7F7FFFFF
+  store float %B, ptr %A, align 4
+  ret &lt;vscale x 8 x float&gt; zeroinitializer
+}
+
+define &lt;vscale x 8 x double&gt; @vsplat_nxv8f64(double %f) {
+  %A = alloca &lt;4 x i1&gt;, align 1
+  store &lt;4 x i1&gt; poison, ptr %A, align 1
+  %LGV1 = load &lt;4 x i32&gt;, ptr @G.4, align 16
+  %head = insertelement &lt;vscale x 8 x double&gt; poison, double %f, i32 0
+  %C = icmp sgt i8 42, 42
+  %splat = shufflevector &lt;vscale x 8 x double&gt; %head, &lt;vscale x 8 x double&gt; poison, &lt;vscale x 8 x i32&gt; zeroinitializer
+  %C2 = icmp sle &lt;4 x i32&gt; zeroinitializer, %LGV1
+  store i1 %C, ptr poison, align 1
+  store &lt;4 x i1&gt; %C2, ptr %A, align 1
+  ret &lt;vscale x 8 x double&gt; %splat
+}
+
+declare &lt;vscale x 8 x double&gt; @vsplat_zero_nxv8f64()
+
+declare &lt;vscale x 8 x float&gt; @vsplat_load_nxv8f32(ptr)
+
+define &lt;vscale x 8 x float&gt; @vsplat_load_nxv8f32_optimized(ptr %ptr) #0 {
+  %A = alloca ptr, align 8
+  store ptr poison, ptr %A, align 8
+  %LGV1 = load i128, ptr @G.3, align 4
+  %f = load float, ptr %ptr, align 4
+  %C = fcmp true float %f, %f
+  %head = insertelement &lt;vscale x 8 x float&gt; poison, float %f, i32 0
+  %G = getelementptr ptr, ptr %ptr, i128 %LGV1
+  %splat = shufflevector &lt;vscale x 8 x float&gt; %head, &lt;vscale x 8 x float&gt; poison, &lt;vscale x 8 x i32&gt; zeroinitializer
+  store ptr %G, ptr %A, align 8
+  store i1 %C, ptr %G, align 1
+  ret &lt;vscale x 8 x float&gt; %splat
+}
+
+attributes #0 = { &quot;target-features&quot;=&quot;+optimized-zero-stride-load&quot; }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+c,+xtheadba,+zvkb -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+c,+xtheadba,+zvkb -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: fadd: &#x27;  %B1 = fadd &lt;vscale x 8 x float&gt; %head, %splat&#x27; (in function: vsplat_nxv8f32)
+warning: Instruction selection used fallback path for vsplat_nxv8f32
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+c,+xtheadba,+zvkb -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@vsplat_zero_nxv8f32&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055879d65452b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055879d651501 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055879d654fab
+3  libc.so.6 0x00007faa01845330
+4  llc       0x000055879dfc56a5 llvm::reportGISelFailure(llvm::MachineFunction&amp;, llvm::MachineOptimizationRemarkEmitter&amp;, char const*, llvm::StringRef, llvm::MachineInstr const&amp;) + 53
+5  llc       0x000055879df3ddee llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 4718
+6  llc       0x000055879df3e801 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+7  llc       0x000055879c2c20c1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+8  llc       0x000055879c864b27 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+9  llc       0x000055879c86d042 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+10 llc       0x000055879c8658d0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+11 llc       0x000055879baa8349
+12 llc       0x000055879baa54d3 main + 1747
+13 libc.so.6 0x00007faa0182a1ca
+14 libc.so.6 0x00007faa0182a28b __libc_start_main + 139
+15 llc       0x000055879baa45e5 _start + 37</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vsplats-fp.cdfbb61f.aa8f231d5c.ll <span class="dim">(mutant of</span> vsplats-fp.cdfbb61f.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+c,+xtheadba,+zvkb -O0</code></td></tr><tr><td class="l">vsplats-fp.cdfbb61f.ll</td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+c -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

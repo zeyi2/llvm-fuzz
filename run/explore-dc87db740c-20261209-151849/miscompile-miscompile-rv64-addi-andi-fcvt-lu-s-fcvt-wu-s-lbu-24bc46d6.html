@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: addi,andi,fcvt.lu.s,fcvt.wu.s,lbu,ld</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: addi,andi,fcvt.lu.s,fcvt.wu.s,lbu,ld</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-dc87db740c-20261209-151849.html">explore-dc87db740c-20261209-151849</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: addi,andi,fcvt.lu.s,fcvt.wu.s,lbu,ld <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-convert.c0cfda007e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span> @fcvt_wu_s_i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfhmin -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at dc87db740c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i8
+@G.2 = external global i1
+
+; Function Attrs: nounwind
+define zeroext i8 @fcvt_wu_s_i8(half %a) #0 {
+  %A10 = alloca i1, align 1
+  store i1 false, ptr %A10, align 1
+  %A8 = alloca i1, align 1
+  store i1 false, ptr %A8, align 1
+  %A = alloca i16, align 2
+  store i16 0, ptr %A, align 2
+  %L = load i16, ptr %A, align 2
+  switch i16 %L, label %SW_D [
+    i16 -6613, label %SW_C
+    i16 -31901, label %SW_C1
+    i16 2570, label %SW_C2
+    i16 2666, label %SW_C3
+    i16 23226, label %SW_C4
+    i16 12874, label %SW_C5
+    i16 -21426, label %SW_C6
+    i16 13145, label %SW_C7
+  ]
+
+BB:                                               ; preds = %SW_C7, %SW_C4, %SW_C3, %SW_C2, %SW_C1, %SW_D
+  %1 = fptoui half %a to i8
+  ret i8 %1
+
+SW_D:                                             ; preds = %0
+  br label %BB
+
+SW_C:                                             ; preds = %0
+  %LGV = load i8, ptr @G.1, align 1
+  ret i8 %LGV
+
+SW_C1:                                            ; preds = %0
+  br label %BB
+
+SW_C2:                                            ; preds = %SW_C2, %0
+  %L9 = load i1, ptr %A8, align 1
+  br i1 %L9, label %SW_C2, label %BB
+
+SW_C3:                                            ; preds = %0
+  br label %BB
+
+SW_C4:                                            ; preds = %SW_C4, %0
+  %L11 = load i1, ptr %A10, align 1
+  br i1 %L11, label %BB, label %SW_C4
+
+SW_C5:                                            ; preds = %0
+  %LGV12 = load i8, ptr @G.1, align 1
+  ret i8 0
+
+SW_C6:                                            ; preds = %0
+  %LGV13 = load i8, ptr @G.1, align 1
+  ret i8 0
+
+SW_C7:                                            ; preds = %SW_C7, %0
+  %LGV14 = load i1, ptr @G.2, align 1
+  br i1 %LGV14, label %BB, label %SW_C7
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfhmin -O0&#x27; --funcs fcvt_wu_s_i8 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">9 of 64 inputs differ (first: #12)
+SelectionDAG hash 5bef58d3690d6076, GlobalISel hash 5289e0e02a921a1b
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfhmin -O0 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfhmin -O2 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfhmin -O0 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">half-convert.c0cfda007e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/dc87db740c7851979296a841003220f582d4d071/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span></td><td class="l">fcvt_wu_s_i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfhmin -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

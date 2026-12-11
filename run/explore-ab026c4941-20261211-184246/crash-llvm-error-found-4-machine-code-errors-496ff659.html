@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Found 4 machine code errors.</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Found 4 machine code errors.</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-ab026c4941-20261211-184246.html">explore-ab026c4941-20261211-184246</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Found 4 machine code errors. <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vararg-lp64e.594c6cd1da.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/vararg-lp64e.ll">vararg-lp64e.ll</a><span class="dim">)</span> @caller_i128_split_stack via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zve32x,+zicsr -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at ab026c4941</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i128
+@G.2 = external global i1
+
+define void @caller_i128_split_stack() {
+entry:
+  %A9 = alloca i128, align 8
+  store i128 poison, ptr %A9, align 4
+  %A = alloca i1, align 1
+  %L7 = load i128, ptr %A, align 4
+  store i1 true, ptr %A, align 1
+  %G = getelementptr i16, ptr %A, i128 %L7
+  %LGV = load i128, ptr @G.1, align 4
+  switch i128 %LGV, label %SW_D [
+    i128 9496542526096156058, label %SW_C
+    i128 7270813213321576073, label %SW_C1
+    i128 8448722623313174550, label %SW_C2
+    i128 14170411916846306705, label %SW_C3
+  ]
+
+BB:                                               ; preds = %SW_C3, %SW_C2, %SW_C, %SW_D
+  call void (i32, ...) @va_i128(i32 1, i32 2, i32 3, i32 4, i32 5, i128 6, i32 7)
+  ret void
+
+SW_D:                                             ; preds = %SW_D, %entry
+  %LGV4 = load i1, ptr @G.2, align 1
+  br i1 %LGV4, label %SW_D, label %BB
+
+SW_C:                                             ; preds = %entry
+  br label %BB
+
+SW_C1:                                            ; preds = %entry
+  ret void
+
+SW_C2:                                            ; preds = %entry
+  %B = urem i128 %LGV, %L7
+  store i128 %B, ptr %A9, align 4
+  br label %BB
+
+SW_C3:                                            ; preds = %SW_C3, %entry
+  %L = load i1, ptr %G, align 1
+  br i1 %L, label %SW_C3, label %BB
+}
+
+declare i64 @va_i128(i32, ...)
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zve32x,+zicsr -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zve32x,+zicsr -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code"># After Prologue/Epilogue Insertion &amp; Frame Finalization
+# Machine code for function caller_i128_split_stack: NoPHIs, TracksLiveness, NoVRegs, Legalized, RegBankSelected, Selected, TiedOpsRewritten, TracksDebugUserValues
+Frame Objects:
+  fi#0: size=16, align=8, at location [SP-40]
+  fi#1: size=1, align=1, at location [SP-41]
+  fi#2: size=8, align=8, at location [SP-8]
+  fi#3: size=8, align=8, at location [SP-16]
+  fi#4: size=8, align=8, at location [SP-24]
+save/restore points:
+save points are empty
+restore points are empty
+Constant Pool:
+  cp#0: i64 8448722623313174550, align=8
+  cp#1: i64 7270813213321576073, align=8
+  cp#2: i64 -4276332156863244911, align=8
+  cp#3: i64 -8950201547613395558, align=8
+bb.0.entry:
+  successors: %bb.2(0x40000000), %bb.1(0x40000000); %bb.2(50.00%), %bb.1(50.00%)
+  liveins: $x1, $x9
+  $x2 = frame-setup ADDI $x2, -48
+  frame-setup CFI_INSTRUCTION def_cfa_offset 48
+  frame-setup SD killed $x1, $x2, 40 :: (store (s64) into %stack.2)
+  frame-setup SD killed $x8, $x2, 32 :: (store (s64) into %stack.3)
+  frame-setup SD killed $x9, $x2, 24 :: (store (s64) into %stack.4)
+  frame-setup CFI_INSTRUCTION offset $x1, -8
+  frame-setup CFI_INSTRUCTION offset $x8, -16
+  frame-setup CFI_INSTRUCTION offset $x9, -24
+  $x8 = frame-setup ADDI $x2, 48
+  frame-setup CFI_INSTRUCTION def_cfa $x8, 0
+  $x2 = frame-setup ANDI $x2, -16
+  $x9 = frame-setup ADDI $x2, 0
+  renamable $x10 = ADDI $x0, 1
+  renamable $x11 = LUI target-flags(riscv-hi) @G.1
+  renamable $x12 = LUI target-flags(riscv-hi) %const.3
+  renamable $x11 = ADDI killed renamable $x11, target-flags(riscv-lo) @G.1
+  renamable $x5 = LWU renamable $x11, 0 :: (dereferenceable load (s32) from @G.1)
+  renamable $x17 = LW renamable $x11, 4 :: (dereferenceable load (s32) from @G.1 + 4)
+  renamable $x6 = LWU renamable $x11, 8 :: (dereferenceable load (s32) from @G.1 + 8)
+  renamable $x11 = LW killed renamable $x11, 12 :: (dereferenceable load (s32) from @G.1 + 12)
+  renamable $x16 = LD killed renamable $x12, target-flags(riscv-lo) %const.3 :: (load (i64) from constant-pool)
+  renamable $x13 = ADDI $x9, 7
+  renamable $x12 = LWU $x9, 7 :: (load (s32) from %ir.A)
+  renamable $x7 = LW $x9, 11 :: (load (s32) from %ir.A + 4)
+  renamable $x14 = LWU $x9, 15 :: (load (s32) from %ir.A + 8)
+  renamable $x15 = LW renamable $x13, 12 :: (load (s32) from %ir.A + 12)
+  SB killed renamable $x10, $x9, 7 :: (store (i8) into %ir.A)
+  renamable $x11 = SLLI killed renamable $x11, 32
+  renamable $x11 = OR killed renamable $x11, killed renamable $x6
+  renamable $x10 = SLLI killed renamable $x17, 32
+  renamable $x17 = SLLI killed renamable $x7, 32
+  renamable $x10 = OR killed renamable $x10, killed renamable $x5
+  BNE renamable $x11, $x0, %bb.2
+bb.1:
+; predecessors: %bb.0
+  successors: %bb.3(0x80000000); %bb.3(100.00%)
+  liveins: $x10, $x11, $x12, $x13, $x14, $x15, $x16, $x17
+  renamable $x5 = SLTU renamable $x10, renamable $x16
+  renamable $x5 = XORI killed renamable $x5, 1
+  PseudoBR %bb.3
+bb.2.entry:
+; predecessors: %bb.0
+  successors: %bb.3(0x80000000); %bb.3(100.00%)
+  liveins: $x10, $x11, $x12, $x13, $x14, $x15, $x16, $x17
+  renamable $x5 = SLTI renamable $x11, 0
+  renamable $x5 = XORI killed renamable $x5, 1
+bb.3.entry:
+; predecessors: %bb.2, %bb.1
+  successors: %bb.4(0x40000000), %bb.6(0x40000000); %bb.4(50.00%), %bb.6(50.00%)
+  liveins: $x5, $x10, $x11, $x12, $x13, $x14, $x15, $x16, $x17
+  renamable $x5 = ANDI killed renamable $x5, 1
+  renamable $x12 = OR killed renamable $x17, killed renamable $x12
+  BNE killed renamable $x5, $x0, %bb.6
+  PseudoBR %bb.4
+bb.4.entry:
+; predecessors: %bb.3
+  successors: %bb.12(0x33333333), %bb.5(0x4ccccccd); %bb.12(40.00%), %bb.5(60.00%)
+  liveins: $x10, $x11, $x12, $x14, $x15
+  renamable $x13 = LUI target-flags(riscv-hi) %const.1
+  renamable $x13 = LD killed renamable $x13, target-flags(riscv-lo) %const.1 :: (load (i64) from constant-pool)
+  renamable $x13 = XOR renamable $x10, killed renamable $x13
+  renamable $x13 = OR killed renamable $x13, renamable $x1</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vararg-lp64e.594c6cd1da.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/vararg-lp64e.ll">vararg-lp64e.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zve32x,+zicsr -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

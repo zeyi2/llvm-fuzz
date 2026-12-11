@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-ab026c4941-20261211-184246.html">explore-ab026c4941-20261211-184246</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 3 configs, 3 test files, 109 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">bitextract-mac.2b9ca22c9a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/bitextract-mac.ll">bitextract-mac.ll</a><span class="dim">)</span> @f via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmac,+m -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at ab026c4941</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i128
+@G.1 = external global i1
+@G.2 = external global i1
+
+define i32 @f(i32 %A, i32 %B, i32 %C) {
+entry:
+  %A7 = alloca &lt;8 x i8&gt;, align 8
+  store &lt;8 x i8&gt; poison, ptr %A7, align 8
+  %B6 = srem i32 %A, %A
+  %C5 = icmp uge i32 %B, %C
+  %LGV = load i128, ptr @G, align 4
+  switch i128 %LGV, label %SW_D [
+    i128 14168292772222223121, label %SW_C
+    i128 17684851574082289062, label %SW_C1
+    i128 17110832431234068478, label %SW_C2
+  ]
+
+BB:                                               ; preds = %SW_C, %SW_D
+  %mul = mul nsw i32 %B, %A
+  %0 = lshr i32 %mul, 2
+  %and = and i32 %0, 15
+  %1 = lshr i32 %mul, 5
+  %and2 = and i32 %1, 127
+  %mul3 = mul nuw nsw i32 %and, %and2
+  %add = add i32 %mul3, %C
+  store i32 %mul, ptr poison, align 4
+  store i1 %C5, ptr @G.2, align 1
+  ret i32 %add
+
+SW_D:                                             ; preds = %entry
+  %2 = phi &lt;8 x i8&gt; [ splat (i8 1), %entry ]
+  store &lt;8 x i8&gt; %2, ptr %A7, align 8
+  br label %BB
+
+SW_C:                                             ; preds = %SW_C, %entry
+  %LGV3 = load i1, ptr @G.1, align 1
+  store i1 %LGV3, ptr @G.2, align 1
+  br i1 %LGV3, label %SW_C, label %BB
+
+SW_C1:                                            ; preds = %entry
+  ret i32 %B6
+
+SW_C2:                                            ; preds = %entry
+  ret i32 -1
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmac,+m -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmac,+m -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %19:_(&lt;8 x i8&gt;) = G_PHI %32:_(&lt;8 x i8&gt;), %bb.8 (in function: f)
+warning: Instruction selection used fallback path for f</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">bitextract-mac.2b9ca22c9a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/bitextract-mac.ll">bitextract-mac.ll</a><span class="dim">)</span></td><td class="l">f</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmac,+m -O0</code></td></tr><tr><td class="l">fixed-vectors-masked-load-int.7978918c69.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-int.ll">fixed-vectors-masked-load-int.ll</a><span class="dim">)</span></td><td class="l">masked_load_v8i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m -O2</code></td></tr><tr><td class="l">fixed-vectors-masked-load-int.7978918c69.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-int.ll">fixed-vectors-masked-load-int.ll</a><span class="dim">)</span></td><td class="l">masked_load_v16i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m -O2</code></td></tr><tr><td class="l">fixed-vectors-masked-load-int.7978918c69.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-int.ll">fixed-vectors-masked-load-int.ll</a><span class="dim">)</span></td><td class="l">masked_load_v128i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m -O2</code></td></tr><tr><td class="l">jumptable.09cd2d6849.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/jumptable.ll">jumptable.ll</a><span class="dim">)</span></td><td class="l">above_threshold</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvkb -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

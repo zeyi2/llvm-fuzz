@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: sext i32</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: sext i32</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-ab026c4941-20261211-184246.html">explore-ab026c4941-20261211-184246</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: sext i32 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">8 in 8 configs, 5 test files, 121 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">select-const.32e842ad22.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/select-const.ll">select-const.ll</a><span class="dim">)</span> @select_shl_sra via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32 -verify-machineinstrs -mattr=+zhinx -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at ab026c4941</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define i64 @select_shl_sra(i1 zeroext %c, i32 signext %x) #0 {
+  %q = sext i32 %x to i64
+  %C = icmp sle i64 0, %q
+  %a = ashr i32 %x, 2
+  %b = sext i32 %a to i64
+  %d = select i1 %c, i64 %b, i64 %q
+  store i1 %C, ptr poison, align 1
+  ret i64 %d
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi=ilp32 -verify-machineinstrs -mattr=+zhinx -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi=ilp32 -verify-machineinstrs -mattr=+zhinx -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: sext: &#x27;  %q = sext i32 %x to i64&#x27; (in function: select_shl_sra)
+warning: Instruction selection used fallback path for select_shl_sra</pre>
+<h4>Occurrences (8):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abds-neg.30a1f3064c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/abds-neg.ll">abds-neg.ll</a><span class="dim">)</span></td><td class="l">abd_ext_i32_i16</td><td class="l"><code>-mtriple=riscv32 -mattr=+zhinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">abds-neg.67d5c3b85c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/abds-neg.ll">abds-neg.ll</a><span class="dim">)</span></td><td class="l">abd_ext_i32_i16</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+zfinx,+zbkb -O2 -code-model=small -verify-machineinstrs</code></td></tr><tr><td class="l">jumptable-cf-protection.482ef0ea27.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/jumptable-cf-protection.ll">jumptable-cf-protection.ll</a><span class="dim">)</span></td><td class="l">switch_unreachable_default</td><td class="l"><code>-mtriple=riscv64 -mattr=+c,+zdinx -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">jumptable.4ec7c37cdb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/jumptable.ll">jumptable.ll</a><span class="dim">)</span></td><td class="l">above_threshold</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+zcb -O2</code></td></tr><tr><td class="l">jumptable.f82a40671f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/jumptable.ll">jumptable.ll</a><span class="dim">)</span></td><td class="l">above_threshold</td><td class="l"><code>-mtriple=riscv64 -relocation-model=pic -verify-machineinstrs -mattr=+zhinx -O3</code></td></tr><tr><td class="l">rvp-scalar.6135a71293.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvp-scalar.ll">rvp-scalar.ll</a><span class="dim">)</span></td><td class="l">wmacc_commute</td><td class="l"><code>-mtriple=riscv32 -mattr=+experimental-p,+zhinx -O0 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">rvp-scalar.a53cb0d956.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/rvp-scalar.ll">rvp-scalar.ll</a><span class="dim">)</span></td><td class="l">lshr_sext_i32</td><td class="l"><code>-mtriple=riscv64 -mattr=+experimental-p,+zdinx,+m -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">select-const.32e842ad22.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/ab026c4941b6e79281c7ded8b21d5387563ff920/llvm/test/CodeGen/RISCV/select-const.ll">select-const.ll</a><span class="dim">)</span></td><td class="l">select_shl_sra</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32 -verify-machineinstrs -mattr=+zhinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: select: G_SPLAT_VECTOR &lt;vscale x N x f64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: select: G_SPLAT_VECTOR &lt;vscale x N x f64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3968a81747-20261210-180122.html">explore-3968a81747-20261210-180122</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">select: G_SPLAT_VECTOR &lt;vscale x N x f64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 5 test files, 56 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsetvli-insert-crossbb.0da7e3cad7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vsetvli-insert-crossbb.ll">vsetvli-insert-crossbb.ll</a><span class="dim">)</span> @vector_init_vsetvli_fv via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+f,+d,+a,+c,+v,+zcb -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3968a81747</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define void @vector_init_vsetvli_fv(i64 %N, ptr %c) {
+entry:
+  %0 = tail call i64 @llvm.riscv.vsetvli.i64(i64 4, i64 3, i64 0)
+  br label %for.body
+
+for.body:                                         ; preds = %for.body, %entry
+  %i.014 = phi i64 [ %add, %for.body ], [ 0, %entry ]
+  %B = add i64 %0, %0
+  %arrayidx2 = getelementptr inbounds double, ptr %c, i64 %i.014
+  %addr = bitcast ptr %arrayidx2 to ptr
+  tail call void @llvm.riscv.vse.nxv1f64.p0.i64(&lt;vscale x 1 x double&gt; zeroinitializer, ptr %addr, i64 %0)
+  %add = add nuw nsw i64 %i.014, %0
+  %cmp = icmp slt i64 %add, %N
+  store i64 %B, ptr %arrayidx2, align 4
+  br i1 %cmp, label %for.body, label %for.end
+
+for.end:                                          ; preds = %for.body
+  ret void
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: write)
+declare void @llvm.riscv.vse.nxv1f64.p0.i64(&lt;vscale x 1 x double&gt;, ptr captures(none), i64) #0
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare i64 @llvm.riscv.vsetvli.i64(i64, i64 immarg, i64 immarg) #1
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(argmem: write) }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+f,+d,+a,+c,+v,+zcb -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+f,+d,+a,+c,+v,+zcb -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: cannot select: %9:vr(&lt;vscale x 1 x f64&gt;) = G_SPLAT_VECTOR %10:fprb(f64) (in function: vector_init_vsetvli_fv)
+warning: Instruction selection used fallback path for vector_init_vsetvli_fv</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">rv32-spill-vector-csr.08eb0141b7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/rv32-spill-vector-csr.ll">rv32-spill-vector-csr.ll</a><span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+prefer-vsetvli-over-read-vlenb,+zfhmin -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">vfadd.957771a702.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/GlobalISel/rvv/vfadd.ll">vfadd.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vfadd_vv_nxv1f64_nxv1f64_nxv1f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh -O2</code></td></tr><tr><td class="l">vluxei.14f27d4b.3baf79c485.ll <span class="dim">(mutant of</span> vluxei.14f27d4b.ll<span class="dim">)</span></td><td class="l">intrinsic_vluxei_mask_v_nxv8f64_nxv8f64_nxv8i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfhmin,+zvfbfmin -O0</code></td></tr><tr><td class="l">vsetvli-insert-crossbb.0da7e3cad7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vsetvli-insert-crossbb.ll">vsetvli-insert-crossbb.ll</a><span class="dim">)</span></td><td class="l">vector_init_vsetvli_fv</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+f,+d,+a,+c,+v,+zcb -O2</code></td></tr><tr><td class="l">vsetvli-insert-crossbb.a957e99808.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vsetvli-insert-crossbb.ll">vsetvli-insert-crossbb.ll</a><span class="dim">)</span></td><td class="l">vector_init_vsetvli_N</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+f,+d,+a,+c,+v -O1</code></td></tr><tr><td class="l">vsetvli-insert.a71b71d06b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3968a81747d5046a30b0b216ff9221622be1dedb/llvm/test/CodeGen/RISCV/rvv/vsetvli-insert.ll">vsetvli-insert.ll</a><span class="dim">)</span></td><td class="l">test14</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m,+f,+d,+a,+c,+v,+zcb -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-11 22:34 UTC.</p>
