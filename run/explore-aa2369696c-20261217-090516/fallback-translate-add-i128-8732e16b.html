@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: add i128</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: add i128</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-aa2369696c-20261217-090516.html">explore-aa2369696c-20261217-090516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: add i128 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 14 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">hoist-global-addr-base.53fd137591.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/hoist-global-addr-base.ll">hoist-global-addr-base.ll</a><span class="dim">)</span> @offset_addi_addi_neg via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+zba,+zfinx -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at aa2369696c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@bar = external global [0 x i8], align 1
+@G.3 = external global i128
+
+define ptr @offset_addi_addi_neg() {
+  %B = add i128 -1, 42
+  store i128 %B, ptr @G.3, align 4
+  ret ptr getelementptr inbounds ([0 x i8], ptr @bar, i32 0, i64 -4000)
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+zba,+zfinx -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+zba,+zfinx -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: add: &#x27;  %B = add i128 -1, 42&#x27; (in function: offset_addi_addi_neg)
+warning: Instruction selection used fallback path for offset_addi_addi_neg</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abdu.7be08a7833.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/abdu.ll">abdu.ll</a><span class="dim">)</span></td><td class="l">abd_select_i128</td><td class="l"><code>-mtriple=riscv64 -mattr=+zhinx,+zfinx -O1 -code-model=small -verify-machineinstrs</code></td></tr><tr><td class="l">hoist-global-addr-base.53fd137591.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/hoist-global-addr-base.ll">hoist-global-addr-base.ll</a><span class="dim">)</span></td><td class="l">offset_addi_addi_neg</td><td class="l"><code>-mtriple=riscv64 -mattr=+zba,+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">idiv_large.a97ae05a1c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/idiv_large.ll">idiv_large.ll</a><span class="dim">)</span></td><td class="l">udiv_i128</td><td class="l"><code>-mtriple=riscv32 -mattr=+zdinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">rv64-double-convert-strict.dbe1691126.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rv64-double-convert-strict.ll">rv64-double-convert-strict.ll</a><span class="dim">)</span></td><td class="l">sitofp_i128_to_f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -disable-strictnode-mutation -mattr=+zdinx,+zbs -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

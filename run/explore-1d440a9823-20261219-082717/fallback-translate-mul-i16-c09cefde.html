@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: mul i16</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: mul i16</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: mul i16 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 35 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-select-fcmp.128eb69567.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/half-select-fcmp.ll">half-select-fcmp.ll</a><span class="dim">)</span> @select_fcmp_uno via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zhinxmin,+zvbb -O0 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global i16
+
+; Function Attrs: nounwind
+define half @select_fcmp_uno(half %a, half %b) #0 {
+  %B = mul i16 -32768, 0
+  %1 = fcmp uno half %a, %b
+  %2 = select i1 %1, half %a, half %b
+  store i16 %B, ptr @G.3, align 2
+  ret half %2
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zhinxmin,+zvbb -O0 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zhinxmin,+zvbb -O0 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: mul: &#x27;  %B = mul i16 -32768, 0&#x27; (in function: select_fcmp_uno)
+warning: Instruction selection used fallback path for select_fcmp_uno</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">half-convert-strict.b83c7d8ded.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/half-convert-strict.ll">half-convert-strict.ll</a><span class="dim">)</span></td><td class="l">fcvt_h_ui</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -disable-strictnode-mutation -mattr=+zhinx,+zbkb -O2</code></td></tr><tr><td class="l">half-select-fcmp.128eb69567.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/half-select-fcmp.ll">half-select-fcmp.ll</a><span class="dim">)</span></td><td class="l">select_fcmp_uno</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zhinxmin,+zvbb -O0 -code-model=medium</code></td></tr><tr><td class="l">ssub_sat_plus.538945d3b4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/ssub_sat_plus.ll">ssub_sat_plus.ll</a><span class="dim">)</span></td><td class="l">func16</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+zdinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">usub_sat_plus.2aeaa146b7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/usub_sat_plus.ll">usub_sat_plus.ll</a><span class="dim">)</span></td><td class="l">func16</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zhinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">zicond-fp-select-zfinx.db37dff3b7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/zicond-fp-select-zfinx.ll">zicond-fp-select-zfinx.ll</a><span class="dim">)</span></td><td class="l">select_f64_i1</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx,+zicond,+zbb -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

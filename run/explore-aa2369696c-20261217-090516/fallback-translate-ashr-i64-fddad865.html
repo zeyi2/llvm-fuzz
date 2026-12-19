@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: ashr i64</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: ashr i64</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-aa2369696c-20261217-090516.html">explore-aa2369696c-20261217-090516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: ashr i64 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 48 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">condbinops.84be8e4b28.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/condbinops.ll">condbinops.ll</a><span class="dim">)</span> @ashr64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+zicond,+zba,+zhinx -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at aa2369696c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global i64
+
+define i64 @ashr64(i64 %x, i64 %y, i1 %c) {
+  %binop = ashr i64 %x, %y
+  %B = ashr i64 %binop, %binop
+  %select_ = select i1 %c, i64 %binop, i64 %x
+  store i64 %B, ptr @G.3, align 4
+  ret i64 %select_
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+zicond,+zba,+zhinx -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+zicond,+zba,+zhinx -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: ashr: &#x27;  %binop = ashr i64 %x, %y&#x27; (in function: ashr64)
+warning: Instruction selection used fallback path for ashr64</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-load-store.87f914e48b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/atomic-load-store.ll">atomic-load-store.ll</a><span class="dim">)</span></td><td class="l">atomic_store_i64_unordered</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+a,+ztso,+no-trailing-seq-cst-fence,+zfinx -O1</code></td></tr><tr><td class="l">condbinops.84be8e4b28.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/condbinops.ll">condbinops.ll</a><span class="dim">)</span></td><td class="l">ashr64</td><td class="l"><code>-mtriple=riscv32 -mattr=+zicond,+zba,+zhinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">ctlz-cttz-ctpop.b9d36adb12.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/ctlz-cttz-ctpop.ll">ctlz-cttz-ctpop.ll</a><span class="dim">)</span></td><td class="l">test_parity_i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zdinx,+zve32x -O0</code></td></tr><tr><td class="l">double-round-conv-sat.f9e65f75c5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/double-round-conv-sat.ll">double-round-conv-sat.ll</a><span class="dim">)</span></td><td class="l">test_ceil_si32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx,+zfinx -O1 -code-model=small</code></td></tr><tr><td class="l">zfhmin-imm.5e5caf9714.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/zfhmin-imm.ll">zfhmin-imm.ll</a><span class="dim">)</span></td><td class="l">f16_positive_zero</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64 -mattr=+zhinxmin,+a,+zbs -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

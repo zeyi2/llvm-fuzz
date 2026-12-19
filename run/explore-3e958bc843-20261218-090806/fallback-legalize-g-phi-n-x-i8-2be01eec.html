@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 3 test files, 94 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-masked-gather.0b042bb3c4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span> @mgather_v2i8_sextload_v2i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b -O3 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i128
+
+define &lt;2 x i64&gt; @mgather_v2i8_sextload_v2i64(&lt;2 x ptr&gt; %ptrs, &lt;2 x i1&gt; %m, &lt;2 x i8&gt; %passthru) {
+  %v = call &lt;2 x i8&gt; @llvm.masked.gather.v2i8.v2p0(&lt;2 x ptr&gt; align 1 %ptrs, &lt;2 x i1&gt; %m, &lt;2 x i8&gt; %passthru)
+  %B = udiv i128 18446744073709551616, 18446744073709551616
+  %ev = sext &lt;2 x i8&gt; %v to &lt;2 x i64&gt;
+  store i128 %B, ptr @G, align 4
+  ret &lt;2 x i64&gt; %ev
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(read)
+declare &lt;2 x i8&gt; @llvm.masked.gather.v2i8.v2p0(&lt;2 x ptr&gt;, &lt;2 x i1&gt;, &lt;2 x i8&gt;) #0
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(read) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b -O3 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b -O3 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %24:_(&lt;2 x i8&gt;) = G_PHI %23:_(&lt;2 x i8&gt;), %bb.4, %16:_(&lt;2 x i8&gt;), %bb.3 (in function: mgather_v2i8_sextload_v2i64)
+warning: Instruction selection used fallback path for mgather_v2i8_sextload_v2i64</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-fp-buildvec.590f6d9742.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp-buildvec.ll">fixed-vectors-fp-buildvec.ll</a><span class="dim">)</span></td><td class="l">splat_load_licm</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+v,+zfhmin,+zvfhmin,+f,+d,+a -O3</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.0b042bb3c4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_v2i8_sextload_v2i64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b -O3 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.2924e74500.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_v2i8_sextload_v2i64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zfhmin,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b -O3 -code-model=small</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.37d826d68a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_v2i8_zextload_v2i16</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f -O3 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.e9a7010ceb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_v8i8</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+f -O0 -code-model=small</code></td></tr><tr><td class="l">stack-reorder.bb67248c96.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/stack-reorder.ll">stack-reorder.ll</a><span class="dim">)</span></td><td class="l">test_stack_sort</td><td class="l"><code>-mtriple=riscv64 -mcpu=spacemit-a100 -verify-machineinstrs -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

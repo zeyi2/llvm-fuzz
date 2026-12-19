@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr i1</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr i1</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr i1 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 44 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">memset-inline.bac99490d5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/memset-inline.ll">memset-inline.ll</a><span class="dim">)</span> @aligned_memset_16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+unaligned-scalar-mem,+zbs,+zdinx -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define void @aligned_memset_16(ptr align 16 %a, i8 %value) #0 {
+  %G = getelementptr i1, ptr %a, i8 -1
+  tail call void %G(ptr align 16 %a, i8 %value, i64 16, i1 false)
+  ret void
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+m,+unaligned-scalar-mem,+zbs,+zdinx -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+m,+unaligned-scalar-mem,+zbs,+zdinx -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr i1, ptr %a, i8 -1&#x27; (in function: aligned_memset_16)
+warning: Instruction selection used fallback path for aligned_memset_16</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-rmw-sub.49bf88f63d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/atomic-rmw-sub.ll">atomic-rmw-sub.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_sub_i64_constant</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O1</code></td></tr><tr><td class="l">mem64.44e5ac74.8fa6fde2b5.ll <span class="dim">(mutant of</span> mem64.44e5ac74.ll<span class="dim">)</span></td><td class="l">load_sext_zext_anyext_i1_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zba,+zfinx -O0</code></td></tr><tr><td class="l">memset-inline.bac99490d5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/memset-inline.ll">memset-inline.ll</a><span class="dim">)</span></td><td class="l">aligned_memset_16</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+unaligned-scalar-mem,+zbs,+zdinx -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: shufflevector &lt;N x i64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: shufflevector &lt;N x i64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: shufflevector &lt;N x i64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 8 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-shuffle-extract-subvector.e9f5b182f9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-shuffle-extract-subvector.ll">fixed-vectors-shuffle-extract-subvector.ll</a><span class="dim">)</span> @v8i64_from_v16xi64_high via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zhinx -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global &lt;2 x i64&gt;
+@G.2 = external global &lt;2 x i1&gt;
+
+; Function Attrs: nounwind
+define &lt;8 x i64&gt; @v8i64_from_v16xi64_high(&lt;16 x i64&gt; %a) #0 {
+  %S = shufflevector &lt;16 x i64&gt; %a, &lt;16 x i64&gt; %a, &lt;16 x i32&gt; poison
+  %LGV = load &lt;2 x i64&gt;, ptr @G.1, align 16
+  %ret = shufflevector &lt;16 x i64&gt; %a, &lt;16 x i64&gt; %S, &lt;8 x i32&gt; &lt;i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15&gt;
+  %C = icmp slt &lt;2 x i64&gt; zeroinitializer, %LGV
+  store &lt;2 x i1&gt; %C, ptr @G.2, align 1
+  ret &lt;8 x i64&gt; %ret
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zhinx -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zhinx -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: shufflevector: &#x27;  %S = shufflevector &lt;16 x i64&gt; %a, &lt;16 x i64&gt; %a, &lt;16 x i32&gt; poison&#x27; (in function: v8i64_from_v16xi64_high)
+warning: Instruction selection used fallback path for v8i64_from_v16xi64_high</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">bitint-fp-conv-200.1cc8818d.356188c0eb.ll <span class="dim">(mutant of</span> bitint-fp-conv-200.1cc8818d.ll<span class="dim">)</span></td><td class="l">test_bitint_200_to_float</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O3</code></td></tr><tr><td class="l">fixed-vectors-shuffle-extract-subvector.e9f5b182f9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-shuffle-extract-subvector.ll">fixed-vectors-shuffle-extract-subvector.ll</a><span class="dim">)</span></td><td class="l">v8i64_from_v16xi64_high</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zhinx -O3</code></td></tr><tr><td class="l">get-register-noreserve.305620ad74.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/get-register-noreserve.ll">get-register-noreserve.ll</a><span class="dim">)</span></td><td class="l">get_stack</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">half-round-conv-sat.7f2550ceb4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/half-round-conv-sat.ll">half-round-conv-sat.ll</a><span class="dim">)</span></td><td class="l">test_ceil_si32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zhinx -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

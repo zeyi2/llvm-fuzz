@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: insertelement &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: insertelement &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: insertelement &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">9 in 7 configs, 8 test files, 16 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fastcc-without-f-reg.4fb455348f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/fastcc-without-f-reg.ll">fastcc-without-f-reg.ll</a><span class="dim">)</span> @caller_half via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;8 x i8&gt;
+
+; Function Attrs: nounwind
+define half @caller_half(half %x) #0 {
+entry:
+  %I = insertelement &lt;8 x i8&gt; splat (i8 42), i8 -1, i32 65536
+  %0 = tail call fastcc half @h(half %x)
+  store &lt;8 x i8&gt; %I, ptr @G, align 8
+  ret half %0
+}
+
+; Function Attrs: nounwind
+declare dso_local fastcc half @h(half) #0
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: insertelement: &#x27;  %I = insertelement &lt;8 x i8&gt; splat (i8 42), i8 -1, i32 65536&#x27; (in function: caller_half)
+warning: Instruction selection used fallback path for caller_half</pre>
+<h4>Occurrences (9):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fastcc-without-f-reg.4fb455348f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/fastcc-without-f-reg.ll">fastcc-without-f-reg.ll</a><span class="dim">)</span></td><td class="l">caller_half</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O0</code></td></tr><tr><td class="l">fixed-vectors-vmax-vp.31542de0fc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vmax-vp.ll">fixed-vectors-vmax-vp.ll</a><span class="dim">)</span></td><td class="l">vmax_vx_v4i8_commute</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O3</code></td></tr><tr><td class="l">fixed-vectors-vsadd-vp.ff7ee4e6a8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vsadd-vp.ll">fixed-vectors-vsadd-vp.ll</a><span class="dim">)</span></td><td class="l">vsadd_vx_v2i8_unmasked</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zhinx -O3 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-vsadd-vp.ff7ee4e6a8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vsadd-vp.ll">fixed-vectors-vsadd-vp.ll</a><span class="dim">)</span></td><td class="l">vsadd_vx_v5i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zhinx -O3 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-vsaddu.9310588df4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vsaddu.ll">fixed-vectors-vsaddu.ll</a><span class="dim">)</span></td><td class="l">uadd_v8i8_vx</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zhinx -O3</code></td></tr><tr><td class="l">fixed-vectors-vssubu.4ec10e1963.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vssubu.ll">fixed-vectors-vssubu.ll</a><span class="dim">)</span></td><td class="l">usub_v8i8_vx</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx -O3</code></td></tr><tr><td class="l">fixed-vectors-vxor-vp.9d0a39b4f8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vxor-vp.ll">fixed-vectors-vxor-vp.ll</a><span class="dim">)</span></td><td class="l">vxor_vx_v4i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O3</code></td></tr><tr><td class="l">float-bitmanip-dagcombines.5ebe308303.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/float-bitmanip-dagcombines.ll">float-bitmanip-dagcombines.ll</a><span class="dim">)</span></td><td class="l">fcopysign_fneg</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+a,+zfinx -O1</code></td></tr><tr><td class="l">float-intrinsics.335be672ee.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/float-intrinsics.ll">float-intrinsics.ll</a><span class="dim">)</span></td><td class="l">llround_f32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zfinx -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

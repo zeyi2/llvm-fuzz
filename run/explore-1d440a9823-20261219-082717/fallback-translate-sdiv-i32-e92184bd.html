@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: sdiv i32</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: sdiv i32</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: sdiv i32 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 104 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">atomicrmw-xchg.7e0c7d0b03.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-xchg.ll">atomicrmw-xchg.ll</a><span class="dim">)</span> @atomicrmw_xchg_i8_acq_rel via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i32
+
+; Function Attrs: nounwind
+define i8 @atomicrmw_xchg_i8_acq_rel(ptr %ptr, i8 %val) #0 {
+  %B = sdiv i32 0, 2147483647
+  %res = atomicrmw xchg ptr %ptr, i8 %val acq_rel, align 1
+  store i32 %B, ptr @G.1, align 4
+  ret i8 %res
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+zdinx -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+zdinx -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: sdiv: &#x27;  %B = sdiv i32 0, 2147483647&#x27; (in function: atomicrmw_xchg_i8_acq_rel)
+warning: Instruction selection used fallback path for atomicrmw_xchg_i8_acq_rel</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomicrmw-xchg.7e0c7d0b03.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-xchg.ll">atomicrmw-xchg.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_xchg_i8_acq_rel</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">half-fcmp-strict.8206f0598b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/half-fcmp-strict.ll">half-fcmp-strict.ll</a><span class="dim">)</span></td><td class="l">fcmp_olt</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -disable-strictnode-mutation -mattr=+zhinxmin,+c,+zvbb -O2</code></td></tr><tr><td class="l">vclmulh.e87a44c3.4778b61d8f.ll <span class="dim">(mutant of</span> vclmulh.e87a44c3.ll<span class="dim">)</span></td><td class="l">intrinsic_vclmulh_vv_nxv4i64_nxv4i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvbc,+zdinx -O1</code></td></tr><tr><td class="l">vremu-sdnode.edf00318af.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/vremu-sdnode.ll">vremu-sdnode.ll</a><span class="dim">)</span></td><td class="l">vremu_vx_nxv8i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+zfinx,+zvkb -O1 -code-model=small</code></td></tr><tr><td class="l">xcvbitmanip.3a8a9c4298.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/xcvbitmanip.ll">xcvbitmanip.ll</a><span class="dim">)</span></td><td class="l">test.cv.fl1</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xcvbitmanip,+zhinx -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

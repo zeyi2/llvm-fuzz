@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: zext i8</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: zext i8</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: zext i8 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">8 in 8 configs, 5 test files, 52 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">add-imm64-to-sub.52c190cadd.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/add-imm64-to-sub.ll">add-imm64-to-sub.ll</a><span class="dim">)</span> @reuse_neg_const_chain via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zbb,+zbs,+zdinx -O0 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+
+define i64 @reuse_neg_const_chain(i64 %ctrl, i8 zeroext %h) {
+  %conv = zext i8 %h to i64
+  %mul = mul nuw i64 %conv, 72340172838076673
+  %xor = xor i64 %mul, %ctrl
+  %sub = add i64 %xor, -72340172838076673
+  %not = and i64 %xor, -9187201950435737472
+  %and = xor i64 %not, -9187201950435737472
+  %and1 = and i64 %and, %sub
+  %C = fcmp uge double +inf, +qnan
+  store i1 %C, ptr @G, align 1
+  ret i64 %and1
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+m,+zbb,+zbs,+zdinx -O0 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+m,+zbb,+zbs,+zdinx -O0 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: zext: &#x27;  %conv = zext i8 %h to i64&#x27; (in function: reuse_neg_const_chain)
+warning: Instruction selection used fallback path for reuse_neg_const_chain</pre>
+<h4>Occurrences (8):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abdu-neg.23f3ff84f1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/abdu-neg.ll">abdu-neg.ll</a><span class="dim">)</span></td><td class="l">abd_ext_i8_i16</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">add-imm64-to-sub.52c190cadd.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/add-imm64-to-sub.ll">add-imm64-to-sub.ll</a><span class="dim">)</span></td><td class="l">reuse_neg_const_chain</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zbb,+zbs,+zdinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">clmulh.315796095d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/clmulh.ll">clmulh.ll</a><span class="dim">)</span></td><td class="l">clmulh_i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zbs,+zdinx,+zcb -O3</code></td></tr><tr><td class="l">clmulr.60e05336ef.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/clmulr.ll">clmulr.ll</a><span class="dim">)</span></td><td class="l">commutative_clmulr_i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zbc,+zfinx -O0</code></td></tr><tr><td class="l">clmulr.6ac73b6c2a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/clmulr.ll">clmulr.ll</a><span class="dim">)</span></td><td class="l">clmulr_i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zdinx -O1</code></td></tr><tr><td class="l">clmulr.9db4331101.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/clmulr.ll">clmulr.ll</a><span class="dim">)</span></td><td class="l">commutative_clmulr_i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O3</code></td></tr><tr><td class="l">clmulr.d4bdd79eef.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/clmulr.ll">clmulr.ll</a><span class="dim">)</span></td><td class="l">commutative_clmulr_i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O3</code></td></tr><tr><td class="l">select.032668765c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/select.ll">select.ll</a><span class="dim">)</span></td><td class="l">select_xor_3b</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m,+zdinx -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

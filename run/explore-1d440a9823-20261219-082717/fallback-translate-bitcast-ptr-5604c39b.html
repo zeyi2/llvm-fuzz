@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: bitcast ptr</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: bitcast ptr</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: bitcast ptr <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">9 in 7 configs, 7 test files, 185 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">xtheadmempair.196bab9323.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/xtheadmempair.ll">xtheadmempair.ll</a><span class="dim">)</span> @ld128 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmempair,+zdinx,+c -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.6 = external global ptr
+
+define i128 @ld128(ptr %a) {
+  %1 = getelementptr i128, ptr %a, i64 0
+  %2 = load i128, ptr %1, align 8
+  %G = getelementptr ptr, ptr %a, i128 %2
+  store ptr %G, ptr @G.6, align 8
+  ret i128 %2
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmempair,+zdinx,+c -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmempair,+zdinx,+c -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: bitcast: &#x27;  %1 = bitcast ptr %a to ptr&#x27; (in function: ld128)
+warning: Instruction selection used fallback path for ld128</pre>
+<h4>Occurrences (9):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-load-zext.56abf2d8ce.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/atomic-load-zext.ll">atomic-load-zext.ll</a><span class="dim">)</span></td><td class="l">atomic_load_i16_monotonic</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+a,+zalasr,+zhinx -O1</code></td></tr><tr><td class="l">atomic-load-zext.56abf2d8ce.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/atomic-load-zext.ll">atomic-load-zext.ll</a><span class="dim">)</span></td><td class="l">atomic_load_i32_unordered</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+a,+zalasr,+zhinx -O1</code></td></tr><tr><td class="l">double-mem.2f8d37e66f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/double-mem.ll">double-mem.ll</a><span class="dim">)</span></td><td class="l">fld</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx,+zba,+zbkb -O1</code></td></tr><tr><td class="l">half-convert.60e9cbd513.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span></td><td class="l">fcvt_h_wu_load</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -mattr=+zhinxmin,+xtheadba -O2</code></td></tr><tr><td class="l">memcpy.a8fc913582.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/memcpy.ll">memcpy.ll</a><span class="dim">)</span></td><td class="l">unaligned_memcpy4</td><td class="l"><code>-mtriple=riscv32 -mattr=+zdinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">memset-inline.33d1a4dde1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/memset-inline.ll">memset-inline.ll</a><span class="dim">)</span></td><td class="l">memset_zero_64</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">xtheadmempair.196bab9323.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/xtheadmempair.ll">xtheadmempair.ll</a><span class="dim">)</span></td><td class="l">ld128</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmempair,+zdinx,+c -O1</code></td></tr><tr><td class="l">xtheadmempair.196bab9323.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/xtheadmempair.ll">xtheadmempair.ll</a><span class="dim">)</span></td><td class="l">sd64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xtheadmempair,+zdinx,+c -O1</code></td></tr><tr><td class="l">zilsd.cdbe69b0bc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l">load_align4</td><td class="l"><code>-mtriple=riscv32 -mattr=+zilsd,+zfinx -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

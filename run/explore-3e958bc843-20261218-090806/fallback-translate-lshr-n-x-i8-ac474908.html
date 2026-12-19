@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: lshr &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: lshr &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: lshr &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 6 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">callee-saved-gprs.8608c50bad.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/callee-saved-gprs.ll">callee-saved-gprs.ll</a><span class="dim">)</span> @callee via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64f -verify-machineinstrs -mattr=+zdinx -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@var = external global [32 x i32]
+@G.4 = external global &lt;8 x i8&gt;
+
+define void @callee() {
+  %B = lshr &lt;8 x i8&gt; zeroinitializer, splat (i8 -128)
+  %val = load [32 x i32], ptr @var, align 4
+  store volatile [32 x i32] %val, ptr @var, align 4
+  store &lt;8 x i8&gt; %B, ptr @G.4, align 8
+  ret void
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi lp64f -verify-machineinstrs -mattr=+zdinx -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi lp64f -verify-machineinstrs -mattr=+zdinx -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: lshr: &#x27;  %B = lshr &lt;8 x i8&gt; zeroinitializer, splat (i8 -128)&#x27; (in function: callee)
+warning: Instruction selection used fallback path for callee</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">callee-saved-gprs.8608c50bad.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/callee-saved-gprs.ll">callee-saved-gprs.ll</a><span class="dim">)</span></td><td class="l">callee</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64f -verify-machineinstrs -mattr=+zdinx -O3</code></td></tr><tr><td class="l">half-arith-strict.7fc788f5c1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/half-arith-strict.ll">half-arith-strict.ll</a><span class="dim">)</span></td><td class="l">fmsub_h</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -disable-strictnode-mutation -target-abi ilp32 -mattr=+zhinxmin,+zicsr,+zbs -O2 -code-model=small</code></td></tr><tr><td class="l">half-mem.7b0de24de2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/half-mem.ll">half-mem.ll</a><span class="dim">)</span></td><td class="l">flh</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -mattr=+zdinx -O3</code></td></tr><tr><td class="l">umulh.9d6d3da404.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/umulh.ll">umulh.ll</a><span class="dim">)</span></td><td class="l">umulh_v16i8</td><td class="l"><code>-mtriple=riscv64 -mattr=+zhinx,+zbkb -O2 -code-model=small -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

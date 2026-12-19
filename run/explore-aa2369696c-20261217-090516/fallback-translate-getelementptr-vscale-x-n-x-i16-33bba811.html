@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x i16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x i16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-aa2369696c-20261217-090516.html">explore-aa2369696c-20261217-090516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x i16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 42 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">extload-truncstore.761da6e192.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/extload-truncstore.ll">extload-truncstore.ll</a><span class="dim">)</span> @sextload_nxv2i8_nxv2i16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+v -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at aa2369696c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global ptr
+
+define &lt;vscale x 2 x i16&gt; @sextload_nxv2i8_nxv2i16(ptr %x) {
+  %y = load &lt;vscale x 2 x i8&gt;, ptr %x, align 2
+  %z = sext &lt;vscale x 2 x i8&gt; %y to &lt;vscale x 2 x i16&gt;
+  %G = getelementptr &lt;vscale x 2 x i16&gt;, ptr %x, i32 2147483647
+  store ptr %G, ptr @G.3, align 8
+  ret &lt;vscale x 2 x i16&gt; %z
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+v -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+v -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 2 x i16&gt;, ptr %x, i32 2147483647&#x27; (in function: sextload_nxv2i8_nxv2i16)
+warning: Instruction selection used fallback path for sextload_nxv2i8_nxv2i16</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">extload-truncstore.761da6e192.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/extload-truncstore.ll">extload-truncstore.ll</a><span class="dim">)</span></td><td class="l">sextload_nxv2i8_nxv2i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+v -O3</code></td></tr><tr><td class="l">vsuxei.f4ba809603.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/GlobalISel/rvv/vsuxei.ll">vsuxei.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vsuxei_v_nxv1i8_nxv1i8_nxv1i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfhmin,+zvfbfmin -O2</code></td></tr><tr><td class="l">vwmacc-vp.a2fd3b4ad7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/vwmacc-vp.ll">vwmacc-vp.ll</a><span class="dim">)</span></td><td class="l">vwmacc_vv_nxv1i32_unmasked_tu</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64 -verify-machineinstrs -mattr=+v -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

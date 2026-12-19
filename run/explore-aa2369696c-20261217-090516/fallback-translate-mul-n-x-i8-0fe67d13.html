@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: mul &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: mul &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-aa2369696c-20261217-090516.html">explore-aa2369696c-20261217-090516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: mul &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 21 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">inline-asm-zhinx-constraint-r.09f8474aa1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/inline-asm-zhinx-constraint-r.ll">inline-asm-zhinx-constraint-r.ll</a><span class="dim">)</span> @constraint_cr_half via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx,+zhinx -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at aa2369696c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@gh = external global half
+
+; Function Attrs: nounwind
+define half @constraint_cr_half(half %a) #0 {
+  %B = mul &lt;8 x i8&gt; zeroinitializer, splat (i8 42)
+  %1 = load half, ptr @gh, align 2
+  %2 = tail call half asm &quot;fadd.h $0, $1, $2&quot;, &quot;=^cr,^cr,^cr&quot;(half %a, half %1)
+  store &lt;8 x i8&gt; %B, ptr poison, align 8
+  ret half %2
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx,+zhinx -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx,+zhinx -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: mul: &#x27;  %B = mul &lt;8 x i8&gt; zeroinitializer, splat (i8 42)&#x27; (in function: constraint_cr_half)
+warning: Instruction selection used fallback path for constraint_cr_half</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-arith.41db16047f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/double-arith.ll">double-arith.ll</a><span class="dim">)</span></td><td class="l">fmadd_d</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zdinx -O1</code></td></tr><tr><td class="l">inline-asm-zhinx-constraint-r.09f8474aa1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/inline-asm-zhinx-constraint-r.ll">inline-asm-zhinx-constraint-r.ll</a><span class="dim">)</span></td><td class="l">constraint_cr_half</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx,+zhinx -O2</code></td></tr><tr><td class="l">rv64zfhmin-half-intrinsics.4ab695d173.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rv64zfhmin-half-intrinsics.ll">rv64zfhmin-half-intrinsics.ll</a><span class="dim">)</span></td><td class="l">llround_f16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -mattr=+zdinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

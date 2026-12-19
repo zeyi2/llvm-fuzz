@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: store i32</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: store i32</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-aa2369696c-20261217-090516.html">explore-aa2369696c-20261217-090516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: store i32 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 3 configs, 3 test files, 52 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">short-forward-branch-opt-load.7d5f42408d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/short-forward-branch-opt-load.ll">short-forward-branch-opt-load.ll</a><span class="dim">)</span> @test_i8_s_store via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32 -mattr=+a,+short-forward-branch-ialu,+zdinx -O3 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at aa2369696c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define i32 @test_i8_s_store(ptr %base, i1 zeroext %x, i32 %b, ptr %base1, i32 %c) #0 {
+entry:
+  store i32 %c, ptr %base1, align 4
+  %addr = getelementptr i8, ptr %base, i32 4
+  %val = load i8, ptr %addr, align 1
+  %ext = sext i8 %val to i32
+  %res = select i1 %x, i32 %ext, i32 %b
+  ret i32 %res
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -verify-machineinstrs -mtriple=riscv32 -mattr=+a,+short-forward-branch-ialu,+zdinx -O3 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -verify-machineinstrs -mtriple=riscv32 -mattr=+a,+short-forward-branch-ialu,+zdinx -O3 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: store: &#x27;  store i32 %c, ptr %base1, align 4&#x27; (in function: test_i8_s_store)
+warning: Instruction selection used fallback path for test_i8_s_store</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">branch-opt.125c95a20e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/branch-opt.ll">branch-opt.ll</a><span class="dim">)</span></td><td class="l">case1_a</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbs,+zfinx -O3</code></td></tr><tr><td class="l">branch-opt.125c95a20e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/branch-opt.ll">branch-opt.ll</a><span class="dim">)</span></td><td class="l">bset_case1_a</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbs,+zfinx -O3</code></td></tr><tr><td class="l">hoist-global-addr-base.0d0ec4d929.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/hoist-global-addr-base.ll">hoist-global-addr-base.ll</a><span class="dim">)</span></td><td class="l">multiple_stores</td><td class="l"><code>-mtriple=riscv32 -mattr=+zba,+zfinx -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">short-forward-branch-opt-load.7d5f42408d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/short-forward-branch-opt-load.ll">short-forward-branch-opt-load.ll</a><span class="dim">)</span></td><td class="l">test_i8_s_store</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32 -mattr=+a,+short-forward-branch-ialu,+zdinx -O3 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

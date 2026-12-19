@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_INTRINSIC &lt;N x i32&gt;,&lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_INTRINSIC &lt;N x i32&gt;,&lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-aa2369696c-20261217-090516.html">explore-aa2369696c-20261217-090516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_INTRINSIC &lt;N x i32&gt;,&lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 5 configs, 3 test files, 62 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vector-interleave-fixed.6d80106eb3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/vector-interleave-fixed.ll">vector-interleave-fixed.ll</a><span class="dim">)</span> @vector_interleave3_v6i32_v2i32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+zvbb,+zvfh,+zvfbfmin -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at aa2369696c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global float
+
+; Function Attrs: nounwind
+define &lt;6 x i32&gt; @vector_interleave3_v6i32_v2i32(&lt;2 x i32&gt; %a, &lt;2 x i32&gt; %b, &lt;2 x i32&gt; %c) #0 {
+  %LGV = load float, ptr @G.3, align 4
+  %res = call &lt;6 x i32&gt; @llvm.vector.interleave3.v6i32(&lt;2 x i32&gt; %a, &lt;2 x i32&gt; %b, &lt;2 x i32&gt; %c)
+  %C = fcmp ord float +inf, %LGV
+  store i1 %C, ptr poison, align 1
+  ret &lt;6 x i32&gt; %res
+}
+
+; Function Attrs: nocallback nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;6 x i32&gt; @llvm.vector.interleave3.v6i32(&lt;2 x i32&gt;, &lt;2 x i32&gt;, &lt;2 x i32&gt;) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+zvbb,+zvfh,+zvfbfmin -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+zvbb,+zvfh,+zvfbfmin -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %12:_(&lt;6 x i32&gt;) = G_INTRINSIC intrinsic(@llvm.vector.interleave3), %0:_(&lt;2 x i32&gt;), %1:_(&lt;2 x i32&gt;), %2:_(&lt;2 x i32&gt;) (in function: vector_interleave3_v6i32_v2i32)
+warning: Instruction selection used fallback path for vector_interleave3_v6i32_v2i32</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-interleave-store.375ef23d52.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-interleave-store.ll">fixed-vectors-interleave-store.ll</a><span class="dim">)</span></td><td class="l">vector_interleave_store_factor6</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+zvfh,+zvfbfmin,+c,+zbb -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-interleave-store.8f4a3fb651.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-interleave-store.ll">fixed-vectors-interleave-store.ll</a><span class="dim">)</span></td><td class="l">vector_interleave_store_factor5</td><td class="l"><code>-mtriple=riscv32 -mattr=+v -O0 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-interleave-store.8f4a3fb651.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-interleave-store.ll">fixed-vectors-interleave-store.ll</a><span class="dim">)</span></td><td class="l">vector_interleave_store_factor6</td><td class="l"><code>-mtriple=riscv32 -mattr=+v -O0 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-zvdot4a8i.2ceb53ca70.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-zvdot4a8i.ll">fixed-vectors-zvdot4a8i.ll</a><span class="dim">)</span></td><td class="l">vdot4a_vv_partial_reduce_v4i32_v16i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-zvdot4a8i -O3</code></td></tr><tr><td class="l">fixed-vectors-zvdot4a8i.2ceb53ca70.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-zvdot4a8i.ll">fixed-vectors-zvdot4a8i.ll</a><span class="dim">)</span></td><td class="l">vdot4asu_vv_partial_v64i32_v256i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-zvdot4a8i -O3</code></td></tr><tr><td class="l">vector-interleave-fixed.4f0f318c52.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/vector-interleave-fixed.ll">vector-interleave-fixed.ll</a><span class="dim">)</span></td><td class="l">vector_interleave3_v6i32_v2i32</td><td class="l"><code>-mtriple=riscv32 -mattr=+zvfh,+zvfbfmin,+zba -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-interleave-fixed.6d80106eb3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/vector-interleave-fixed.ll">vector-interleave-fixed.ll</a><span class="dim">)</span></td><td class="l">vector_interleave3_v6i32_v2i32</td><td class="l"><code>-mtriple=riscv32 -mattr=+zvbb,+zvfh,+zvfbfmin -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

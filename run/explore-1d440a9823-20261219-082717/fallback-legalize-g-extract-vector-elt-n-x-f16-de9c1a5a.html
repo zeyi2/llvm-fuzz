@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_EXTRACT_VECTOR_ELT &lt;N x f16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_EXTRACT_VECTOR_ELT &lt;N x f16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_EXTRACT_VECTOR_ELT &lt;N x f16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 4 test files, 106 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-extract.80ff03f3ca.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-extract.ll">fixed-vectors-extract.ll</a><span class="dim">)</span> @extractelt_v8f16_idx via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+v,+zvfh,+zfbfmin,+zvfbfmin,+f,+d,+m -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global float
+
+; Function Attrs: nounwind
+define half @extractelt_v8f16_idx(&lt;8 x half&gt; %a, i32 zeroext %idx) #0 {
+  %LGV = load float, ptr @G, align 4
+  %C = fcmp uge float 4.200000e+01, %LGV
+  %b = fadd &lt;8 x half&gt; %a, %a
+  %c = extractelement &lt;8 x half&gt; %b, i32 %idx
+  store i1 %C, ptr poison, align 1
+  ret half %c
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+v,+zvfh,+zfbfmin,+zvfbfmin,+f,+d,+m -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+v,+zvfh,+zfbfmin,+zvfbfmin,+f,+d,+m -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %8:_(f16) = G_EXTRACT_VECTOR_ELT %7:_(&lt;8 x f16&gt;), %1:_(i32) (in function: extractelt_v8f16_idx)
+warning: Instruction selection used fallback path for extractelt_v8f16_idx</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-extract.80ff03f3ca.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-extract.ll">fixed-vectors-extract.ll</a><span class="dim">)</span></td><td class="l">extractelt_v8f16_idx</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+v,+zvfh,+zfbfmin,+zvfbfmin,+f,+d,+m -O0</code></td></tr><tr><td class="l">fixed-vectors-extract.c43cb9a73c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-extract.ll">fixed-vectors-extract.ll</a><span class="dim">)</span></td><td class="l">extractelt_v8f16_idx</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+v,+zvfh,+zfbfmin,+zvfbfmin,+f,+d -O0</code></td></tr><tr><td class="l">fixed-vectors-fmaximumnum.8f0282f6f7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fmaximumnum.ll">fixed-vectors-fmaximumnum.ll</a><span class="dim">)</span></td><td class="l">max_v8f16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfhmin,+experimental-zvfbfa -O2</code></td></tr><tr><td class="l">fixed-vectors-fminimum.7faabb6b02.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fminimum.ll">fixed-vectors-fminimum.ll</a><span class="dim">)</span></td><td class="l">vfmin_v2f16_vv_nnana</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d,+zfbfmin,+zvfbfmin,+v,+zve32x -O1</code></td></tr><tr><td class="l">fixed-vectors-vfmin-vp.8faf36f036.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmin-vp.ll">fixed-vectors-vfmin-vp.ll</a><span class="dim">)</span></td><td class="l">vfmin_vv_v2f16_unmasked</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d,+v -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

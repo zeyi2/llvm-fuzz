@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x half&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x half&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x half&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 17 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsuxei-rv64.e043a3c499.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/GlobalISel/rvv/vsuxei-rv64.ll">vsuxei-rv64.ll</a><span class="dim">)</span> @intrinsic_vsuxei_v_nxv1f16_nxv1f16_nxv1i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+zfh -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.6 = external global ptr
+
+; Function Attrs: nounwind
+define void @intrinsic_vsuxei_v_nxv1f16_nxv1f16_nxv1i64(&lt;vscale x 1 x half&gt; %0, ptr %1, &lt;vscale x 1 x i64&gt; %2, i64 %3) #0 {
+entry:
+  %G = getelementptr &lt;vscale x 1 x half&gt;, ptr %1, i64 %3
+  call void @llvm.riscv.vsuxei.nxv1f16.p0.nxv1i64.i64(&lt;vscale x 1 x half&gt; %0, ptr %1, &lt;vscale x 1 x i64&gt; %2, i64 %3)
+  store ptr %G, ptr @G.6, align 8
+  ret void
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(write)
+declare void @llvm.riscv.vsuxei.nxv1f16.p0.nxv1i64.i64(&lt;vscale x 1 x half&gt;, ptr captures(none), &lt;vscale x 1 x i64&gt;, i64) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(write) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+zfh -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+zfh -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 1 x half&gt;, ptr %1, i64 %3&#x27; (in function: intrinsic_vsuxei_v_nxv1f16_nxv1f16_nxv1i64)
+warning: Instruction selection used fallback path for intrinsic_vsuxei_v_nxv1f16_nxv1f16_nxv1i64</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vfmacc.404047974a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/vfmacc.ll">vfmacc.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vfmacc_vv_nxv2f16_nxv2f16_nxv2f16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfh -O0</code></td></tr><tr><td class="l">vloxei.d8ca7183fa.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/GlobalISel/rvv/vloxei.ll">vloxei.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vloxei_v_nxv2f16_nxv2f16_nxv2i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32d -mattr=+v,+zvfhmin,+zvfbfmin -O2</code></td></tr><tr><td class="l">vsuxei-rv64.e043a3c499.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/GlobalISel/rvv/vsuxei-rv64.ll">vsuxei-rv64.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vsuxei_v_nxv1f16_nxv1f16_nxv1i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zvfbfmin,+zfh -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

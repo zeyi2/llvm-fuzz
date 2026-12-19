@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_LOAD &lt;N x i8~&gt;,p0</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_LOAD &lt;N x i8~&gt;,p0</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_LOAD &lt;N x i8~&gt;,p0 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 3 configs, 2 test files, 1 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-zext-vp.978bffb0a2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-zext-vp.ll">fixed-vectors-zext-vp.ll</a><span class="dim">)</span> @vzext_v4i16_v4i7 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+c -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i8
+@G.3 = external global i1
+
+define &lt;4 x i16&gt; @vzext_v4i16_v4i7(&lt;4 x i7&gt; %va, &lt;4 x i1&gt; %m, i32 zeroext %evl) {
+  %LGV = load i8, ptr @G.2, align 1
+  %v = zext &lt;4 x i7&gt; %va to &lt;4 x i16&gt;
+  %C = icmp sge i8 0, %LGV
+  store i1 %C, ptr @G.3, align 1
+  ret &lt;4 x i16&gt; %v
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+m,+c -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+m,+c -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %0:_(&lt;4 x i7&gt;) = G_LOAD %4:_(p0) :: (load (&lt;4 x i7&gt;)) (in function: vzext_v4i16_v4i7)
+warning: Instruction selection used fallback path for vzext_v4i16_v4i7</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-trunc-vp.b1ce38af20.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-trunc-vp.ll">fixed-vectors-trunc-vp.ll</a><span class="dim">)</span></td><td class="l">vtrunc_v2i7_v2i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -O0</code></td></tr><tr><td class="l">fixed-vectors-zext-vp.91266331f4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-zext-vp.ll">fixed-vectors-zext-vp.ll</a><span class="dim">)</span></td><td class="l">vzext_v4i16_v4i7</td><td class="l"><code>-mtriple=riscv64 -mattr=+m -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-zext-vp.91266331f4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-zext-vp.ll">fixed-vectors-zext-vp.ll</a><span class="dim">)</span></td><td class="l">vzext_v4i8_v4i7</td><td class="l"><code>-mtriple=riscv64 -mattr=+m -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-zext-vp.978bffb0a2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-zext-vp.ll">fixed-vectors-zext-vp.ll</a><span class="dim">)</span></td><td class="l">vzext_v4i16_v4i7</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+c -O3 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

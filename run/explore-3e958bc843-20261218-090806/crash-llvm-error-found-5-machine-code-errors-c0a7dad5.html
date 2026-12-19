@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Found 5 machine code errors.</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Found 5 machine code errors.</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Found 5 machine code errors. <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">masked-load-vl-predicatable.ac7e10c716.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/masked-load-vl-predicatable.ll">masked-load-vl-predicatable.ll</a><span class="dim">)</span> @masked_load_signed_cmp via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/41jzrYrGj">https://godbolt.org/z/41jzrYrGj</a> (llc-assertions-trunk, checked 2026-12-18 12:42 UTC): <a href="https://godbolt.org/z/41jzrYrGj">G</a> <span class="fp">crashes differently</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global &lt;16 x i32&gt;
+
+; Function Attrs: nounwind
+define &lt;16 x float&gt; @masked_load_signed_cmp(ptr %p, i32 signext %n, i32 signext %iv) #0 {
+  %base = lshr i32 %iv, 3
+  %1 = insertelement &lt;16 x i32&gt; poison, i32 %base, i32 0
+  %2 = shufflevector &lt;16 x i32&gt; %1, &lt;16 x i32&gt; poison, &lt;16 x i32&gt; zeroinitializer
+  %3 = or disjoint &lt;16 x i32&gt; %2, &lt;i32 0, i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i32 8, i32 9, i32 10, i32 11, i32 12, i32 13, i32 14, i32 15&gt;
+  %4 = insertelement &lt;16 x i32&gt; poison, i32 %n, i32 0
+  %5 = shufflevector &lt;16 x i32&gt; %4, &lt;16 x i32&gt; poison, &lt;16 x i32&gt; zeroinitializer
+  %6 = icmp slt &lt;16 x i32&gt; %3, %5
+  %G = getelementptr i32, ptr %p, i8 -1
+  %B = xor &lt;16 x i32&gt; %4, zeroinitializer
+  %7 = tail call &lt;16 x float&gt; %G(ptr %p, &lt;16 x i1&gt; %6, &lt;16 x float&gt; zeroinitializer)
+  store &lt;16 x i32&gt; %B, ptr @G.1, align 64
+  ret &lt;16 x float&gt; %7
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err"><br># After IRTranslator<br># Machine code for function masked_load_signed_cmp: IsSSA, TracksLiveness</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b -O1 -verify-machineinstrs -global-isel=0</code></td><td>0</td><td>120</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+d,+b -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+d,+b -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code"># After IRTranslator
+# Machine code for function masked_load_signed_cmp: IsSSA, TracksLiveness
+Frame Objects:
+  fi#0: size=64, align=64, at location [SP]
+  fi#1: size=1, align=2, at location [SP]
+save/restore points:
+save points are empty
+restore points are empty
+Function Live Ins: $x10, $x11, $x12, $x13
+bb.1 (%ir-block.0):
+  liveins: $x10, $x11, $x12, $x13
+  %3:_(p0) = COPY $x10
+  %0:_(p0) = COPY $x11
+  %4:_(i64) = COPY $x12
+  %5:_(i64) = G_ASSERT_SEXT %4:_, 32
+  %1:_(i32) = G_TRUNC %5:_(i64)
+  %6:_(i64) = COPY $x13
+  %7:_(i64) = G_ASSERT_SEXT %6:_, 32
+  %2:_(i32) = G_TRUNC %7:_(i64)
+  %8:_(i32) = G_CONSTANT i32 3
+  %11:_(&lt;16 x i32&gt;) = G_IMPLICIT_DEF
+  %12:_(i64) = G_CONSTANT i64 0
+  %15:_(i32) = G_CONSTANT i32 0
+  %16:_(i32) = G_CONSTANT i32 1
+  %17:_(i32) = G_CONSTANT i32 2
+  %18:_(i32) = G_CONSTANT i32 4
+  %19:_(i32) = G_CONSTANT i32 5
+  %20:_(i32) = G_CONSTANT i32 6
+  %21:_(i32) = G_CONSTANT i32 7
+  %22:_(i32) = G_CONSTANT i32 8
+  %23:_(i32) = G_CONSTANT i32 9
+  %24:_(i32) = G_CONSTANT i32 10
+  %25:_(i32) = G_CONSTANT i32 11
+  %26:_(i32) = G_CONSTANT i32 12
+  %27:_(i32) = G_CONSTANT i32 13
+  %28:_(i32) = G_CONSTANT i32 14
+  %29:_(i32) = G_CONSTANT i32 15
+  %14:_(&lt;16 x i32&gt;) = G_BUILD_VECTOR %15:_(i32), %16:_(i32), %17:_(i32), %8:_(i32), %18:_(i32), %19:_(i32), %20:_(i32), %21:_(i32), %22:_(i32), %23:_(i32), %24:_(i32), %25:_(i32), %26:_(i32), %27:_(i32), %28:_(i32), %29:_(i32)
+  %36:_(&lt;16 x i32&gt;) = G_BUILD_VECTOR %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32), %15:_(i32)
+  %40:_(f32) = G_FCONSTANT float 0.000000e+00
+  %39:_(&lt;16 x f32&gt;) = G_BUILD_VECTOR %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32), %40:_(f32)
+  %71:_(p0) = G_GLOBAL_VALUE @G.1
+  %9:_(i32) = G_LSHR %2:_, %8:_(i32)
+  %10:_(&lt;16 x i32&gt;) = G_INSERT_VECTOR_ELT %11:_, %9:_(i32), %12:_(i64)
+  %13:_(&lt;16 x i32&gt;) = G_SHUFFLE_VECTOR %10:_(&lt;16 x i32&gt;), %11:_, shufflemask(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+  %30:_(&lt;16 x i32&gt;) = disjoint G_OR %13:_, %14:_
+  %31:_(&lt;16 x i32&gt;) = G_INSERT_VECTOR_ELT %11:_, %1:_(i32), %12:_(i64)
+  %32:_(&lt;16 x i32&gt;) = G_SHUFFLE_VECTOR %31:_(&lt;16 x i32&gt;), %11:_, shufflemask(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+  %33:_(&lt;16 x i1&gt;) = G_ICMP intpred(slt), %30:_(&lt;16 x i32&gt;), %32:_
+  %34:_(i64) = G_CONSTANT i64 -4
+  %35:gprjalrnonx7(p0) = G_PTR_ADD %0:_, %34:_(i64)
+  %37:_(&lt;16 x i32&gt;) = G_XOR %31:_, %36:_
+  %41:_(p0) = G_FRAME_INDEX %stack.0
+  ADJCALLSTACKDOWN 24, 0, implicit-def $x2, implicit $x2
+  %42:_(p0) = G_FRAME_INDEX %stack.1
+  G_STORE %33:_(&lt;16 x i1&gt;), %42:_(p0) :: (store (&lt;16 x i1&gt;) into %stack.1)
+  %43:_(f32), %44:_(f32), %45:_(f32), %46:_(f32), %47:_(f32), %48:_(f32), %49:_(f32), %50:_(f32), %51:_(f32), %52:_(f32), %53:_(f32), %54:_(f32), %55:_(f32), %56:_(f32), %57:_(f32), %58:_(f32) = G_UNMERGE_VALUES %39:_(&lt;16 x f32&gt;)
+  %59:_(p0) = COPY $x2
+  %60:_(i64) = G_CONSTANT i64 0
+  %61:_(p0) = G_PTR_ADD %59:_, %60:_(i64)
+  G_STORE %56:_(f32), %61:_(p0) :: (store (f32) into stack, align 16)
+  %62:_(i64) = G_CONSTANT i64 8
+  %63:_(p0) = G_PTR_ADD %59:_, %62:_(i64)
+  G_STORE %57:_(f32), %63:_(p0) :: (store (f32) into stack + 8, align 8)
+  %64:_(i64) = G_CONSTANT i64 16
+  %65:_(p0) = G_PTR_ADD %59:_, %64:_(i64)
+  G_STORE %58:_(f32), %65:_(p0) :: (store (f32) into stack + 16, align 16)
+  $x10 = COPY %41:_(p0)
+  $x11 = COPY %0:_(p0)
+  $x12 = COPY %42:_(p0)
+  $f10_f = COPY %43:_(f32)
+  $f11_f = COPY %44:_(f32)
+  $f12_f = COPY %45:_(f32)
+  $f13_f = COPY %46:_(f32)
+  $f14_f = COPY %47:_(f32)
+  $f15_f = COPY %48:_(f32)
+  $f16_f = COPY %49:_(f32)
+  $f17_f = COPY %50:_(f32)
+  %66:_(i32) = G_BITCAST %51:_(f32)
+  $x13 = COPY %66:_(i32)
+  %67:_(i32) = G_BITCAST %52:_(f32)
+  $x14 = COPY %67:_(i32)
+  %68:_(i32) = G_BITCAST %53:_(f32)
+  $x15 = COPY %68:_(i32)
+  %69:_(i32) = G_B</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">masked-load-vl-predicatable.ac7e10c716.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/masked-load-vl-predicatable.ll">masked-load-vl-predicatable.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

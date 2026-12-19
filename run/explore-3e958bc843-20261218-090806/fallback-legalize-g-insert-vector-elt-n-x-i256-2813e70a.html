@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x i256~&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x i256~&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_INSERT_VECTOR_ELT &lt;N x i256~&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 2 test files, 5 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-shuffle-exact-vlen.2868d3f3.7faedc7c12.ll <span class="dim">(mutant of</span> fixed-vectors-shuffle-exact-vlen.2868d3f3.ll<span class="dim">)</span> @shuffle_i256_ldst via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zfhmin -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global &lt;4 x i256&gt;
+
+; Function Attrs: vscale_range(2,2)
+define void @shuffle_i256_ldst(ptr %p) #0 {
+  %A = alloca ptr, align 8
+  store ptr poison, ptr %A, align 8
+  %a = load &lt;4 x i256&gt;, ptr %p, align 128
+  %res = shufflevector &lt;4 x i256&gt; %a, &lt;4 x i256&gt; poison, &lt;4 x i32&gt; &lt;i32 0, i32 0, i32 3, i32 2&gt;
+  %C = icmp sle i16 0, 0
+  %B = urem &lt;4 x i256&gt; %a, splat (i256 340282366920938463463374607431768211456)
+  store &lt;4 x i256&gt; %res, ptr %p, align 128
+  store &lt;4 x i256&gt; %B, ptr @G.3, align 128
+  store i1 %C, ptr poison, align 1
+  %G = getelementptr &lt;4 x i256&gt;, ptr %p, i1 %C
+  store ptr %G, ptr %A, align 8
+  ret void
+}
+
+attributes #0 = { vscale_range(2,2) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zfhmin -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zfhmin -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %24:_(&lt;4 x i256&gt;) = G_INSERT_VECTOR_ELT %20:_, %23:_(i256), %22:_(i64) (in function: shuffle_i256_ldst)
+warning: Instruction selection used fallback path for shuffle_i256_ldst</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-shuffle-exact-vlen.2868d3f3.7faedc7c12.ll <span class="dim">(mutant of</span> fixed-vectors-shuffle-exact-vlen.2868d3f3.ll<span class="dim">)</span></td><td class="l">shuffle_i256_ldst</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zfhmin -O0</code></td></tr><tr><td class="l">fixed-vectors-shuffle-int.0ec189a2.3ee2803b.3bc66529c6.ll <span class="dim">(mutant of</span> fixed-vectors-shuffle-int.0ec189a2.3ee2803b.ll<span class="dim">)</span></td><td class="l">shuffle_i256_splat</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zicond,+c -O1 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-shuffle-int.0ec189a2.3ee2803b.3e4bd9970f.ll <span class="dim">(mutant of</span> fixed-vectors-shuffle-int.0ec189a2.3ee2803b.ll<span class="dim">)</span></td><td class="l">shuffle_i256_splat</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zicond -O0 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

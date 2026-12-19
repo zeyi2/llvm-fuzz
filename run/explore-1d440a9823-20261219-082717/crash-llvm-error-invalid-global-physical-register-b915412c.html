@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Invalid global physical register</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Invalid global physical register</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Invalid global physical register <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 2 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-x27-crash.2144c7ea56.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/fixed-x27-crash.ll">fixed-x27-crash.ll</a><span class="dim">)</span> @foo via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64-unknown-fuchsia -verify-machineinstrs -mattr=+reserve-x27,+zicsr -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/noY6nGvj8">https://godbolt.org/z/noY6nGvj8</a> (llc-assertions-trunk, checked 2026-12-19 12:21 UTC): <a href="https://godbolt.org/z/noY6nGvj8">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i128
+@G.2 = external global half
+@G.3 = external global i1
+
+define i64 @foo() {
+entry:
+  %LGV = load half, ptr @G.2, align 2
+  %B = lshr i128 -1, 1
+  %local = alloca i64, align 8
+  %L = load half, ptr %local, align 2
+  store i128 %B, ptr @G, align 4
+  %C1 = fcmp oge half %L, %LGV
+  store i1 %C1, ptr @G.3, align 1
+  br label %end
+
+end:                                              ; preds = %entry
+  %G = getelementptr double, ptr %local, i128 -1
+  %C = icmp uge i128 %B, 170141183460469231731687303715884105727
+  store i64 0, ptr %local, align 8
+  %0 = tail call i64 @llvm.read_register.i64(metadata !0)
+  store i1 %C, ptr %local, align 1
+  store ptr %G, ptr %local, align 8
+  ret i64 %0
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(read)
+declare i64 @llvm.read_register.i64(metadata) #0
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(read) }
+
+!0 = !{!&quot;s11&quot;}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv64-unknown-fuchsia -verify-machineinstrs -mattr=+reserve-x27,+zicsr -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">The register $x27 needs to be live in to %bb.1, but is missing from the live-in list.<br>LLVM ERROR: Invalid global physical register<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv64-unknown-fuchsia -verify-machineinstrs -mattr=+reserve-x27,+zicsr -O1 -global-isel=0</code></td><td>0</td><td>32</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64-unknown-fuchsia -verify-machineinstrs -mattr=+reserve-x27,+zicsr -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64-unknown-fuchsia -verify-machineinstrs -mattr=+reserve-x27,+zicsr -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">The register $x27 needs to be live in to %bb.1, but is missing from the live-in list.
+LLVM ERROR: Invalid global physical register
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64-unknown-fuchsia -verify-machineinstrs -mattr=+reserve-x27,+zicsr -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;Machine Instruction Scheduler&#x27; on function &#x27;@foo&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000555a3c8607fb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000555a3c85d7d1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000555a3c86127b
+3  libc.so.6 0x00007f7e9c645330
+4  libc.so.6 0x00007f7e9c69ebec pthread_kill + 284
+5  libc.so.6 0x00007f7e9c64527e gsignal + 30
+6  libc.so.6 0x00007f7e9c6288ff abort + 223
+7  llc       0x0000555a3c7b74cd llvm::report_fatal_error(llvm::Twine const&amp;, bool) + 429
+8  llc       0x0000555a3c7b7316
+9  llc       0x0000555a3b41cb99 llvm::LiveRangeCalc::findReachingDefs(llvm::LiveRange&amp;, llvm::MachineBasicBlock&amp;, llvm::SlotIndex, llvm::Register, llvm::ArrayRef&lt;llvm::SlotIndex&gt;) + 3529
+10 llc       0x0000555a3b41bcb3 llvm::LiveRangeCalc::extend(llvm::LiveRange&amp;, llvm::SlotIndex, llvm::Register, llvm::ArrayRef&lt;llvm::SlotIndex&gt;) + 211
+11 llc       0x0000555a3b41fbb6 llvm::LiveIntervalCalc::extendToUses(llvm::LiveRange&amp;, llvm::Register, llvm::LaneBitmask, llvm::LiveInterval*) + 486
+12 llc       0x0000555a3b406d63 llvm::LiveIntervals::computeRegUnitRange(llvm::LiveRange&amp;, llvm::MCRegUnit) + 979
+13 llc       0x0000555a3b4055d0
+14 llc       0x0000555a3b40b264
+15 llc       0x0000555a3b40af72 llvm::LiveIntervals::handleMove(llvm::MachineInstr&amp;, bool) + 306
+16 llc       0x0000555a3b590e2e llvm::ScheduleDAGMI::moveInstruction(llvm::MachineInstr*, llvm::MachineInstrBundleIterator&lt;llvm::MachineInstr, false&gt;) + 158
+17 llc       0x0000555a3b597a5c llvm::ScheduleDAGMILive::scheduleMI(llvm::SUnit*, bool) + 108
+18 llc       0x0000555a3b59735b llvm::ScheduleDAGMILive::schedule() + 747
+19 llc       0x0000555a3b58e53f llvm::impl_detail::MachineSchedulerBase::scheduleRegions(llvm::ScheduleDAGInstrs&amp;, bool) + 1407
+20 llc       0x0000555a3b58df14 llvm::impl_detail::MachineSchedulerImpl::run(llvm::MachineFunction&amp;, llvm::TargetMachine const&amp;, llvm::impl_detail::MachineSchedulerImpl::RequiredAnalyses const&amp;) + 324
+21 llc       0x0000555a3b5a543b
+22 llc       0x0000555a3b4ba461 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+23 llc       0x0000555a3ba59fe7 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+24 llc       0x0000555a3ba62502 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+25 llc       0x0000555a3ba5ad90 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+26 llc       0x0000555a3ac94ff9
+27 llc       0x0000555a3ac92033 main + 1907
+28 libc.so.6 0x00007f7e9c62a1ca
+29 libc.so.6 0x00007f7e9c62a28b __libc_start_main + 139
+30 llc       0x0000555a3ac910a5 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-x27-crash.1655016e2e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/fixed-x27-crash.ll">fixed-x27-crash.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64-unknown-fuchsia -verify-machineinstrs -mattr=+reserve-x27,+zbkb -O3</code></td></tr><tr><td class="l">fixed-x27-crash.2144c7ea56.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/fixed-x27-crash.ll">fixed-x27-crash.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64-unknown-fuchsia -verify-machineinstrs -mattr=+reserve-x27,+zicsr -O1</code></td></tr><tr><td class="l">get-register-reserve.e2b5133786.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/get-register-reserve.ll">get-register-reserve.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr +reserve-x8 -mattr +reserve-x11 -mattr=+zicond -O3 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

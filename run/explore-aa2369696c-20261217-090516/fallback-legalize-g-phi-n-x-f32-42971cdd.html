@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x f32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x f32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-aa2369696c-20261217-090516.html">explore-aa2369696c-20261217-090516</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x f32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">9 in 4 configs, 3 test files, 102 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-masked-load-fp.29b32b2f42.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span> @masked_load_v4f32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+zfhmin -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at aa2369696c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;4 x float&gt; @masked_load_v4f32(ptr %a, &lt;4 x i1&gt; %mask) {
+  %load = call &lt;4 x float&gt; @llvm.masked.load.v4f32.p0(ptr align 8 %a, &lt;4 x i1&gt; %mask, &lt;4 x float&gt; poison)
+  %G = getelementptr &lt;4 x float&gt;, ptr %a, i128 170141183460469231731687303715884105727
+  store ptr %G, ptr poison, align 8
+  ret &lt;4 x float&gt; %load
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: read)
+declare &lt;4 x float&gt; @llvm.masked.load.v4f32.p0(ptr captures(none), &lt;4 x i1&gt;, &lt;4 x float&gt;) #0
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(argmem: read) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+zfhmin -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+zfhmin -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %40:_(&lt;4 x f32&gt;) = G_PHI %38:_(&lt;4 x f32&gt;), %bb.8, %31:_(&lt;4 x f32&gt;), %bb.7 (in function: masked_load_v4f32)
+warning: Instruction selection used fallback path for masked_load_v4f32</pre>
+<h4>Occurrences (9):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-masked-load-fp.29b32b2f42.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_v4f32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+zfhmin -O1</code></td></tr><tr><td class="l">fixed-vectors-masked-load-fp.2af94cb36b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_v2f32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+xtheadba -O0</code></td></tr><tr><td class="l">hwasan-check-memaccess.80080d549a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/hwasan-check-memaccess.ll">hwasan-check-memaccess.ll</a><span class="dim">)</span></td><td class="l">f2</td><td class="l"><code>-mtriple=riscv64 -M no-aliases -mattr=+c,+zbs -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-vl-predicatable.f4d1dd7f63.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/masked-load-vl-predicatable.ll">masked-load-vl-predicatable.ll</a><span class="dim">)</span></td><td class="l">masked_load_no_passthru</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b,+unaligned-vector-mem,+zbb -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-vl-predicatable.f4d1dd7f63.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/masked-load-vl-predicatable.ll">masked-load-vl-predicatable.ll</a><span class="dim">)</span></td><td class="l">masked_load_add</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b,+unaligned-vector-mem,+zbb -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-vl-predicatable.f4d1dd7f63.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/masked-load-vl-predicatable.ll">masked-load-vl-predicatable.ll</a><span class="dim">)</span></td><td class="l">masked_load_signed_cmp</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b,+unaligned-vector-mem,+zbb -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-vl-predicatable.f4d1dd7f63.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/masked-load-vl-predicatable.ll">masked-load-vl-predicatable.ll</a><span class="dim">)</span></td><td class="l">masked_load_wide</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b,+unaligned-vector-mem,+zbb -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-vl-predicatable.f4d1dd7f63.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/masked-load-vl-predicatable.ll">masked-load-vl-predicatable.ll</a><span class="dim">)</span></td><td class="l">masked_load_get_active_lane_wide</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b,+unaligned-vector-mem,+zbb -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">masked-load-vl-predicatable.f4d1dd7f63.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/rvv/masked-load-vl-predicatable.ll">masked-load-vl-predicatable.ll</a><span class="dim">)</span></td><td class="l">negative_masked_load_add</td><td class="l"><code>-mtriple=riscv64 -mattr=+d,+b,+unaligned-vector-mem,+zbb -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

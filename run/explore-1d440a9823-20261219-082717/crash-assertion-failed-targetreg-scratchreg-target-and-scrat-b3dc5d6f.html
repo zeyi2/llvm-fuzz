@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (TargetReg != ScratchReg &amp;&amp; &quot;Target and scratch must be different&quot;), function emitStackProbeInline, file RISCVFrameLowering.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (TargetReg != ScratchReg &amp;&amp; &quot;Target and scratch must be different&quot;), function emitStackProbeInline, file RISCVFrameLowering.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (TargetReg != ScratchReg &amp;&amp; &quot;Target and scratch must be different&quot;), function emitStackProbeInline, file RISCVFrameLowering.cpp <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">stack-probing-rvv.5acc1e3bc4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/stack-probing-rvv.ll">stack-probing-rvv.ll</a><span class="dim">)</span> @f1_vector_realign_large_call via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+v -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i1
+
+declare void @g(ptr, ptr, i64, i64, i64, i64, i64, i64, i64, i64)
+
+declare void @k([150 x i64])
+
+; Function Attrs: uwtable
+define void @f1_vector_realign_large_call(ptr %out) #0 {
+entry:
+  %LGV = load i1, ptr @G.2, align 1
+  %vec = alloca &lt;vscale x 4 x float&gt;, align 16
+  %arr = alloca i8, i64 64, align 64
+  br i1 %LGV, label %T, label %F
+
+BB:                                               ; preds = %F, %T
+  call void @g(ptr %vec, ptr %arr, i64 0, i64 1, i64 2, i64 3, i64 4, i64 5, i64 6, i64 7)
+  call void @k([150 x i64] poison)
+  ret void
+
+T:                                                ; preds = %T, %entry
+  br i1 %LGV, label %T, label %BB
+
+F:                                                ; preds = %entry
+  br label %BB
+}
+
+attributes #0 = { uwtable &quot;frame-pointer&quot;=&quot;none&quot; &quot;probe-stack&quot;=&quot;inline-asm&quot; }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+m,+v -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+m,+v -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/RISCVFrameLowering.cpp:3383: void emitStackProbeInline(MachineBasicBlock::iterator, DebugLoc, Register, Register, bool): Assertion `TargetReg != ScratchReg &amp;&amp; &quot;Target and scratch must be different&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -mattr=+m,+v -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;Prologue/Epilogue Insertion &amp; Frame Finalization&#x27; on function &#x27;@f1_vector_realign_large_call&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000558f868d27fb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000558f868cf7d1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000558f868d327b
+3  libc.so.6 0x00007f2930845330
+4  libc.so.6 0x00007f293089ebec pthread_kill + 284
+5  libc.so.6 0x00007f293084527e gsignal + 30
+6  libc.so.6 0x00007f29308288ff abort + 223
+7  libc.so.6 0x00007f293082881b
+8  libc.so.6 0x00007f293083b517
+9  llc       0x0000558f84d77772
+10 llc       0x0000558f85723823
+11 llc       0x0000558f857268a7
+12 llc       0x0000558f8552c461 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+13 llc       0x0000558f85acbfe7 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+14 llc       0x0000558f85ad4502 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+15 llc       0x0000558f85accd90 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+16 llc       0x0000558f84d06ff9
+17 llc       0x0000558f84d04033 main + 1907
+18 libc.so.6 0x00007f293082a1ca
+19 libc.so.6 0x00007f293082a28b __libc_start_main + 139
+20 llc       0x0000558f84d030a5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">stack-probing-rvv.5acc1e3bc4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/stack-probing-rvv.ll">stack-probing-rvv.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+v -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

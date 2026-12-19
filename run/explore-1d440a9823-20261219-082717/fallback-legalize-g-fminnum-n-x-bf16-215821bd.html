@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_FMINNUM &lt;N x bf16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_FMINNUM &lt;N x bf16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_FMINNUM &lt;N x bf16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 3 configs, 1 test files, 6 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vfmin.2aa9c8b42d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmin.ll">fixed-vectors-vfmin.ll</a><span class="dim">)</span> @vfmin_v16bf16_vv via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;16 x bfloat&gt; @vfmin_v16bf16_vv(&lt;16 x bfloat&gt; %a, &lt;16 x bfloat&gt; %b) {
+  %B = or i64 42, 4294967296
+  %v = call &lt;16 x bfloat&gt; @llvm.minnum.v16bf16(&lt;16 x bfloat&gt; %a, &lt;16 x bfloat&gt; %b)
+  store i64 %B, ptr poison, align 4
+  ret &lt;16 x bfloat&gt; %v
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;16 x bfloat&gt; @llvm.minnum.v16bf16(&lt;16 x bfloat&gt;, &lt;16 x bfloat&gt;) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %64:_(&lt;16 x bf16&gt;) = G_FMINNUM %0:_, %1:_ (in function: vfmin_v16bf16_vv)
+warning: Instruction selection used fallback path for vfmin_v16bf16_vv</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-vfmin.2aa9c8b42d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmin.ll">fixed-vectors-vfmin.ll</a><span class="dim">)</span></td><td class="l">vfmin_v16bf16_vv</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin -O3</code></td></tr><tr><td class="l">fixed-vectors-vfmin.acb3d8eb5c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmin.ll">fixed-vectors-vfmin.ll</a><span class="dim">)</span></td><td class="l">vfmin_v4bf16_vf</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d,+zfh,+zvfh,+zfbfmin,+zvfbfmin,+zbb -O0</code></td></tr><tr><td class="l">fixed-vectors-vfmin.acb3d8eb5c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmin.ll">fixed-vectors-vfmin.ll</a><span class="dim">)</span></td><td class="l">vfmin_v16bf16_fv</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d,+zfh,+zvfh,+zfbfmin,+zvfbfmin,+zbb -O0</code></td></tr><tr><td class="l">fixed-vectors-vfmin.c4806cf038.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmin.ll">fixed-vectors-vfmin.ll</a><span class="dim">)</span></td><td class="l">vfmin_v2bf16_vf</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin,+zfbfmin -O0 -code-model=small</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

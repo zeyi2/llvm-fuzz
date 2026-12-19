@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;), function getCommonMinimalPhysRegClass, file TargetRegisterInfo.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;), function getCommonMinimalPhysRegClass, file TargetRegisterInfo.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../main-aa2369696c-20261217-082741.html">main-aa2369696c-20261217-082741</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;), function getCommonMinimalPhysRegClass, file TargetRegisterInfo.cpp </td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l"><a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/sextw-removal.ll">sextw-removal.ll</a> @test10 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+f,+zknh,+v -target-abi=lp64f</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at aa2369696c</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/exchE9W3E">https://godbolt.org/z/exchE9W3E</a> (llc-assertions-trunk, checked 2026-12-14 17:55 UTC): <a href="https://godbolt.org/z/exchE9W3E">G</a> <span class="fp">no crash on trunk</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">declare float @baz(i32 signext)
+
+; Function Attrs: nounwind
+define void @test10(i32 signext %arg, i32 signext %arg1) #0 {
+bb:
+  %i = ashr i32 %arg, %arg1
+  br label %bb2
+
+bb2:                                              ; preds = %bb2, %bb
+  %i3 = phi i32 [ %i, %bb ], [ %i5, %bb2 ]
+  %i4 = tail call float @baz(i32 signext %i3)
+  %i5 = bitcast float %i4 to i32
+  %i6 = fcmp oeq float %i4, 0.000000e+00
+  br i1 %i6, label %bb7, label %bb2
+
+bb7:                                              ; preds = %bb2
+  ret void
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+f,+zknh,+v -target-abi=lp64f -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>0</td><td>15</td><td class="msg err"><span class="dim">-</span></td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+f,+zknh,+v -target-abi=lp64f -global-isel=0</code></td><td>0</td><td>13</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+m,+f,+zknh,+v -target-abi=lp64f -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+m,+f,+zknh,+v -target-abi=lp64f -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/CodeGen/TargetRegisterInfo.cpp:216: const TargetRegisterClass *getCommonMinimalPhysRegClass(const TargetRegisterInfo *, MCRegister, MCRegister): Assertion `BestRC &amp;&amp; &quot;Couldn&#x27;t find the register class&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -mattr=+m,+f,+zknh,+v -target-abi=lp64f -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;Post-RA pseudo instruction expansion pass&#x27; on function &#x27;@test10&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055c5d251e3bb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055c5d251b391 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055c5d251ee3b
+3  libc.so.6 0x00007f6dfe845330
+4  libc.so.6 0x00007f6dfe89ebec pthread_kill + 284
+5  libc.so.6 0x00007f6dfe84527e gsignal + 30
+6  libc.so.6 0x00007f6dfe8288ff abort + 223
+7  libc.so.6 0x00007f6dfe82881b
+8  libc.so.6 0x00007f6dfe83b517
+9  llc       0x000055c5d14e3018 llvm::TargetRegisterInfo::getCommonMinimalPhysRegClass(llvm::MCRegister, llvm::MCRegister) const + 248
+10 llc       0x000055c5d09957d6
+11 llc       0x000055c5d14bd047 llvm::TargetInstrInfo::lowerCopy(llvm::MachineInstr*) const + 359
+12 llc       0x000055c5d10293ab
+13 llc       0x000055c5d1029b03
+14 llc       0x000055c5d11802e1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+15 llc       0x000055c5d171fbe7 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+16 llc       0x000055c5d1728102 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+17 llc       0x000055c5d1720990 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+18 llc       0x000055c5d095cd39
+19 llc       0x000055c5d0959d73 main + 1907
+20 libc.so.6 0x00007f6dfe82a1ca
+21 libc.so.6 0x00007f6dfe82a28b __libc_start_main + 139
+22 llc       0x000055c5d0958de5 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/sextw-removal.ll">sextw-removal.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+f,+zknh,+v -target-abi=lp64f</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/sextw-removal.ll">sextw-removal.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zba,+zbb,+zbkb,+f,+zknh,+v -target-abi=lp64f</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/aa2369696cd0ea6dc570a06100ef0a6cf0dbb1bf/llvm/test/CodeGen/RISCV/sextw-removal.ll">sextw-removal.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+zba,+zbb,+zbkb,+f,+zknh,+v -target-abi=lp64f -riscv-sextw-removal=0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

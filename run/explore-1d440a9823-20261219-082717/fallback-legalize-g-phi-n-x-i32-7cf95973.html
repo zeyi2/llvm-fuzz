@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 116 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">atomic-cmpxchg-branch-on-result.5598071a16.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/atomic-cmpxchg-branch-on-result.ll">atomic-cmpxchg-branch-on-result.ll</a><span class="dim">)</span> @cmpxchg_and_irrelevant_branch via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+a,+zfa -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+@G.1 = external global &lt;4 x i32&gt;
+
+; Function Attrs: nounwind
+define void @cmpxchg_and_irrelevant_branch(ptr %ptr, i32 signext %cmp, i32 signext %val, i1 zeroext %bool) #0 {
+entry:
+  br label %do_cmpxchg
+
+do_cmpxchg:                                       ; preds = %do_cmpxchg, %entry
+  %0 = phi &lt;4 x i32&gt; [ splat (i32 2147483647), %do_cmpxchg ], [ splat (i32 1), %entry ]
+  %C = icmp ne i32 %val, %val
+  %1 = cmpxchg ptr %ptr, i32 %cmp, i32 %val seq_cst seq_cst, align 4
+  store i1 %C, ptr @G, align 1
+  store &lt;4 x i32&gt; %0, ptr @G.1, align 16
+  br i1 %bool, label %exit, label %do_cmpxchg
+
+exit:                                             ; preds = %do_cmpxchg
+  ret void
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+a,+zfa -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+a,+zfa -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %6:_(&lt;4 x i32&gt;) = G_PHI %12:_(&lt;4 x i32&gt;), %bb.2, %14:_(&lt;4 x i32&gt;), %bb.1 (in function: cmpxchg_and_irrelevant_branch)
+warning: Instruction selection used fallback path for cmpxchg_and_irrelevant_branch</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-cmpxchg-branch-on-result.5598071a16.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/atomic-cmpxchg-branch-on-result.ll">atomic-cmpxchg-branch-on-result.ll</a><span class="dim">)</span></td><td class="l">cmpxchg_and_irrelevant_branch</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+a,+zfa -O2</code></td></tr><tr><td class="l">fixed-vectors-masked-load-int.e3ce663e9f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-int.ll">fixed-vectors-masked-load-int.ll</a><span class="dim">)</span></td><td class="l">masked_load_v32i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -O1</code></td></tr><tr><td class="l">sifive_sf_mm_s_s.ace9af5b1e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/1d440a9823fe3fb0b825798521db39ed4a258ece/llvm/test/CodeGen/RISCV/rvv/sifive_sf_mm_s_s.ll">sifive_sf_mm_s_s.ll</a><span class="dim">)</span></td><td class="l">test_sf_mm_s_s_w4_i8m8_i8m8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+xsfmm32a8i,+v -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv32: addi,andi,beqz,bnez,j,lbu</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv32: addi,andi,beqz,bnez,j,lbu</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv32: addi,andi,beqz,bnez,j,lbu <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vrol.673f04d1.2db9de1b.6860ea4e9b.ll <span class="dim">(mutant of</span> fixed-vectors-vrol.673f04d1.2db9de1b.ll<span class="dim">)</span> @vrol_vv_v1i16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+f -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i1
+@G.3 = external global i32
+@G.4 = external global &lt;1 x i16&gt;
+
+define &lt;1 x i16&gt; @vrol_vv_v1i16(&lt;1 x i16&gt; %a, &lt;1 x i16&gt; %b) {
+  %A4 = alloca i1, align 1
+  store i1 false, ptr %A4, align 1
+  %A5 = alloca i1, align 1
+  store i1 true, ptr %A5, align 1
+  %A = alloca i128, align 8
+  %L1 = load i32, ptr %A, align 4
+  store i128 0, ptr %A, align 4
+  %x = call &lt;1 x i16&gt; @llvm.fshl.v1i16(&lt;1 x i16&gt; %a, &lt;1 x i16&gt; %a, &lt;1 x i16&gt; %b)
+  %L = load i128, ptr %A, align 4
+  switch i128 %L, label %SW_D [
+    i128 15221710712109210395, label %SW_C
+    i128 12722809234025915129, label %SW_C1
+    i128 12075466815861285704, label %SW_C2
+    i128 1395540401652833151, label %SW_C3
+    i128 7399390808356269421, label %SW_C4
+  ]
+
+BB:                                               ; preds = %BB2, %SW_C3, %SW_C2, %SW_C1, %SW_C, %SW_D
+  ret &lt;1 x i16&gt; %x
+
+SW_D:                                             ; preds = %0
+  br label %BB
+
+SW_C:                                             ; preds = %SW_C, %0
+  %B = sub i16 32767, -32768
+  %LGV = load i1, ptr @G.1, align 1
+  store i16 %B, ptr %A4, align 2
+  br i1 %LGV, label %SW_C, label %BB
+
+SW_C1:                                            ; preds = %0
+  br label %BB
+
+SW_C2:                                            ; preds = %0
+  br label %BB
+
+SW_C3:                                            ; preds = %SW_C3, %0
+  %L6 = load i1, ptr %A5, align 1
+  br i1 %L6, label %BB, label %SW_C3
+
+SW_C4:                                            ; preds = %0
+  %1 = phi i32 [ %L1, %0 ]
+  %L5 = load i1, ptr %A4, align 1
+  br i1 %L5, label %T, label %F
+
+BB2:                                              ; preds = %F
+  store i32 %1, ptr @G.3, align 4
+  br label %BB
+
+T:                                                ; preds = %SW_C4
+  %LGV6 = load &lt;1 x i16&gt;, ptr @G.4, align 2
+  ret &lt;1 x i16&gt; %LGV6
+
+F:                                                ; preds = %SW_C4
+  %B1 = ashr &lt;1 x i16&gt; %a, %b
+  store &lt;1 x i16&gt; %B1, ptr @G.4, align 2
+  br label %BB2
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;1 x i16&gt; @llvm.fshl.v1i16(&lt;1 x i16&gt;, &lt;1 x i16&gt;, &lt;1 x i16&gt;) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv32 -verify-machineinstrs -mattr=+f -O3&#x27; --funcs vrol_vv_v1i16 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">31 of 64 inputs differ (first: #3)
+SelectionDAG hash 57a03a6ea1f2118b, GlobalISel hash 70ab27383eef2c52
+b0: llc -mtriple=riscv32 -verify-machineinstrs -mattr=+f -O3 -global-isel=0
+b1: llc -mtriple=riscv32 -verify-machineinstrs -mattr=+f -O0 -global-isel=0
+b2: llc -mtriple=riscv32 -verify-machineinstrs -mattr=+f -O3 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-vrol.673f04d1.2db9de1b.6860ea4e9b.ll <span class="dim">(mutant of</span> fixed-vectors-vrol.673f04d1.2db9de1b.ll<span class="dim">)</span></td><td class="l">vrol_vv_v1i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+f -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

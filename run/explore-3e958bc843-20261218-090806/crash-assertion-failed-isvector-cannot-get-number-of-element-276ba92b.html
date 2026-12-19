@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (isVector() &amp;&amp; &quot;cannot get number of elements on scalar/aggregate&quot;), function getElementCount, file LowLevelType.h</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (isVector() &amp;&amp; &quot;cannot get number of elements on scalar/aggregate&quot;), function getElementCount, file LowLevelType.h</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (isVector() &amp;&amp; &quot;cannot get number of elements on scalar/aggregate&quot;), function getElementCount, file LowLevelType.h </td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">10 in 8 configs, 4 test files, 342 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-constraint-f.ll">inline-asm-f-constraint-f.ll</a> @constraint_f_float via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+d -target-abi=ilp32 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/9W8adP6r8">https://godbolt.org/z/9W8adP6r8</a> (llc-assertions-trunk, checked 2026-12-14 21:47 UTC): <a href="https://godbolt.org/z/9W8adP6r8">G</a> <span class="fp">no crash on trunk</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@gf = external global float
+
+; Function Attrs: nounwind
+define float @constraint_f_float(float %a) #0 {
+  %1 = load float, ptr @gf, align 4
+  %2 = tail call float asm &quot;fadd.s $0, $1, $2&quot;, &quot;=f,f,f&quot;(float %a, float %1)
+  ret float %2
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -mattr=+d -target-abi=ilp32 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>0</td><td>6</td><td class="msg err"><span class="dim">-</span></td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -mattr=+d -target-abi=ilp32 -verify-machineinstrs -global-isel=0</code></td><td>0</td><td>6</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+d -target-abi=ilp32 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+d -target-abi=ilp32 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/include/llvm/CodeGenTypes/LowLevelType.h:383: ElementCount llvm::LLT::getElementCount() const: Assertion `isVector() &amp;&amp; &quot;cannot get number of elements on scalar/aggregate&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -mattr=+d -target-abi=ilp32 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@constraint_f_float&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000559829afa43b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000559829af7411 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000559829afaebb
+3  libc.so.6 0x00007f6215c45330
+4  libc.so.6 0x00007f6215c9ebec pthread_kill + 284
+5  libc.so.6 0x00007f6215c4527e gsignal + 30
+6  libc.so.6 0x00007f6215c288ff abort + 223
+7  libc.so.6 0x00007f6215c2881b
+8  libc.so.6 0x00007f6215c3b517
+9  llc       0x0000559828144761
+10 llc       0x000055982813935b
+11 llc       0x000055982a3ed007 llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 1255
+12 llc       0x000055982a3ee7a1 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+13 llc       0x00005598287549f1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+14 llc       0x0000559828cf4857 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+15 llc       0x0000559828cfcd72 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+16 llc       0x0000559828cf5600 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+17 llc       0x0000559827f2f9b9
+18 llc       0x0000559827f2c9f3 main + 1907
+19 libc.so.6 0x00007f6215c2a1ca
+20 libc.so.6 0x00007f6215c2a28b __libc_start_main + 139
+21 llc       0x0000559827f2ba65 _start + 37</pre>
+<h4>Occurrences (10):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-d-constraint-f.ll">inline-asm-d-constraint-f.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+d -target-abi=lp64 -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-d-modifier-N.ll">inline-asm-d-modifier-N.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+d -target-abi=lp64 -verify-machineinstrs -no-integrated-as</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-constraint-f.ll">inline-asm-f-constraint-f.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+d -target-abi=ilp32 -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-constraint-f.ll">inline-asm-f-constraint-f.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+f -target-abi=ilp32 -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-constraint-f.ll">inline-asm-f-constraint-f.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+d -target-abi=lp64 -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-constraint-f.ll">inline-asm-f-constraint-f.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+f -target-abi=lp64 -verify-machineinstrs</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-modifier-N.ll">inline-asm-f-modifier-N.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+d -target-abi=ilp32 -verify-machineinstrs -no-integrated-as</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-modifier-N.ll">inline-asm-f-modifier-N.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+f -target-abi=ilp32 -verify-machineinstrs -no-integrated-as</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-modifier-N.ll">inline-asm-f-modifier-N.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+d -target-abi=lp64 -verify-machineinstrs -no-integrated-as</code></td></tr><tr><td class="l"><a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/inline-asm-f-modifier-N.ll">inline-asm-f-modifier-N.ll</a></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+f -target-abi=lp64 -verify-machineinstrs -no-integrated-as</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

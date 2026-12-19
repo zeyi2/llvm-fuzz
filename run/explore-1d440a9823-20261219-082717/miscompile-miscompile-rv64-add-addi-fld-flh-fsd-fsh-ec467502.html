@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: add,addi,fld,flh,fsd,fsh</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: add,addi,fld,flh,fsd,fsh</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-1d440a9823-20261219-082717.html">explore-1d440a9823-20261219-082717</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: add,addi,fld,flh,fsd,fsh <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">stores-of-loads-merging.98c99534.3d81234a52.ll <span class="dim">(mutant of</span> stores-of-loads-merging.98c99534.ll<span class="dim">)</span> @two_half_unaligned via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+b,+zvfh -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 1d440a9823</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.6 = external global i1
+@G.8 = external global i16
+
+declare void @g()
+
+define void @two_half_unaligned(ptr %p, ptr %q) {
+  %LGV = load i16, ptr @G.8, align 2
+  %p0 = getelementptr i8, ptr %p, i64 0
+  %L = load i16, ptr %p0, align 2
+  %L1 = load i1, ptr %p0, align 1
+  %C = icmp sgt i16 %L, %LGV
+  %p1 = getelementptr i8, ptr %p, i64 2
+  %x0 = load half, ptr %p0, align 2
+  %x1 = load half, ptr %p1, align 2
+  call void @g()
+  %q0 = getelementptr i8, ptr %q, i64 0
+  %G = getelementptr i8, ptr %p, i1 %L1
+  %q1 = getelementptr i8, ptr %q, i64 2
+  store half %x0, ptr %q0, align 2
+  store half %x1, ptr %q1, align 2
+  store ptr %G, ptr %q1, align 8
+  store i1 %C, ptr @G.6, align 1
+  ret void
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+b,+zvfh -O1&#x27; --funcs two_half_unaligned snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">62 of 64 inputs differ (first: #1)
+SelectionDAG hash 9153fbe7f3f9b14e, GlobalISel hash f61ad3b9c036c5db
+b0: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+b,+zvfh -O1 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+b,+zvfh -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+b,+zvfh -O1 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">stores-of-loads-merging.98c99534.3d81234a52.ll <span class="dim">(mutant of</span> stores-of-loads-merging.98c99534.ll<span class="dim">)</span></td><td class="l">two_half_unaligned</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+b,+zvfh -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>

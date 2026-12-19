@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_FMAXNUM &lt;N x f16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_FMAXNUM &lt;N x f16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-3e958bc843-20261218-090806.html">explore-3e958bc843-20261218-090806</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_FMAXNUM &lt;N x f16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 5 configs, 2 test files, 10 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vfmax.44b09a3374.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmax.ll">fixed-vectors-vfmax.ll</a><span class="dim">)</span> @vfmax_v2f16_vf via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin,+experimental-zvfbfa,+c -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 3e958bc843</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global half
+
+define &lt;2 x half&gt; @vfmax_v2f16_vf(&lt;2 x half&gt; %a, half %b) {
+  %A = alloca i1, align 1
+  store i1 poison, ptr %A, align 1
+  %LGV = load half, ptr @G, align 2
+  %head = insertelement &lt;2 x half&gt; poison, half %b, i32 0
+  %splat = shufflevector &lt;2 x half&gt; %head, &lt;2 x half&gt; poison, &lt;2 x i32&gt; zeroinitializer
+  %C = fcmp ord half %b, %LGV
+  %v = call &lt;2 x half&gt; @llvm.maxnum.v2f16(&lt;2 x half&gt; %a, &lt;2 x half&gt; %splat)
+  store i1 %C, ptr %A, align 1
+  ret &lt;2 x half&gt; %v
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;2 x half&gt; @llvm.maxnum.v2f16(&lt;2 x half&gt;, &lt;2 x half&gt;) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin,+experimental-zvfbfa,+c -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin,+experimental-zvfbfa,+c -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %13:_(&lt;2 x f16&gt;) = G_FMAXNUM %0:_, %11:_ (in function: vfmax_v2f16_vf)
+warning: Instruction selection used fallback path for vfmax_v2f16_vf</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-vfmax-vp.60e553037d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmax-vp.ll">fixed-vectors-vfmax-vp.ll</a><span class="dim">)</span></td><td class="l">vfmax_vv_v16f16_unmasked</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+v -O3</code></td></tr><tr><td class="l">fixed-vectors-vfmax-vp.f4fdaa30e3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmax-vp.ll">fixed-vectors-vfmax-vp.ll</a><span class="dim">)</span></td><td class="l">vfmax_vv_v4f16</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zvfh -O2 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-vfmax.44b09a3374.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmax.ll">fixed-vectors-vfmax.ll</a><span class="dim">)</span></td><td class="l">vfmax_v2f16_vf</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin,+experimental-zvfbfa,+c -O1</code></td></tr><tr><td class="l">fixed-vectors-vfmax.44b09a3374.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmax.ll">fixed-vectors-vfmax.ll</a><span class="dim">)</span></td><td class="l">vfmax_v8f16_vf</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin,+experimental-zvfbfa,+c -O1</code></td></tr><tr><td class="l">fixed-vectors-vfmax.4e27737711.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmax.ll">fixed-vectors-vfmax.ll</a><span class="dim">)</span></td><td class="l">vfmax_v16f16_vf</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zfh,+zvfhmin,+experimental-zvfbfa -O1</code></td></tr><tr><td class="l">fixed-vectors-vfmax.bfa055c826.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/3e958bc843c9a182d5b649b60c00745fce59cf7c/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfmax.ll">fixed-vectors-vfmax.ll</a><span class="dim">)</span></td><td class="l">vfmax_v8f16_fv</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zfh,+zvfh,+zvfbfmin -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-19 12:21 UTC.</p>
