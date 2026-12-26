@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv32: addi,andi,fcvt.d.s,fld,flt.d,fmul.d</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv32: addi,andi,fcvt.d.s,fld,flt.d,fmul.d</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv32: addi,andi,fcvt.d.s,fld,flt.d,fmul.d <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zero-call-used-regs.d0b3a29f.7464300ad3.ll <span class="dim">(mutant of</span> zero-call-used-regs.d0b3a29f.ll<span class="dim">)</span> @used_gpr_float via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zvkb -O2 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+@G = global i1 true
+@G.1 = global &lt;4 x i32&gt; splat (i32 2147483647)
+@G.2 = global i1 false
+@G.3 = global i1 true
+
+declare i32 @skip(i32 noundef, i32 noundef, i32 noundef) #0
+
+declare i32 @used_gpr_arg(i32 noundef, i32 noundef, i32 noundef) #1
+
+declare i32 @used_gpr(i32 noundef, i32 noundef, i32 noundef) #2
+
+declare i32 @used_arg(i32 noundef, i32 noundef, i32 noundef, i32 noundef) #3
+
+declare i32 @used(i32 noundef, i32 noundef, i32 noundef) #4
+
+declare i32 @all_gpr_arg(i32 noundef, i32 noundef, i32 noundef) #5
+
+declare i32 @all_gpr(i32 noundef, i32 noundef, i32 noundef) #6
+
+declare double @skip_float(double noundef, float noundef) #0
+
+declare double @used_gpr_arg_float(double noundef, float noundef) #1
+
+define double @used_gpr_float(double noundef %a, float noundef %b) #2 {
+entry:
+  %LGV = load i1, ptr @G.3, align 1
+  %A = alloca i1, align 1
+  br i1 %LGV, label %T, label %F
+
+BB:                                               ; preds = %F, %T
+  store i1 poison, ptr %A, align 1
+  %C = fcmp ogt double %a, +qnan
+  %conv = fpext float %b to double
+  %mul = fmul double %conv, %a
+  store i1 %C, ptr %A, align 1
+  ret double %mul
+
+T:                                                ; preds = %entry
+  br label %BB
+
+F:                                                ; preds = %F, %entry
+  %LGV1 = load i1, ptr @G.2, align 1
+  br i1 %LGV, label %BB, label %F
+}
+
+declare double @all_gpr_arg_float(double noundef, float noundef) #5
+
+declare double @all_gpr_float(double noundef, float noundef) #6
+
+declare double @used_zdinx(double noundef, double noundef, float noundef) #7
+
+declare double @used_arg_zdinx(double noundef, double noundef, float noundef) #8
+
+define void @huge_stack() #2 {
+  %A = alloca i1, align 1
+  store i1 poison, ptr %A, align 1
+  %LGV = load i1, ptr @G, align 1
+  br i1 %LGV, label %T, label %F
+
+BB:                                               ; preds = %F
+  ret void
+
+T:                                                ; preds = %0
+  ret void
+
+F:                                                ; preds = %0
+  %C = icmp sge i1 %LGV, %LGV
+  store i1 %C, ptr %A, align 1
+  br label %BB
+}
+
+attributes #0 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+f,+d&quot; &quot;zero-call-used-regs&quot;=&quot;skip&quot; }
+attributes #1 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+f,+d&quot; &quot;zero-call-used-regs&quot;=&quot;used-gpr-arg&quot; }
+attributes #2 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+f,+d&quot; &quot;zero-call-used-regs&quot;=&quot;used-gpr&quot; }
+attributes #3 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+f,+d&quot; &quot;zero-call-used-regs&quot;=&quot;used-arg&quot; }
+attributes #4 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+f,+d&quot; &quot;zero-call-used-regs&quot;=&quot;used&quot; }
+attributes #5 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+f,+d&quot; &quot;zero-call-used-regs&quot;=&quot;all-gpr-arg&quot; }
+attributes #6 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+f,+d&quot; &quot;zero-call-used-regs&quot;=&quot;all-gpr&quot; }
+attributes #7 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+zdinx&quot; &quot;zero-call-used-regs&quot;=&quot;used&quot; }
+attributes #8 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+zdinx&quot; &quot;zero-call-used-regs&quot;=&quot;used-arg&quot; }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zvkb -O2 -code-model=medium&#x27; --funcs used_gpr_float snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">62 of 64 inputs differ (first: #0)
+SelectionDAG hash 188ba608a5fa8503, GlobalISel hash 8baf844483cfab66
+b0: llc -verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zvkb -code-model=medium -O2 -global-isel=0
+b1: llc -verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zvkb -code-model=medium -O0 -global-isel=0
+b2: llc -verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zvkb -code-model=medium -O2 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">zero-call-used-regs.d0b3a29f.7464300ad3.ll <span class="dim">(mutant of</span> zero-call-used-regs.d0b3a29f.ll<span class="dim">)</span></td><td class="l">used_gpr_float</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zvkb -O2 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

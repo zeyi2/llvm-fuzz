@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: alloca bfloat</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: alloca bfloat</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: alloca bfloat <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">10 in 10 configs, 10 test files, 96 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">elf-preemption.8174b146e2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/elf-preemption.ll">elf-preemption.ll</a><span class="dim">)</span> @weak_dsolocal_func via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -relocation-model=static -mattr=+zdinx,+zhinx -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global bfloat
+
+; Function Attrs: nounwind
+define weak dso_local ptr @weak_dsolocal_func() #0 {
+  %A = alloca bfloat, align 2
+  store bfloat poison, ptr %A, align 2
+  %LGV = load bfloat, ptr @G, align 2
+  %B = fmul bfloat 0.000000e+00, %LGV
+  store bfloat %B, ptr %A, align 2
+  ret ptr @weak_dsolocal_func
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -relocation-model=static -mattr=+zdinx,+zhinx -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -relocation-model=static -mattr=+zdinx,+zhinx -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: alloca: &#x27;  %A = alloca bfloat, align 2&#x27; (in function: weak_dsolocal_func)
+warning: Instruction selection used fallback path for weak_dsolocal_func</pre>
+<h4>Occurrences (10):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abds.ac062752f2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/abds.ll">abds.ll</a><span class="dim">)</span></td><td class="l">abd_cmp_i64</td><td class="l"><code>-mtriple=riscv64 -mattr=+zfinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">atomic-cmpxchg.6f8f74e5c9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/GlobalISel/atomic-cmpxchg.ll">atomic-cmpxchg.ll</a><span class="dim">)</span></td><td class="l">cmpxchg_i8_release_monotonic</td><td class="l"><code>-mtriple=riscv64 -mattr=+a,+ztso,+zdinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">attributes.6c7ddc8a56.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/attributes.ll">attributes.ll</a><span class="dim">)</span></td><td class="l">atomic_load_i8_seq_cst</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">calls.df7b436e83.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/calls.ll">calls.ll</a><span class="dim">)</span></td><td class="l">test_call_external</td><td class="l"><code>-relocation-model=pic -mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O1</code></td></tr><tr><td class="l">clmul.386030bf6f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/clmul.ll">clmul.ll</a><span class="dim">)</span></td><td class="l">clmul_i4_noimplicitfloat</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zdinx,+zicsr -O1</code></td></tr><tr><td class="l">elf-preemption.8174b146e2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/elf-preemption.ll">elf-preemption.ll</a><span class="dim">)</span></td><td class="l">weak_dsolocal_func</td><td class="l"><code>-mtriple=riscv32 -relocation-model=static -mattr=+zdinx,+zhinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">float-convert-strict.2463fc40b6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/float-convert-strict.ll">float-convert-strict.ll</a><span class="dim">)</span></td><td class="l">fcvt_s_wu_load</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -disable-strictnode-mutation -target-abi=ilp32 -mattr=+zfinx -O0</code></td></tr><tr><td class="l">inline-asm-mem-constraint.ba3ad4bd0e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/inline-asm-mem-constraint.ll">inline-asm-mem-constraint.ll</a><span class="dim">)</span></td><td class="l">constraint_A_with_local_1</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -no-integrated-as -mattr=+zfinx -O0</code></td></tr><tr><td class="l">memmove.83f777d35d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/memmove.ll">memmove.ll</a><span class="dim">)</span></td><td class="l">aligned_memmove8</td><td class="l"><code>-mtriple=riscv32 -mattr=+unaligned-scalar-mem,+zhinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">short-forward-branch-opt-min-max.a5b560ac12.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/short-forward-branch-opt-min-max.ll">short-forward-branch-opt-min-max.ll</a><span class="dim">)</span></td><td class="l">select_example_umin_1</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+short-forward-branch-ialu,+zfinx,+zihintpause -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

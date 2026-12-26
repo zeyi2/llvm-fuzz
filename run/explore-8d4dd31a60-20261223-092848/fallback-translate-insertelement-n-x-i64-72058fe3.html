@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: insertelement &lt;N x i64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: insertelement &lt;N x i64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: insertelement &lt;N x i64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 12 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-convert.b9cc721264.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span> @fcvt_si_h_sat via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define i16 @fcvt_si_h_sat(half %a) #0 {
+start:
+  %I = insertelement &lt;2 x i64&gt; splat (i64 42), i64 -9223372036854775808, i1 false
+  %0 = tail call i16 @llvm.fptosi.sat.i16.f16(half %a)
+  store &lt;2 x i64&gt; %I, ptr poison, align 16
+  ret i16 %0
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare i16 @llvm.fptosi.sat.i16.f16(half) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: insertelement: &#x27;  %I = insertelement &lt;2 x i64&gt; splat (i64 42), i64 -9223372036854775808, i1 false&#x27; (in function: fcvt_si_h_sat)
+warning: Instruction selection used fallback path for fcvt_si_h_sat</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-clmul.c8678838af.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-clmul.ll">fixed-vectors-clmul.ll</a><span class="dim">)</span></td><td class="l">clmul_v2i64_vx</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-zvbc32e,+zfinx -O3</code></td></tr><tr><td class="l">fixed-vectors-vssub-vp.07adbd57d2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vssub-vp.ll">fixed-vectors-vssub-vp.ll</a><span class="dim">)</span></td><td class="l">vssub_vx_v2i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O0</code></td></tr><tr><td class="l">fixed-vectors-vssub.fb19ff848f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vssub.ll">fixed-vectors-vssub.ll</a><span class="dim">)</span></td><td class="l">ssub_v4i64_vx</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O1</code></td></tr><tr><td class="l">half-convert.b9cc721264.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/half-convert.ll">half-convert.ll</a><span class="dim">)</span></td><td class="l">fcvt_si_h_sat</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

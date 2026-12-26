@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_INTRINSIC_LRINT &lt;N x i32&gt;,&lt;N x f64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_INTRINSIC_LRINT &lt;N x i32&gt;,&lt;N x f64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_INTRINSIC_LRINT &lt;N x i32&gt;,&lt;N x f64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 2 test files, 8 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-lrint-vp.3666f30e1e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-lrint-vp.ll">fixed-vectors-lrint-vp.ll</a><span class="dim">)</span> @lrint_v8f64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global &lt;8 x i32&gt;
+
+define &lt;8 x i32&gt; @lrint_v8f64(&lt;8 x double&gt; %x, &lt;8 x i1&gt; %m, i32 zeroext %evl) {
+  %a = call &lt;8 x i32&gt; @llvm.lrint.v8i32.v8f64(&lt;8 x double&gt; %x)
+  %B = sub &lt;8 x i32&gt; %a, %a
+  store &lt;8 x i32&gt; %B, ptr @G.3, align 32
+  ret &lt;8 x i32&gt; %a
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;8 x i32&gt; @llvm.lrint.v8i32.v8f64(&lt;8 x double&gt;) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %13:_(&lt;8 x i32&gt;) = G_INTRINSIC_LRINT %0:_(&lt;8 x f64&gt;) (in function: lrint_v8f64)
+warning: Instruction selection used fallback path for lrint_v8f64</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-lrint-vp.1e0722e85a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-lrint-vp.ll">fixed-vectors-lrint-vp.ll</a><span class="dim">)</span></td><td class="l">lrint_v2f64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+f,+d,+zvkb -O3</code></td></tr><tr><td class="l">fixed-vectors-lrint-vp.3666f30e1e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-lrint-vp.ll">fixed-vectors-lrint-vp.ll</a><span class="dim">)</span></td><td class="l">lrint_v8f64</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+d -O3</code></td></tr><tr><td class="l">fixed-vectors-lrint-vp.45a40a78ec.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-lrint-vp.ll">fixed-vectors-lrint-vp.ll</a><span class="dim">)</span></td><td class="l">lrint_v8f64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+f -O3</code></td></tr><tr><td class="l">fixed-vectors-lrint.13d37c8ad4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-lrint.ll">fixed-vectors-lrint.ll</a><span class="dim">)</span></td><td class="l">lrint_v8f64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+f,+d,+zvfhmin,+zvfbfmin,+zve32x -O1</code></td></tr><tr><td class="l">fixed-vectors-lrint.2741afb517.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-lrint.ll">fixed-vectors-lrint.ll</a><span class="dim">)</span></td><td class="l">lrint_v4f64</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+f,+d,+zvfhmin,+zvfbfmin,+zcb -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: fcmp fp128</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: fcmp fp128</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: fcmp fp128 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 3 test files, 11 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">musttail-indirect-args.6c1a8ebc38.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/musttail-indirect-args.ll">musttail-indirect-args.ll</a><span class="dim">)</span> @caller_musttail_both_computed via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+zbkb,+zdinx -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">declare i32 @callee_musttail_two_indirect(fp128, fp128)
+
+; Function Attrs: nounwind
+define i32 @caller_musttail_both_computed(fp128 %a, fp128 %b) #0 {
+  %C = fcmp olt fp128 %a, %b
+  %sum = fadd fp128 %a, %b
+  %diff = fsub fp128 %a, %b
+  store i1 %C, ptr poison, align 1
+  %r = musttail call i32 @callee_musttail_two_indirect(fp128 %sum, fp128 %diff)
+  ret i32 %r
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+zbkb,+zdinx -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+zbkb,+zdinx -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: fcmp: &#x27;  %C = fcmp olt fp128 %a, %b&#x27; (in function: caller_musttail_both_computed)
+warning: Instruction selection used fallback path for caller_musttail_both_computed</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fp128.05f450ee2b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/GlobalISel/fp128.ll">fp128.ll</a><span class="dim">)</span></td><td class="l">test_flog10</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx,+zbs -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">fp128.b2e6a41bb9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/GlobalISel/fp128.ll">fp128.ll</a><span class="dim">)</span></td><td class="l">exp</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">fp128.e2b67c28b0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/GlobalISel/fp128.ll">fp128.ll</a><span class="dim">)</span></td><td class="l">fdiv</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">llvm.frexp.9d02fe9c73.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/llvm.frexp.ll">llvm.frexp.ll</a><span class="dim">)</span></td><td class="l">test_frexp_f128_i32_only_use_fract</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx,+zcb,+zhinx -O3</code></td></tr><tr><td class="l">llvm.frexp.ffd98da709.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/llvm.frexp.ll">llvm.frexp.ll</a><span class="dim">)</span></td><td class="l">test_frexp_f128_i32_only_use_fract</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64 -mattr=+zdinx,+zhinx,+zicond -O0</code></td></tr><tr><td class="l">musttail-indirect-args.6c1a8ebc38.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/musttail-indirect-args.ll">musttail-indirect-args.ll</a><span class="dim">)</span></td><td class="l">caller_musttail_both_computed</td><td class="l"><code>-mtriple=riscv64 -mattr=+zbkb,+zdinx -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

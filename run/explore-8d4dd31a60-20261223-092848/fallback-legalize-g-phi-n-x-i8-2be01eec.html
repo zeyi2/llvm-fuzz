@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 5 test files, 109 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-round-conv.256da0c6.7c999460.5ace8a55.58c47ac4c8.ll <span class="dim">(mutant of</span> half-round-conv.256da0c6.7c999460.5ace8a55.ll<span class="dim">)</span> @test_round_ui8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zba,+zbs,+zvkb,+d -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i1
+@G.7 = external global i64
+@G.8 = external global &lt;8 x i8&gt;
+
+define zeroext i8 @test_round_ui8(half %x) {
+  %A = alloca i1, align 1
+  store i1 true, ptr %A, align 1
+  %LGV = load i64, ptr @G.7, align 4
+  switch i64 %LGV, label %SW_D [
+    i64 -1032153174310460956, label %SW_C
+  ]
+
+BB:                                               ; preds = %SW_C, %SW_D
+  %1 = phi &lt;8 x i8&gt; [ zeroinitializer, %SW_C ], [ %LGV1, %SW_D ]
+  %C2 = fcmp olt half %x, +inf
+  %a = call half @llvm.round.f16(half %x)
+  %C = fcmp une half %a, 4.200000e+01
+  %C1 = fcmp oge half %x, %x
+  %b = fptoui half %a to i8
+  store i1 %C, ptr @G.2, align 1
+  store i1 %C1, ptr @G.2, align 1
+  store &lt;8 x i8&gt; %1, ptr poison, align 8
+  store i1 %C2, ptr @G.2, align 1
+  ret i8 %b
+
+SW_D:                                             ; preds = %0
+  %LGV1 = load &lt;8 x i8&gt;, ptr @G.8, align 8
+  %C3 = fcmp ugt half %x, 1.000000e+00
+  store i1 %C3, ptr poison, align 1
+  br label %BB
+
+SW_C:                                             ; preds = %SW_C, %0
+  %L = load i1, ptr %A, align 1
+  br i1 %L, label %SW_C, label %BB
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare half @llvm.round.f16(half) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zba,+zbs,+zvkb,+d -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zba,+zbs,+zvkb,+d -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %13:_(&lt;8 x i8&gt;) = G_PHI %7:_(&lt;8 x i8&gt;), %bb.4, %23:_(&lt;8 x i8&gt;), %bb.5 (in function: test_round_ui8)
+warning: Instruction selection used fallback path for test_round_ui8</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-convert.908691a0.2bf77e8d.a0a01886.637e8289.02dc88eab3.ll <span class="dim">(mutant of</span> double-convert.908691a0.2bf77e8d.a0a01886.637e8289.ll<span class="dim">)</span></td><td class="l">fcvt_wu_s_sat_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zicond,+zve32x,+zfa,+zfhmin,+xtheadba -O0</code></td></tr><tr><td class="l">double-convert.908691a0.2bf77e8d.a0a01886.637e8289.0946936190.ll <span class="dim">(mutant of</span> double-convert.908691a0.2bf77e8d.a0a01886.637e8289.ll<span class="dim">)</span></td><td class="l">fcvt_wu_s_sat_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zicond,+zve32x,+zfa,+zfhmin -O0</code></td></tr><tr><td class="l">fixed-vectors-deinterleave-load.884ac87e85.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-deinterleave-load.ll">fixed-vectors-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_factor3_no_extract</td><td class="l"><code>-mtriple=riscv32 -mattr=+zvfhmin,+zvfbfmin -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-masked-load-int.1a8d22f900.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-int.ll">fixed-vectors-masked-load-int.ll</a><span class="dim">)</span></td><td class="l">masked_load_v32i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfhmin -O3</code></td></tr><tr><td class="l">half-round-conv.256da0c6.7c999460.5ace8a55.58c47ac4c8.ll <span class="dim">(mutant of</span> half-round-conv.256da0c6.7c999460.5ace8a55.ll<span class="dim">)</span></td><td class="l">test_round_ui8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zba,+zbs,+zvkb,+d -O1</code></td></tr><tr><td class="l">inline-asm-clobbers.6e544a8ff2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/inline-asm-clobbers.ll">inline-asm-clobbers.ll</a><span class="dim">)</span></td><td class="l">testcase</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64f -verify-machineinstrs -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

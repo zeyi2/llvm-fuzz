@@ -1,0 +1,219 @@
+; isel-diff-config: -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+zfh,+zfa,+m,+c -O1
+; ModuleID = '<stdin>'
+source_filename = "<stdin>"
+
+@G = global i64 -9223372036854775808
+@G.1 = global i64 42
+@G.2 = global i1 false
+@G.3 = global i1 false
+@G.4 = global i1 true
+@G.5 = global i1 true
+@G.6 = global i128 0
+@G.7 = global i1 true
+@G.8 = global half +qnan
+@G.9 = global float 4.200000e+01
+@G.10 = global float 1.000000e+00
+@G.11 = global i1 true
+@G.12 = global ptr poison
+@G.13 = global half 0.000000e+00
+@G.14 = global i32 -2147483648
+@G.15 = global i32 2147483647
+@G.16 = global i64 0
+@G.17 = global i8 0
+@G.18 = global i16 256
+@G.19 = global i1 true
+
+declare signext i8 @test_floor_si8(half)
+
+declare signext i16 @test_floor_si16(half)
+
+declare signext i32 @test_floor_si32(half)
+
+declare i64 @test_floor_si64(half)
+
+declare zeroext i8 @test_floor_ui8(half)
+
+declare zeroext i16 @test_floor_ui16(half)
+
+declare signext i32 @test_floor_ui32(half)
+
+declare i64 @test_floor_ui64(half)
+
+declare signext i8 @test_ceil_si8(half)
+
+declare signext i16 @test_ceil_si16(half)
+
+declare signext i32 @test_ceil_si32(half)
+
+declare i64 @test_ceil_si64(half)
+
+declare zeroext i8 @test_ceil_ui8(half)
+
+declare zeroext i16 @test_ceil_ui16(half)
+
+declare signext i32 @test_ceil_ui32(half)
+
+declare i64 @test_ceil_ui64(half)
+
+declare signext i8 @test_trunc_si8(half)
+
+declare signext i16 @test_trunc_si16(half)
+
+declare signext i32 @test_trunc_si32(half)
+
+declare i64 @test_trunc_si64(half)
+
+declare zeroext i8 @test_trunc_ui8(half)
+
+define zeroext i16 @test_trunc_ui16(half %x) {
+  %C4 = icmp sge i64 1, 42
+  %LGV1 = load i8, ptr @G.17, align 1
+  %LGV = load i32, ptr @G.14, align 4
+  %A = alloca i1, align 1
+  %B5 = sdiv i32 %LGV, %LGV
+  %L2 = load i32, ptr %A, align 4
+  %L1 = load i8, ptr %A, align 1
+  %L = load i8, ptr %A, align 1
+  store i1 poison, ptr %A, align 1
+  %a = call half @llvm.trunc.f16(half %x)
+  %b = fptoui half %a to i16
+  %B2 = or i8 %L, %LGV1
+  %C1 = fcmp uge half %x, 5.960460e-08
+  %C2 = icmp ule i8 %B2, %L1
+  %C3 = fcmp olt half %x, %a
+  %C = fcmp ugt half %x, %a
+  store i1 %C, ptr @G.2, align 1
+  %B = fmul half %x, 1.000000e+00
+  %C5 = fcmp one half %x, %a
+  store i1 %C1, ptr @G.3, align 1
+  store i1 %C3, ptr %A, align 1
+  store half %B, ptr @G.8, align 2
+  %B3 = and i32 %L2, %B5
+  store i1 %C5, ptr @G.11, align 1
+  store i1 %C2, ptr @G.7, align 1
+  %G = getelementptr i64, ptr %A, i1 %C1
+  store i32 %B3, ptr %G, align 4
+  store i1 %C4, ptr %A, align 1
+  ret i16 %b
+}
+
+declare signext i32 @test_trunc_ui32(half)
+
+declare i64 @test_trunc_ui64(half)
+
+declare signext i8 @test_round_si8(half)
+
+declare signext i16 @test_round_si16(half)
+
+declare signext i32 @test_round_si32(half)
+
+define i64 @test_round_si64(half %x) {
+  %A8 = alloca i1, align 1
+  store i1 true, ptr %A8, align 1
+  %A = alloca i1, align 1
+  store i1 true, ptr %A, align 1
+  %LGV2 = load i1, ptr @G.4, align 1
+  %LGV1 = load i64, ptr @G.1, align 4
+  %LGV = load i64, ptr @G, align 4
+  br i1 %LGV2, label %T, label %F
+
+BB:                                               ; preds = %T
+  %LGV3 = load i128, ptr @G.6, align 4
+  %C4 = icmp uge i128 -170141183460469231731687303715884105728, %LGV3
+  %B = add i64 %LGV, %LGV1
+  store i1 %C4, ptr @G.5, align 1
+  store i1 %C7, ptr @G.7, align 1
+  ret i64 %B
+
+T:                                                ; preds = %0
+  %LGV5 = load i16, ptr @G.18, align 2
+  %C6 = icmp sge i16 42, %LGV5
+  %LGV4 = load half, ptr @G.13, align 2
+  %C7 = fcmp oeq half 6.550400e+04, %LGV4
+  %C5 = icmp sgt i1 %LGV2, %LGV2
+  store i1 %C5, ptr @G.7, align 1
+  store i1 %C6, ptr @G.19, align 1
+  br label %BB
+
+F:                                                ; preds = %0
+  %C = fcmp ord half %x, 4.200000e+01
+  %L = load i1, ptr %A, align 1
+  br i1 %L, label %T2, label %F3
+
+BB1:                                              ; preds = %F3, %T2
+  store i1 %C, ptr @G.5, align 1
+  %B4 = fsub half %x, 1.000000e+00
+  %L9 = load i1, ptr %A8, align 1
+  br i1 %L9, label %T6, label %F7
+
+BB5:                                              ; preds = %F7, %T6
+  store half %B4, ptr @G.8, align 2
+  ret i64 %LGV
+
+T2:                                               ; preds = %F
+  %B1 = or i8 16, 0
+  store i8 %B1, ptr %A8, align 1
+  br label %BB1
+
+F3:                                               ; preds = %F
+  br label %BB1
+
+T6:                                               ; preds = %BB1
+  %C1 = fcmp oge half %x, %B4
+  store i1 %C1, ptr %A8, align 1
+  br label %BB5
+
+F7:                                               ; preds = %BB1
+  br label %BB5
+}
+
+declare zeroext i8 @test_round_ui8(half)
+
+declare zeroext i16 @test_round_ui16(half)
+
+declare signext i32 @test_round_ui32(half)
+
+declare i64 @test_round_ui64(half)
+
+declare signext i8 @test_roundeven_si8(half)
+
+declare signext i16 @test_roundeven_si16(half)
+
+declare signext i32 @test_roundeven_si32(half)
+
+declare i64 @test_roundeven_si64(half)
+
+declare zeroext i8 @test_roundeven_ui8(half)
+
+declare zeroext i16 @test_roundeven_ui16(half)
+
+declare signext i32 @test_roundeven_ui32(half)
+
+declare i64 @test_roundeven_ui64(half)
+
+declare half @test_floor_half(half)
+
+declare half @test_ceil_half(half)
+
+declare half @test_trunc_half(half)
+
+declare half @test_round_half(half)
+
+declare half @test_roundeven_half(half)
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare half @llvm.ceil.f16(half) #0
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare half @llvm.floor.f16(half) #0
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare half @llvm.round.f16(half) #0
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare half @llvm.roundeven.f16(half) #0
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare half @llvm.trunc.f16(half) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }

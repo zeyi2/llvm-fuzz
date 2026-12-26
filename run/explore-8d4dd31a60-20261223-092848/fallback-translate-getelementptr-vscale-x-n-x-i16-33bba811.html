@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x i16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x i16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x i16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 3 test files, 20 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">extload-truncstore.55aa6fd818.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/extload-truncstore.ll">extload-truncstore.ll</a><span class="dim">)</span> @sextload_nxv16i16_nxv16i32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+v,+zcb,+zfa -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i32
+
+define &lt;vscale x 16 x i32&gt; @sextload_nxv16i16_nxv16i32(ptr %x) {
+  %A = alloca ptr, align 8
+  store ptr poison, ptr %A, align 8
+  %LGV = load i32, ptr @G, align 4
+  %y = load &lt;vscale x 16 x i16&gt;, ptr %x, align 32
+  %G = getelementptr &lt;vscale x 16 x i16&gt;, ptr %x, i32 %LGV
+  %z = sext &lt;vscale x 16 x i16&gt; %y to &lt;vscale x 16 x i32&gt;
+  store ptr %G, ptr %A, align 8
+  ret &lt;vscale x 16 x i32&gt; %z
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+v,+zcb,+zfa -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+v,+zcb,+zfa -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 16 x i16&gt;, ptr %x, i32 %LGV&#x27; (in function: sextload_nxv16i16_nxv16i32)
+warning: Instruction selection used fallback path for sextload_nxv16i16_nxv16i32</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">extload-truncstore.55aa6fd818.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/extload-truncstore.ll">extload-truncstore.ll</a><span class="dim">)</span></td><td class="l">sextload_nxv16i16_nxv16i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+zvfh,+v,+zcb,+zfa -O0</code></td></tr><tr><td class="l">vleff.e56e65c021.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/vleff.ll">vleff.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vleff_mask_v_nxv1i16_nxv1i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfhmin,+zvfbfmin,+m -O2</code></td></tr><tr><td class="l">vluxseg-rv32.057dd5cc75.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/vluxseg-rv32.ll">vluxseg-rv32.ll</a><span class="dim">)</span></td><td class="l">test_vluxseg4_mask_nxv1f64_triscv.vector.tuple_nxv8i8_4t_nxv1i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d,+f,+d,+zvfh,+zvfbfmin -O0</code></td></tr><tr><td class="l">vluxseg-rv32.06c162b785.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/vluxseg-rv32.ll">vluxseg-rv32.ll</a><span class="dim">)</span></td><td class="l">test_vluxseg3_mask_nxv2i64_triscv.vector.tuple_nxv16i8_3t_nxv2i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d,+f,+d,+zvfh,+zvfbfmin -O0 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

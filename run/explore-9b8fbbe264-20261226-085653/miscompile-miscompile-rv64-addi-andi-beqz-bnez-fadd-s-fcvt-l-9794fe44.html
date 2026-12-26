@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: addi,andi,beqz,bnez,fadd.s,fcvt.lu.s</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: addi,andi,beqz,bnez,fadd.s,fcvt.lu.s</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: addi,andi,beqz,bnez,fadd.s,fcvt.lu.s <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">float-convert.3f391f28.b9de22d2.406a027c.ebcd78ed.d50bb3b87e.ll <span class="dim">(mutant of</span> float-convert.3f391f28.b9de22d2.406a027c.ebcd78ed.ll<span class="dim">)</span> @fcvt_wu_s_i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zve32x -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i1
+@G.3 = external global i1
+@G.4 = external global float
+@G.6 = external global i1
+@G.7 = external global float
+@G.8 = external global i64
+@G.9 = external global &lt;2 x i64&gt;
+@G.10 = external global i1
+@G.11 = external global i128
+@G.12 = external global i8
+
+; Function Attrs: nounwind
+define zeroext i8 @fcvt_wu_s_i8(float %a) #0 {
+  %A15 = alloca i1, align 1
+  store i1 false, ptr %A15, align 1
+  %LGV11 = load i128, ptr @G.11, align 4
+  %A10 = alloca ptr, align 8
+  store ptr poison, ptr %A10, align 8
+  %A = alloca float, align 4
+  store float poison, ptr %A, align 4
+  %G = getelementptr i8, ptr %A, i64 0
+  %LGV3 = load i64, ptr @G.8, align 4
+  %LGV1 = load float, ptr @G.7, align 4
+  %B5 = fsub float %a, %a
+  %C = fcmp true float %a, %a
+  switch i128 %LGV11, label %SW_D [
+    i128 13786876954433602395, label %SW_C
+    i128 1588475446095603070, label %SW_C12
+    i128 13250204311248170010, label %SW_C13
+  ]
+
+BB:                                               ; preds = %SW_C, %SW_D
+  %B2 = fadd float %a, %LGV1
+  %C6 = fcmp oeq float %a, %a
+  %C1 = fcmp one float %a, 4.200000e+01
+  %B1 = srem &lt;2 x i64&gt; splat (i64 1), splat (i64 42)
+  %LGV = load i1, ptr @G.3, align 1
+  %1 = fptoui float %a to i8
+  %B3 = shl i1 true, %C
+  %B4 = add i64 1, %LGV3
+  %B = xor i1 true, %LGV
+  store i1 %B, ptr @G.2, align 1
+  store i1 %B3, ptr @G.3, align 1
+  store i1 %C1, ptr @G.6, align 1
+  store float %B2, ptr @G.4, align 4
+  store i64 %B4, ptr @G.8, align 4
+  store &lt;2 x i64&gt; %B1, ptr @G.9, align 16
+  store float %B5, ptr %A, align 4
+  store i1 %C6, ptr @G.10, align 1
+  store ptr %G, ptr %A10, align 8
+  ret i8 %1
+
+SW_D:                                             ; preds = %0
+  br label %BB
+
+SW_C:                                             ; preds = %SW_C, %0
+  %LGV14 = load i1, ptr @G.3, align 1
+  %L = load i1, ptr %A15, align 1
+  br i1 %L, label %SW_C, label %BB
+
+SW_C12:                                           ; preds = %0
+  ret i8 0
+
+SW_C13:                                           ; preds = %0
+  %LGV16 = load i8, ptr @G.12, align 1
+  ret i8 %LGV16
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zve32x -O3&#x27; --funcs fcvt_wu_s_i8 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">9 of 64 inputs differ (first: #12)
+SelectionDAG hash 7671f9994d454daf, GlobalISel hash 5289e0e02a921a1b
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zve32x -O3 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zve32x -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zve32x -O3 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">float-convert.3f391f28.b9de22d2.406a027c.ebcd78ed.d50bb3b87e.ll <span class="dim">(mutant of</span> float-convert.3f391f28.b9de22d2.406a027c.ebcd78ed.ll<span class="dim">)</span></td><td class="l">fcvt_wu_s_i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zve32x -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

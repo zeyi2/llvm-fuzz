@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_CTLZ</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_CTLZ</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_CTLZ <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 106 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">orc-b-patterns-rv32.0d2f5c97bc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/GlobalISel/orc-b-patterns-rv32.ll">orc-b-patterns-rv32.ll</a><span class="dim">)</span> @byte_bit_0 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+zfh -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i128
+
+define i32 @byte_bit_0(i32 %x) {
+  %A = alloca i128, align 8
+  %L = load i32, ptr %A, align 4
+  store i128 poison, ptr %A, align 4
+  %LGV = load i128, ptr @G.1, align 4
+  %B = sdiv i128 42, %LGV
+  %B1 = sub i32 %x, %L
+  store i128 %B, ptr %A, align 4
+  ret i32 %B1
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+zfh -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+zfh -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %1114:_(i32) = G_CTLZ %15:_(i128) (in function: byte_bit_0)
+warning: Instruction selection used fallback path for byte_bit_0</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">abdu.5f0af1e47f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/abdu.ll">abdu.ll</a><span class="dim">)</span></td><td class="l">abd_minmax_i128</td><td class="l"><code>-mtriple=riscv32 -mattr=+xtheadba,+zbb -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">orc-b-patterns-rv32.0d2f5c97bc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/GlobalISel/orc-b-patterns-rv32.ll">orc-b-patterns-rv32.ll</a><span class="dim">)</span></td><td class="l">byte_bit_0</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+zfh -O3</code></td></tr><tr><td class="l">shl-cttz.625546e037.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/shl-cttz.ll">shl-cttz.ll</a><span class="dim">)</span></td><td class="l">shl_cttz_constant_i64</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+zbb,+zicond -O3 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

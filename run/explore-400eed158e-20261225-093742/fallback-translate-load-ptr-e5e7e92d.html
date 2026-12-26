@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: load ptr</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: load ptr</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: load ptr <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 1 test files, 3 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">split-offsets.b0921ed41b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/split-offsets.ll">split-offsets.ll</a><span class="dim">)</span> @test2 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define void @test2(ptr %sp, ptr %t, i32 %n) {
+entry:
+  %s = load ptr, ptr %sp, align 8
+  br label %while_cond
+
+while_cond:                                       ; preds = %while_body, %entry
+  %phi = phi i32 [ 0, %entry ], [ %i, %while_body ]
+  %gep0 = getelementptr [65536 x i32], ptr %s, i64 0, i32 20000
+  %gep1 = getelementptr [65536 x i32], ptr %s, i64 0, i32 20001
+  %gep2 = getelementptr [65536 x i32], ptr %t, i64 0, i32 20000
+  %gep3 = getelementptr [65536 x i32], ptr %t, i64 0, i32 20001
+  %cmp = icmp slt i32 %phi, %n
+  br i1 %cmp, label %while_body, label %while_end
+
+while_body:                                       ; preds = %while_cond
+  %i = add i32 %phi, 1
+  store i32 %i, ptr %gep0, align 4
+  store i32 %phi, ptr %gep1, align 4
+  store i32 %i, ptr %gep2, align 4
+  store i32 %phi, ptr %gep3, align 4
+  br label %while_cond
+
+while_end:                                        ; preds = %while_cond
+  %B = ashr i32 %n, %phi
+  store i32 %B, ptr %s, align 4
+  ret void
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: load: &#x27;  %s = load ptr, ptr %sp, align 8&#x27; (in function: test2)
+warning: Instruction selection used fallback path for test2</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">split-offsets.8f991ddd6a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/split-offsets.ll">split-offsets.ll</a><span class="dim">)</span></td><td class="l">test2</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zhinx -O0</code></td></tr><tr><td class="l">split-offsets.a099cdd874.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/split-offsets.ll">split-offsets.ll</a><span class="dim">)</span></td><td class="l">test2</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zicsr,+zfinx -O0</code></td></tr><tr><td class="l">split-offsets.b0921ed41b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/split-offsets.ll">split-offsets.ll</a><span class="dim">)</span></td><td class="l">test2</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

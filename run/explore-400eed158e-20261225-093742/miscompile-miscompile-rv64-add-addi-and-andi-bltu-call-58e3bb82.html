@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: add,addi,and,andi,bltu,call</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: add,addi,and,andi,bltu,call</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: add,addi,and,andi,bltu,call <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">pr139075.e269e3f3.3ede841b.36c76f44.51a29748ad.ll <span class="dim">(mutant of</span> pr139075.e269e3f3.3ede841b.36c76f44.ll<span class="dim">)</span> @a via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvl16384b,+zfhmin,+zbb,+zba -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global ptr
+@G.2 = external global i1
+@G.4 = external global i1
+@G.5 = external global double
+@G.6 = external global ptr
+
+define void @a(ptr %0, ptr %1) {
+  %A3 = alloca i1, align 1
+  store i1 poison, ptr %A3, align 1
+  %A = alloca i1, align 1
+  %G4 = getelementptr ptr, ptr %A, i8 42
+  store i1 poison, ptr %A, align 1
+  %LGV = load i1, ptr @G.2, align 1
+  call void @llvm.memcpy.p0.p0.i64(ptr align 1 %0, ptr align 4 %1, i64 2048, i1 false)
+  %G = getelementptr i128, ptr %0, i128 -1
+  %L10 = load i1, ptr %G, align 1
+  %L = load i1, ptr %G, align 1
+  %C11 = icmp ule i1 %L, %L10
+  store ptr %G, ptr @G.1, align 8
+  %B = lshr i1 %LGV, %L
+  store i1 %B, ptr %A, align 1
+  %G14 = getelementptr ptr, ptr %1, i1 %B
+  %G13 = getelementptr ptr, ptr %G14, i1 %LGV
+  store ptr %G14, ptr %G13, align 8
+  br i1 %C11, label %T, label %F
+
+BB:                                               ; preds = %T
+  %G6 = getelementptr i1, ptr %G13, i64 4294967296
+  %B2 = sub i1 %B4, false
+  store i1 %B2, ptr %A3, align 1
+  store ptr %G6, ptr @G.6, align 8
+  store ptr %G6, ptr %G4, align 8
+  ret void
+
+T:                                                ; preds = %2
+  %LGV3 = load i1, ptr @G.4, align 1
+  %G12 = getelementptr i1, ptr %1, i1 %L10
+  %B4 = and i1 %LGV3, %LGV
+  store i1 %B4, ptr %A, align 1
+  store ptr %G12, ptr @G.1, align 8
+  br label %BB
+
+F:                                                ; preds = %2
+  %LGV1 = load double, ptr @G.5, align 8
+  %C10 = fcmp une double %LGV1, %LGV1
+  %B6 = urem i1 %B, false
+  %C5 = icmp sle i1 %B, %C10
+  %G8 = getelementptr double, ptr %A, i1 %B
+  %C = fcmp ogt double %LGV1, 4.200000e+01
+  store i1 %C, ptr %G8, align 1
+  store i1 %C5, ptr %A3, align 1
+  store i1 %B6, ptr poison, align 1
+  ret void
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #0
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvl16384b,+zfhmin,+zbb,+zba -O3&#x27; --funcs a snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">64 of 64 inputs differ (first: #0)
+SelectionDAG hash c674986bdf971efb, GlobalISel hash b422c8b2d4029262
+b0: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvl16384b,+zfhmin,+zbb,+zba -O3 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvl16384b,+zfhmin,+zbb,+zba -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvl16384b,+zfhmin,+zbb,+zba -O3 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">pr139075.e269e3f3.3ede841b.36c76f44.51a29748ad.ll <span class="dim">(mutant of</span> pr139075.e269e3f3.3ede841b.36c76f44.ll<span class="dim">)</span></td><td class="l">a</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvl16384b,+zfhmin,+zbb,+zba -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

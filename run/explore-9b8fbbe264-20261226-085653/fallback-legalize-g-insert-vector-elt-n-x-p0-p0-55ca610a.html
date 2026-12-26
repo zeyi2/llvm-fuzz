@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x p0&gt;,p0</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x p0&gt;,p0</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_INSERT_VECTOR_ELT &lt;N x p0&gt;,p0 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 2 test files, 14 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">constant-folding-crash.0a1c0ede41.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/constant-folding-crash.ll">constant-folding-crash.ll</a><span class="dim">)</span> @constant_folding_crash via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zcb -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i16
+@G.1 = external global &lt;4 x ptr&gt;
+@G.3 = external global &lt;4 x ptr&gt;
+
+define void @constant_folding_crash(ptr %v54, &lt;4 x ptr&gt; %lanes.a, &lt;4 x ptr&gt; %lanes.b, &lt;4 x i1&gt; %sel) {
+entry:
+  %LGV = load i16, ptr @G, align 2
+  %sunkaddr = getelementptr i8, ptr %v54, i64 8
+  %v56 = load i64, ptr %sunkaddr, align 8
+  %trunc = and i64 %v56, 1
+  %cmp = icmp eq i64 %trunc, 0
+  %ptrs = select i1 %cmp, &lt;4 x ptr&gt; %lanes.a, &lt;4 x ptr&gt; %lanes.b
+  %v67 = extractelement &lt;4 x ptr&gt; %ptrs, i64 0
+  %I2 = insertelement &lt;4 x ptr&gt; %lanes.b, ptr %v54, i16 %LGV
+  %C = icmp sgt i16 %LGV, %LGV
+  %mask = shufflevector &lt;4 x i1&gt; %sel, &lt;4 x i1&gt; poison, &lt;4 x i32&gt; zeroinitializer
+  call void @llvm.masked.store.v4i32.p0(&lt;4 x i32&gt; splat (i32 10), ptr align 16 %v67, &lt;4 x i1&gt; %mask)
+  %I = insertelement &lt;4 x ptr&gt; %lanes.a, ptr %v54, i16 %LGV
+  store &lt;4 x ptr&gt; %I, ptr @G.1, align 32
+  store i1 %C, ptr %v67, align 1
+  store &lt;4 x ptr&gt; %I2, ptr @G.3, align 32
+  ret void
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: write)
+declare void @llvm.masked.store.v4i32.p0(&lt;4 x i32&gt;, ptr captures(none), &lt;4 x i1&gt;) #0
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(argmem: write) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zcb -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zcb -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %27:_(&lt;4 x p0&gt;) = G_INSERT_VECTOR_ELT %1:_, %0:_(p0), %20:_(i32) (in function: constant_folding_crash)
+warning: Instruction selection used fallback path for constant_folding_crash</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">constant-folding-crash.0a1c0ede41.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/constant-folding-crash.ll">constant-folding-crash.ll</a><span class="dim">)</span></td><td class="l">constant_folding_crash</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zcb -O0</code></td></tr><tr><td class="l">constant-folding-crash.627b22ffb9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/constant-folding-crash.ll">constant-folding-crash.ll</a><span class="dim">)</span></td><td class="l">constant_folding_crash</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O1</code></td></tr><tr><td class="l">fixed-vectors-strided-load-store-asm.fe41a6b316.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-strided-load-store-asm.ll">fixed-vectors-strided-load-store-asm.ll</a><span class="dim">)</span></td><td class="l">gather_zero_stride</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+f,+zve32f,+zvl256b -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

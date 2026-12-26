@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: addi,andi,beq,bnez,ld,li</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: addi,andi,beq,bnez,ld,li</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: addi,andi,beq,bnez,ld,li <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">hoist-global-addr-base.e35e664dea.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/hoist-global-addr-base.ll">hoist-global-addr-base.ll</a><span class="dim">)</span> @control_flow_no_mem via full input</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -O0 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; ModuleID = &#x27;&lt;stdin&gt;&#x27;
+source_filename = &quot;&lt;stdin&gt;&quot;
+
+%struct.S = type { [40 x i32], i32, i32, i32, [4100 x i32], i32, i32, i32 }
+%struct.foo = type { i32, ptr }
+
+@s = common dso_local global %struct.S zeroinitializer, align 4
+@foo = global [6 x i16] [i16 1, i16 2, i16 3, i16 4, i16 5, i16 0], align 2
+@g = global [1048576 x i8] zeroinitializer, align 1
+@bar = external global [0 x i8], align 1
+@f = global %struct.foo zeroinitializer, align 8
+@G = global i1 true
+@G.1 = global ptr poison
+
+; Function Attrs: nounwind
+define dso_local void @multiple_stores() local_unnamed_addr #0 {
+entry:
+  %B = sub &lt;4 x i32&gt; splat (i32 2147483647), splat (i32 1)
+  store i32 10, ptr getelementptr inbounds (%struct.S, ptr @s, i32 0, i32 1), align 4
+  store i32 20, ptr getelementptr inbounds (%struct.S, ptr @s, i32 0, i32 2), align 4
+  store &lt;4 x i32&gt; %B, ptr poison, align 16
+  ret void
+}
+
+; Function Attrs: nounwind
+declare dso_local void @control_flow_with_mem_access() local_unnamed_addr #0
+
+; Function Attrs: nounwind
+declare ptr @big_offset_neg_addi() #0
+
+; Function Attrs: nounwind
+declare ptr @big_offset_lui_tail() #0
+
+declare ptr @big_offset_neg_lui_tail()
+
+; Function Attrs: nounwind
+declare dso_local ptr @big_offset_one_use() local_unnamed_addr #0
+
+; Function Attrs: nounwind
+declare dso_local ptr @small_offset_one_use() local_unnamed_addr #0
+
+; Function Attrs: nounwind
+define dso_local ptr @control_flow_no_mem(i32 %n) local_unnamed_addr #0 {
+entry:
+  %A = alloca i32, align 4
+  store i32 poison, ptr %A, align 4
+  %0 = load i32, ptr getelementptr inbounds (%struct.S, ptr @s, i32 0, i32 2), align 4
+  %cmp = icmp eq i32 %0, 0
+  br i1 %cmp, label %if.then, label %if.end
+
+if.then:                                          ; preds = %entry
+  ret ptr getelementptr inbounds (%struct.S, ptr @s, i32 0, i32 1)
+
+if.end:                                           ; preds = %entry
+  %B = and i32 %0, 0
+  store i32 %B, ptr %A, align 4
+  ret ptr getelementptr inbounds (%struct.S, ptr @s, i32 0, i32 3)
+}
+
+; Function Attrs: nounwind
+declare dso_local i32 @load_half() #0
+
+declare void @abort()
+
+; Function Attrs: nounwind
+declare dso_local void @one_store() local_unnamed_addr #0
+
+define ptr @neg_offset() {
+  %B = ashr i1 false, false
+  store i1 %B, ptr poison, align 1
+  ret ptr getelementptr inbounds ([0 x i8], ptr @bar, i32 0, i32 -8191)
+}
+
+declare ptr @neg_offset_not_simm32()
+
+declare ptr @offset_addi_addi()
+
+define ptr @offset_addi_addi_neg() {
+  %LGV = load i1, ptr @G, align 1
+  br i1 %LGV, label %T, label %F
+
+BB:                                               ; preds = %F
+  ret ptr getelementptr inbounds ([0 x i8], ptr @bar, i32 0, i64 -4000)
+
+T:                                                ; preds = %0
+  %LGV1 = load ptr, ptr @G.1, align 8
+  ret ptr %LGV1
+
+F:                                                ; preds = %0
+  br label %BB
+}
+
+declare ptr @offset_sh2add()
+
+declare ptr @offset_sh3add()
+
+; Function Attrs: nounwind
+declare dso_local void @read_modify_write() local_unnamed_addr #0
+
+; Function Attrs: nounwind
+declare dso_local void @rmw_with_control_flow() #0
+
+declare void @self_store()
+
+declare void @store_addi_addi()
+
+declare void @store_addi_addi_neg()
+
+declare void @store_sh2add()
+
+declare void @store_sh3add()
+
+; Function Attrs: nounwind
+declare dso_local void @rmw_addi_addi() #0
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -O0 -verify-machineinstrs&#x27; --funcs control_flow_no_mem snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">64 of 64 inputs differ (first: #0)
+SelectionDAG hash ed9809384adbe603, GlobalISel hash b22ec0aa63a0629c
+b0: llc -mtriple=riscv64 -verify-machineinstrs -O0 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -O2 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -O0 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">hoist-global-addr-base.e35e664dea.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/hoist-global-addr-base.ll">hoist-global-addr-base.ll</a><span class="dim">)</span></td><td class="l">control_flow_no_mem</td><td class="l"><code>-mtriple=riscv64 -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

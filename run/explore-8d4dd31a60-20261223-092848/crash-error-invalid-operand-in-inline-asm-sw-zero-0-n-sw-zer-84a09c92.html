@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: error: invalid operand in inline asm: &#x27;sw zero, $0 \n sw zero, $1&#x27;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: error: invalid operand in inline asm: &#x27;sw zero, $0 \n sw zero, $1&#x27;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">error: invalid operand in inline asm: &#x27;sw zero, $0 \n sw zero, $1&#x27; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">inline-asm-mem-constraint-2.c721c7097a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/inline-asm-mem-constraint-2.ll">inline-asm-mem-constraint-2.ll</a><span class="dim">)</span> @constraint_A_with_multi_operands via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -no-integrated-as -mattr=+v -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@eg = external global [4000 x i32], align 4
+@G = external global i1
+
+; Function Attrs: nounwind
+define void @constraint_A_with_multi_operands() #0 {
+  %A = alloca i1, align 1
+  store i1 poison, ptr %A, align 1
+  %LGV = load i1, ptr @G, align 1
+  %B = udiv &lt;vscale x 2 x i32&gt; splat (i32 -1), splat (i32 1)
+  call void asm &quot;sw zero, $0 \\n sw zero, $1&quot;, &quot;=*A,=*A&quot;(ptr elementtype(i32) @eg, ptr elementtype(i32) @eg)
+  store &lt;vscale x 2 x i32&gt; %B, ptr poison, align 8
+  %B1 = srem i1 false, %LGV
+  %B2 = udiv i16 0, 0
+  store i1 %B1, ptr poison, align 1
+  %C = fcmp ugt float 4.200000e+01, +qnan
+  store i16 %B2, ptr poison, align 2
+  store i1 %C, ptr %A, align 1
+  ret void
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -no-integrated-as -mattr=+v -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -no-integrated-as -mattr=+v -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">error: invalid operand in inline asm: &#x27;sw zero, $0 \n sw zero, $1&#x27;</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">inline-asm-mem-constraint-2.c721c7097a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/inline-asm-mem-constraint-2.ll">inline-asm-mem-constraint-2.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -no-integrated-as -mattr=+v -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

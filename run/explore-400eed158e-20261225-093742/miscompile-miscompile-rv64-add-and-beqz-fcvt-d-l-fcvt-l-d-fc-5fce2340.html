@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: add,and,beqz,fcvt.d.l,fcvt.l.d,fcvt.w.d</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: add,and,beqz,fcvt.d.l,fcvt.l.d,fcvt.w.d</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: add,and,beqz,fcvt.d.l,fcvt.l.d,fcvt.w.d <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">double-round-conv.c42f1503.a552ed4a.0542307eb3.ll <span class="dim">(mutant of</span> double-round-conv.c42f1503.a552ed4a.ll<span class="dim">)</span> @test_floor_si16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+@G.1 = external global i1
+@G.2 = external global i16
+@G.3 = external global double
+@G.4 = external global i1
+@G.5 = external global i1
+
+define signext i16 @test_floor_si16(double %x) {
+  %LGV = load double, ptr @G.3, align 8
+  %LGV4 = load i16, ptr @G.2, align 2
+  %C3 = fcmp ugt double %x, %LGV
+  %a = call double @llvm.floor.f64(double %x)
+  %C1 = fcmp true double %x, %a
+  %B3 = fmul double %x, %x
+  %C = fcmp ult double %a, 1.000000e+00
+  %b = fptosi double %B3 to i16
+  store i1 %C, ptr @G, align 1
+  %C2 = icmp eq i1 %C1, false
+  store i1 %C1, ptr @G, align 1
+  %B5 = add i16 %b, %LGV4
+  %B = shl i1 %C1, false
+  store i1 %B, ptr @G, align 1
+  store i1 %C2, ptr @G.1, align 1
+  %C6 = icmp slt i1 %C, %C3
+  store i16 %B5, ptr @G.2, align 2
+  store i1 %C3, ptr @G.4, align 1
+  store i1 %C6, ptr @G.5, align 1
+  ret i16 %b
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare double @llvm.floor.f64(double) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d -O1&#x27; --funcs test_floor_si16 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">2 of 64 inputs differ (first: #22)
+SelectionDAG hash e6228510fe239660, GlobalISel hash b08af362269855d3
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d -O1 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d -O1 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-round-conv.c42f1503.a552ed4a.0542307eb3.ll <span class="dim">(mutant of</span> double-round-conv.c42f1503.a552ed4a.ll<span class="dim">)</span></td><td class="l">test_floor_si16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

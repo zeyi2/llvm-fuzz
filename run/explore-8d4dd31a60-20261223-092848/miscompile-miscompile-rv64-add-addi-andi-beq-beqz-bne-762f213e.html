@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: add,addi,andi,beq,beqz,bne</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: add,addi,andi,beq,beqz,bne</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: add,addi,andi,beq,beqz,bne <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-round-conv.40446642.941972ad.18d33c5539.ll <span class="dim">(mutant of</span> half-round-conv.40446642.941972ad.ll<span class="dim">)</span> @test_trunc_ui16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+zfh,+zve64d -O3 -code-model=small</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i1
+@G.4 = external global half
+@G.5 = external global i1
+@G.6 = external global i8
+@G.7 = external global i16
+
+define zeroext i16 @test_trunc_ui16(half %x) {
+  %A11 = alloca i1, align 1
+  store i1 true, ptr %A11, align 1
+  %A4 = alloca i1, align 1
+  store i1 poison, ptr %A4, align 1
+  %A = alloca i1, align 1
+  store i1 true, ptr %A, align 1
+  %L = load i1, ptr %A, align 1
+  switch i1 %L, label %SW_D [
+    i1 true, label %SW_C
+    i1 false, label %SW_C1
+  ]
+
+BB:                                               ; preds = %BB1, %SW_C, %SW_D
+  %a = call half @llvm.trunc.f16(half %x)
+  %G = getelementptr half, ptr %A, i1 %L
+  %b = fptoui half %a to i16
+  %C = fcmp ugt half %x, %a
+  store i1 %C, ptr @G.2, align 1
+  store ptr %G, ptr %A, align 8
+  %C3 = fcmp oge half %x, %a
+  store i1 %C3, ptr %A4, align 1
+  ret i16 %b
+
+SW_D:                                             ; preds = %0
+  %LGV = load half, ptr @G.4, align 2
+  %B = fsub half %x, %LGV
+  store half %B, ptr %A, align 2
+  br label %BB
+
+SW_C:                                             ; preds = %0
+  br label %BB
+
+SW_C1:                                            ; preds = %0
+  %LGV2 = load i1, ptr @G.5, align 1
+  br i1 %LGV2, label %T, label %F
+
+BB1:                                              ; preds = %T
+  br label %BB
+
+T:                                                ; preds = %SW_C1
+  br label %BB1
+
+F:                                                ; preds = %SW_C1
+  %LGV6 = load i8, ptr @G.6, align 1
+  switch i8 %LGV6, label %SW_D7 [
+    i8 49, label %SW_C8
+    i8 -100, label %SW_C9
+  ]
+
+BB5:                                              ; preds = %SW_C9, %SW_C8
+  ret i16 42
+
+SW_D7:                                            ; preds = %F
+  %LGV10 = load i16, ptr @G.7, align 2
+  ret i16 %LGV10
+
+SW_C8:                                            ; preds = %F
+  br label %BB5
+
+SW_C9:                                            ; preds = %SW_C9, %F
+  %L12 = load i1, ptr %A11, align 1
+  br i1 %L12, label %BB5, label %SW_C9
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare half @llvm.trunc.f16(half) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+zfh,+zve64d -O3 -code-model=small&#x27; --funcs test_trunc_ui16 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">7 of 64 inputs differ (first: #12)
+SelectionDAG hash 5bef58d3690d6076, GlobalISel hash 4a0c640c306e95b7
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+zfh,+zve64d -code-model=small -O3 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+zfh,+zve64d -code-model=small -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+zfh,+zve64d -code-model=small -O3 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">half-round-conv.40446642.941972ad.18d33c5539.ll <span class="dim">(mutant of</span> half-round-conv.40446642.941972ad.ll<span class="dim">)</span></td><td class="l">test_trunc_ui16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+zfh,+zve64d -O3 -code-model=small</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

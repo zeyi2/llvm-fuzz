@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 6 test files, 200 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">nontemporal-scalable.1f8ea426d2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/nontemporal-scalable.ll">nontemporal-scalable.ll</a><span class="dim">)</span> @test_nontemporal_ALL_load_nxv16i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+zihintntl,+f,+d,+zfh,+v -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i64
+
+define &lt;vscale x 16 x i8&gt; @test_nontemporal_ALL_load_nxv16i8(ptr %p) {
+  %A = alloca ptr, align 8
+  store ptr poison, ptr %A, align 8
+  %LGV = load i64, ptr @G, align 4
+  %1 = load &lt;vscale x 16 x i8&gt;, ptr %p, align 16, !nontemporal !0, !riscv-nontemporal-domain !1
+  %G = getelementptr &lt;vscale x 16 x i8&gt;, ptr %p, i64 %LGV
+  store ptr %G, ptr %A, align 8
+  ret &lt;vscale x 16 x i8&gt; %1
+}
+
+!0 = !{i32 1}
+!1 = !{i32 5}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+zihintntl,+f,+d,+zfh,+v -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+zihintntl,+f,+d,+zfh,+v -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 16 x i8&gt;, ptr %p, i64 %LGV&#x27; (in function: test_nontemporal_ALL_load_nxv16i8)
+warning: Instruction selection used fallback path for test_nontemporal_ALL_load_nxv16i8</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-fp2i-sat.1ce552c968.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp2i-sat.ll">fixed-vectors-fp2i-sat.ll</a><span class="dim">)</span></td><td class="l">fp2si_v2f64_v2i8</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+v,+zvfh,+f,+d -O2</code></td></tr><tr><td class="l">fixed-vectors-reduction-fp.618e3f8690.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-reduction-fp.ll">fixed-vectors-reduction-fp.ll</a><span class="dim">)</span></td><td class="l">vreduce_fmaximum_v16f32_nonans</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+v,+zfh,+zvfh,+f -O1</code></td></tr><tr><td class="l">nontemporal-scalable.1f8ea426d2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/nontemporal-scalable.ll">nontemporal-scalable.ll</a><span class="dim">)</span></td><td class="l">test_nontemporal_ALL_load_nxv16i8</td><td class="l"><code>-mtriple=riscv32 -mattr=+zihintntl,+f,+d,+zfh,+v -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.71f8692777.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_nxv16i8_nxv32i8_oneactive2</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+zvfhmin,+zvfbfmin,+m,+zvkb,+zba -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">vl-opt-evl-tail-folding.ecf47d1c0f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vl-opt-evl-tail-folding.ll">vl-opt-evl-tail-folding.ll</a><span class="dim">)</span></td><td class="l">evl_tail_folded</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0</code></td></tr><tr><td class="l">vsuxei.24e38178b9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/GlobalISel/rvv/vsuxei.ll">vsuxei.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vsuxei_v_nxv8i8_nxv8i8_nxv8i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32d -mattr=+v,+zvfhmin,+zvfbfmin,+zbkb -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

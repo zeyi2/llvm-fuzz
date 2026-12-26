@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: add,addi,andi,beqz,bnez,fcvt.l.s</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: add,addi,andi,beqz,bnez,fcvt.l.s</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: add,addi,andi,beqz,bnez,fcvt.l.s <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">float-round-conv.58775d40.d603aa43.431d5e2c.6d3ba561.256064197d.ll <span class="dim">(mutant of</span> float-round-conv.58775d40.d603aa43.431d5e2c.6d3ba561.ll<span class="dim">)</span> @test_ceil_si16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+d -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+@G.2 = external global ptr
+@G.4 = external global i1
+@G.5 = external global i1
+
+define signext i16 @test_ceil_si16(float %x) {
+  %A9 = alloca i1, align 1
+  store i1 true, ptr %A9, align 1
+  %A7 = alloca i1, align 1
+  store i1 false, ptr %A7, align 1
+  %A3 = alloca i128, align 8
+  store i128 -1, ptr %A3, align 4
+  %C = fcmp ult float %x, %x
+  store i1 %C, ptr @G.4, align 1
+  %a = call float @llvm.ceil.f32(float %x)
+  %b = fptosi float %a to i16
+  %A = alloca float, align 4
+  %L = load i32, ptr %A, align 4
+  %B = fadd float %a, 1.401300e-45
+  br i1 %C, label %T, label %F
+
+BB:                                               ; preds = %F, %BB1
+  store float %B, ptr %A, align 4
+  %G = getelementptr float, ptr %A, i32 %L
+  store float poison, ptr %A, align 4
+  %C1 = fcmp ogt float %a, %x
+  store ptr %G, ptr @G.2, align 8
+  store i1 %C1, ptr @G, align 1
+  ret i16 %b
+
+T:                                                ; preds = %0
+  %1 = phi i8 [ 0, %0 ]
+  %L4 = load i128, ptr %A3, align 4
+  store i8 %1, ptr %A9, align 1
+  switch i128 %L4, label %SW_D [
+    i128 5164512675172551008, label %SW_C
+    i128 3730463134180325279, label %SW_C5
+    i128 5440663463644944949, label %SW_C6
+  ]
+
+BB1:                                              ; preds = %SW_C6, %SW_C5, %BB13, %SW_D
+  br label %BB
+
+F:                                                ; preds = %0
+  br label %BB
+
+SW_D:                                             ; preds = %SW_D, %T
+  %L8 = load i1, ptr %A7, align 1
+  br i1 %L8, label %SW_D, label %BB1
+
+SW_C:                                             ; preds = %T
+  br i1 %C, label %T14, label %F15
+
+BB13:                                             ; preds = %F15
+  br label %BB1
+
+SW_C5:                                            ; preds = %SW_C5, %T
+  %L10 = load i1, ptr %A9, align 1
+  br i1 %L10, label %BB1, label %SW_C5
+
+SW_C6:                                            ; preds = %SW_C6, %T
+  %B17 = udiv i8 0, 0
+  %LGV11 = load i1, ptr @G.5, align 1
+  store i8 %B17, ptr %A9, align 1
+  br i1 %LGV11, label %SW_C6, label %BB1
+
+T14:                                              ; preds = %SW_C
+  ret i16 256
+
+F15:                                              ; preds = %SW_C
+  br label %BB13
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare float @llvm.ceil.f32(float) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+d -O2&#x27; --funcs test_ceil_si16 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">3 of 64 inputs differ (first: #12)
+SelectionDAG hash 35a83a8c39022ab9, GlobalISel hash 4a0c640c306e95b7
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+d -O2 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+d -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+d -O2 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">float-round-conv.58775d40.d603aa43.431d5e2c.6d3ba561.256064197d.ll <span class="dim">(mutant of</span> float-round-conv.58775d40.d603aa43.431d5e2c.6d3ba561.ll<span class="dim">)</span></td><td class="l">test_ceil_si16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+d -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

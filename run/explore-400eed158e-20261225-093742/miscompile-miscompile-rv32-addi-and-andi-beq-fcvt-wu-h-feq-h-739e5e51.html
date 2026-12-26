@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv32: addi,and,andi,beq,fcvt.wu.h,feq.h</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv32: addi,and,andi,beq,fcvt.wu.h,feq.h</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv32: addi,and,andi,beq,fcvt.wu.h,feq.h <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-round-conv.256da0c6.0e2328ee.2585ed54.159c8a92.2a2aa65a.0d0a98b6.a557ca3d6f.ll <span class="dim">(mutant of</span> half-round-conv.256da0c6.0e2328ee.2585ed54.159c8a92.2a2aa65a.0d0a98b6.ll<span class="dim">)</span> @test_floor_ui16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zfa,+f,+d,+zba -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i64
+@G.4 = external global i1
+@G.5 = external global i16
+@G.7 = external global i8
+@G.14 = external global half
+
+define zeroext i16 @test_floor_ui16(half %x) {
+  %LGV2 = load half, ptr @G.14, align 2
+  %C3 = fcmp ord half %x, %LGV2
+  %A7 = alloca ptr, align 8
+  %a = call half @llvm.floor.f16(half %x)
+  %LGV3 = load i16, ptr @G.5, align 2
+  %b = fptoui half %a to i16
+  %B1 = lshr i16 %b, 256
+  %LGV = load i64, ptr @G.1, align 4
+  store ptr poison, ptr %A7, align 8
+  %A1 = alloca i1, align 1
+  %C2 = icmp sle i64 %LGV, %LGV
+  store i1 %C3, ptr %A1, align 1
+  %A = alloca i64, align 8
+  store i64 poison, ptr %A, align 4
+  store i1 poison, ptr %A1, align 1
+  %B = ashr i64 %LGV, 0
+  %LGV5 = load i8, ptr @G.7, align 1
+  store i1 %C2, ptr @G.4, align 1
+  %A4 = alloca ptr, align 8
+  store ptr poison, ptr %A4, align 8
+  store i64 %B, ptr %A, align 4
+  %C = fcmp ule half %LGV2, %x
+  %G = getelementptr half, ptr %A, i16 %LGV3
+  %C4 = fcmp ole half 4.200000e+01, %x
+  store ptr %G, ptr %A4, align 8
+  %G6 = getelementptr ptr, ptr %G, i8 %LGV5
+  store ptr %G6, ptr %A7, align 8
+  store i16 %B1, ptr %A, align 2
+  store i1 %C, ptr %G, align 1
+  store i1 %C4, ptr @G.4, align 1
+  ret i16 %b
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare half @llvm.floor.f16(half) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zfa,+f,+d,+zba -O0&#x27; --funcs test_floor_ui16 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">7 of 64 inputs differ (first: #12)
+SelectionDAG hash c7c80994735a01b2, GlobalISel hash 66d231c65aa03761
+b0: llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zfa,+f,+d,+zba -O0 -global-isel=0
+b1: llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zfa,+f,+d,+zba -O2 -global-isel=0
+b2: llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zfa,+f,+d,+zba -O0 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">half-round-conv.256da0c6.0e2328ee.2585ed54.159c8a92.2a2aa65a.0d0a98b6.a557ca3d6f.ll <span class="dim">(mutant of</span> half-round-conv.256da0c6.0e2328ee.2585ed54.159c8a92.2a2aa65a.0d0a98b6.ll<span class="dim">)</span></td><td class="l">test_floor_ui16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zfa,+f,+d,+zba -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

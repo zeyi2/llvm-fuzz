@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;N x i64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;N x i64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;N x i64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 4 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">libcall-tail-calls.6a5aba4fef.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/libcall-tail-calls.ll">libcall-tail-calls.ll</a><span class="dim">)</span> @atomicrmw_xor_i32_acq_rel via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+c,+zfinx -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.6 = external global ptr
+
+; Function Attrs: nounwind
+define i32 @atomicrmw_xor_i32_acq_rel(ptr %a, i32 %b) #0 {
+  %G = getelementptr &lt;2 x i64&gt;, ptr %a, i128 1
+  %1 = atomicrmw xor ptr %a, i32 %b acq_rel, align 4
+  store ptr %G, ptr @G.6, align 8
+  ret i32 %1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+c,+zfinx -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+c,+zfinx -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;2 x i64&gt;, ptr %a, i128 1&#x27; (in function: atomicrmw_xor_i32_acq_rel)
+warning: Instruction selection used fallback path for atomicrmw_xor_i32_acq_rel</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-load-zext.dc0ac79af6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/atomic-load-zext.ll">atomic-load-zext.ll</a><span class="dim">)</span></td><td class="l">atomic_load_i8_monotonic</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+a,+ztso,+no-trailing-seq-cst-fence,+xtheadba,+zhinx -O2</code></td></tr><tr><td class="l">atomic-rmw-sub.d50c6ec47b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/atomic-rmw-sub.ll">atomic-rmw-sub.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_sub_i32_constant</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+-a,+zaamo,+zalrsc,+zfinx,+zicond -O3</code></td></tr><tr><td class="l">attributes.278fcc37c0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/attributes.ll">attributes.ll</a><span class="dim">)</span></td><td class="l">atomic_load_i8_seq_cst</td><td class="l"><code>-mtriple=riscv64 -mattr=+zfinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">libcall-tail-calls.6a5aba4fef.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/libcall-tail-calls.ll">libcall-tail-calls.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_xor_i32_acq_rel</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+c,+zfinx -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

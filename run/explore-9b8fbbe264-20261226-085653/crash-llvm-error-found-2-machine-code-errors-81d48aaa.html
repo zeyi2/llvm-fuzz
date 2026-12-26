@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Found 2 machine code errors.</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Found 2 machine code errors.</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Found 2 machine code errors. <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">callee-saved-gprs.0e0b055554.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/callee-saved-gprs.ll">callee-saved-gprs.ll</a><span class="dim">)</span> @foo via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32e -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/7so9Trqro">https://godbolt.org/z/7so9Trqro</a> (llc-assertions-trunk, checked 2026-12-26 13:06 UTC): <a href="https://godbolt.org/z/7so9Trqro">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i64
+@G.3 = external global i64
+
+define void @foo() {
+entry:
+  %LGV = load i64, ptr @G.3, align 4
+  %B = sub i64 42, 0
+  tail call void asm sideeffect &quot;li s4, 0&quot;, &quot;~{s4}&quot;()
+  %B1 = add i64 %B, 0
+  store i64 %B, ptr @G, align 4
+  store i64 %B1, ptr poison, align 4
+  %B2 = add i64 %B, %LGV
+  store i64 %B2, ptr poison, align 4
+  ret void
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32e -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err"><br># After RISC-V Load / Store Optimizer<br># Machine code for function foo: NoPHIs, TracksLiveness, NoVRegs, Legalized, RegBankSelected, Selected, TiedOpsRewritten, TracksDebugUserValues</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32e -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align -O2 -global-isel=0</code></td><td>0</td><td>13</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi ilp32e -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi ilp32e -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code"># After RISC-V Load / Store Optimizer
+# Machine code for function foo: NoPHIs, TracksLiveness, NoVRegs, Legalized, RegBankSelected, Selected, TiedOpsRewritten, TracksDebugUserValues
+bb.0.entry:
+  renamable $x10 = LUI target-flags(riscv-hi) @G.3
+  renamable $x10 = ADDI killed renamable $x10, target-flags(riscv-lo) @G.3
+  $x12_x13 = LD_RV32 killed $x10, 0 :: (dereferenceable load (i32) from @G.3), (dereferenceable load (i32) from @G.3 + 4)
+  renamable $x10 = LUI target-flags(riscv-hi) @G
+  renamable $x11 = ADDI killed renamable $x10, target-flags(riscv-lo) @G
+  renamable $x10 = ADDI $x0, 42
+  renamable $x12 = ADDI killed renamable $x12, 42
+  INLINEASM &amp;&quot;li s4, 0&quot; [sideeffect] [attdialect], $0:[clobber], implicit-def dead early-clobber $x20
+  renamable $x14 = SLTIU renamable $x12, 42
+  SW $x10, $x11, 0 :: (store (i32) into @G), (store (i32) into @G + 4)
+  SW $x0, killed $x11, 4 :: (store (i32) into @G), (store (i32) into @G + 4)
+  renamable $x13 = ADD killed renamable $x13, killed renamable $x14
+  SW killed $x10, $x10, 0 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+  SW $x0, $x10, 4 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+  SD_RV32 killed $x12_x13, $x10, 0 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+  PseudoRET
+# End machine code for function foo.
+*** Bad machine code: Using an undefined physical register ***
+- function:    foo
+- basic block: %bb.0 entry (0x5568a3a36638)
+- instruction: SW $x0, $x10, 4 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+- operand 1:   $x10
+*** Bad machine code: Using an undefined physical register ***
+- function:    foo
+- basic block: %bb.0 entry (0x5568a3a36638)
+- instruction: SD_RV32 killed $x12_x13, $x10, 0 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+- operand 1:   $x10
+LLVM ERROR: Found 2 machine code errors.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -target-abi ilp32e -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;Verify generated machine code&#x27; on function &#x27;@foo&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055686519d12b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055686519a101 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055686519dbab
+3  libc.so.6 0x00007fe4ee245330
+4  libc.so.6 0x00007fe4ee29ebec pthread_kill + 284
+5  libc.so.6 0x00007fe4ee24527e gsignal + 30
+6  libc.so.6 0x00007fe4ee2288ff abort + 223
+7  llc       0x00005568650f411d llvm::report_fatal_error(llvm::Twine const&amp;, bool) + 429
+8  llc       0x0000556863f2b430 llvm::initializeMachineVerifierLegacyPassPass(llvm::PassRegistry&amp;) + 0
+9  llc       0x0000556863f2c542
+10 llc       0x0000556863debda1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+11 llc       0x000055686438e907 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+12 llc       0x0000556864396e22 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+13 llc       0x000055686438f6b0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+14 llc       0x00005568635b8791
+15 llc       0x00005568635b5833 main + 1907
+16 libc.so.6 0x00007fe4ee22a1ca
+17 libc.so.6 0x00007fe4ee22a28b __libc_start_main + 139
+18 llc       0x00005568635b48a5 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">callee-saved-gprs.0e0b055554.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/callee-saved-gprs.ll">callee-saved-gprs.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32e -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align -O2</code></td></tr><tr><td class="l">xqcilsm-memset.15528256f6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/xqcilsm-memset.ll">xqcilsm-memset.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xqcilsm -O3</code></td></tr><tr><td class="l">zilsd.cd752382e4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+d,+zvkb -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

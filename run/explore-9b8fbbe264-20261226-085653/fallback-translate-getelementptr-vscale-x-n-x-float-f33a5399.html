@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x float&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x float&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x float&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 124 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vpload.6726d712b2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vpload.ll">vpload.ll</a><span class="dim">)</span> @vpload_nxv4i6 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfh,+zvfbfmin,+v,+zbs -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;vscale x 4 x i6&gt; @vpload_nxv4i6(ptr %ptr, &lt;vscale x 4 x i1&gt; %m, i32 zeroext %evl) {
+  %G = getelementptr &lt;vscale x 2 x float&gt;, ptr %ptr, i128 -1
+  %load = call &lt;vscale x 4 x i6&gt; %G(ptr %ptr, &lt;vscale x 4 x i1&gt; %m, i32 %evl)
+  ret &lt;vscale x 4 x i6&gt; %load
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfh,+zvfbfmin,+v,+zbs -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfh,+zvfbfmin,+v,+zbs -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 2 x float&gt;, ptr %ptr, i128 -1&#x27; (in function: vpload_nxv4i6)
+warning: Instruction selection used fallback path for vpload_nxv4i6</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-elen.32ddb964b9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-elen.ll">fixed-vectors-elen.ll</a><span class="dim">)</span></td><td class="l">add_v2i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zve32f,+zvl128b -O1 -code-model=small</code></td></tr><tr><td class="l">insertelement-fp.bbadb262c4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/GlobalISel/rvv/insertelement-fp.ll">insertelement-fp.ll</a><span class="dim">)</span></td><td class="l">insertelt_nxv2f32_idx</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvfh -O3</code></td></tr><tr><td class="l">stlf.8dfe33b7c6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/stlf.ll">stlf.ll</a><span class="dim">)</span></td><td class="l">test_stlf_i32_to_v2i8_assertion</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+zve64d,+zbb -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">vector-deinterleave-load.242936b8b0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vector-deinterleave-load.ll">vector-deinterleave-load.ll</a><span class="dim">)</span></td><td class="l">vector_deinterleave_load_nxv4f32_nxv8f32</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+zvfbfmin,+m,+zvbb -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">vpload.6726d712b2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vpload.ll">vpload.ll</a><span class="dim">)</span></td><td class="l">vpload_nxv4i6</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfh,+zvfbfmin,+v,+zbs -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

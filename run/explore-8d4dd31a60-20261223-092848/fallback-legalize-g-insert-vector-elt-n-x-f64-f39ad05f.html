@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x f64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x f64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_INSERT_VECTOR_ELT &lt;N x f64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 2 configs, 2 test files, 10 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vfw-web-simplification.f8336acf78.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfw-web-simplification.ll">fixed-vectors-vfw-web-simplification.ll</a><span class="dim">)</span> @vfwmul_v2f32_multiple_users via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs --riscv-lower-ext-max-web-size=1 -mattr=+v,+f -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global &lt;2 x double&gt;
+@G.3 = external global double
+
+define void @vfwmul_v2f32_multiple_users(ptr %x, ptr %y, ptr %z, &lt;2 x float&gt; %a, &lt;2 x float&gt; %b, &lt;2 x float&gt; %b2) {
+  %LGV2 = load double, ptr @G.3, align 8
+  %A = alloca &lt;2 x double&gt;, align 16
+  store &lt;2 x double&gt; poison, ptr %A, align 16
+  %LGV = load &lt;2 x double&gt;, ptr @G.2, align 16
+  %c = fpext &lt;2 x float&gt; %a to &lt;2 x double&gt;
+  %G = getelementptr i128, ptr %y, i64 -9223372036854775808
+  %L = load i16, ptr %G, align 2
+  %d = fpext &lt;2 x float&gt; %b to &lt;2 x double&gt;
+  %d2 = fpext &lt;2 x float&gt; %b2 to &lt;2 x double&gt;
+  %B = frem &lt;2 x double&gt; %d, %LGV
+  %e = fmul &lt;2 x double&gt; %c, %d
+  %f = fadd &lt;2 x double&gt; %c, %d2
+  %g = fsub &lt;2 x double&gt; %d, %d2
+  store &lt;2 x double&gt; %e, ptr %G, align 16
+  %I = insertelement &lt;2 x double&gt; %c, double %LGV2, i16 %L
+  store &lt;2 x double&gt; %f, ptr %y, align 16
+  store &lt;2 x double&gt; %g, ptr %z, align 16
+  store &lt;2 x double&gt; %B, ptr %A, align 16
+  store &lt;2 x double&gt; %I, ptr @G.2, align 16
+  ret void
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs --riscv-lower-ext-max-web-size=1 -mattr=+v,+f -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs --riscv-lower-ext-max-web-size=1 -mattr=+v,+f -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %23:_(&lt;2 x f64&gt;) = G_INSERT_VECTOR_ELT %15:_, %9:_(f64), %24:_(i64) (in function: vfwmul_v2f32_multiple_users)
+warning: Instruction selection used fallback path for vfwmul_v2f32_multiple_users</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-fp-buildvec.4013c82ba2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp-buildvec.ll">fixed-vectors-fp-buildvec.ll</a><span class="dim">)</span></td><td class="l">buildvec_v32f64_exact_vlen</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+zvfh,+rva22u64 -O0</code></td></tr><tr><td class="l">fixed-vectors-fp-buildvec.4013c82ba2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp-buildvec.ll">fixed-vectors-fp-buildvec.ll</a><span class="dim">)</span></td><td class="l">buildvec_v8f64_zvl256</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+zvfh,+rva22u64 -O0</code></td></tr><tr><td class="l">fixed-vectors-vfw-web-simplification.f8336acf78.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfw-web-simplification.ll">fixed-vectors-vfw-web-simplification.ll</a><span class="dim">)</span></td><td class="l">vfwmul_v2f32_multiple_users</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs --riscv-lower-ext-max-web-size=1 -mattr=+v,+f -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

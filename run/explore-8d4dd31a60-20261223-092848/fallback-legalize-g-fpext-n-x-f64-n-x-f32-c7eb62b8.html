@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_FPEXT &lt;N x f64&gt;,&lt;N x f32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_FPEXT &lt;N x f64&gt;,&lt;N x f32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_FPEXT &lt;N x f64&gt;,&lt;N x f32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 4 configs, 2 test files, 6 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vfw-web-simplification.d4078b1959.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfw-web-simplification.ll">fixed-vectors-vfw-web-simplification.ll</a><span class="dim">)</span> @vfwmacc_v2f32_addend_user via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs --riscv-lower-ext-max-web-size=3 -mattr=+zvfhmin,+f,+d -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define void @vfwmacc_v2f32_addend_user(ptr %x, &lt;2 x float&gt; %a, &lt;2 x float&gt; %b) {
+  %c = fpext &lt;2 x float&gt; %a to &lt;2 x double&gt;
+  %G = getelementptr &lt;4 x i32&gt;, ptr %x, i16 0
+  %d = fpext &lt;2 x float&gt; %b to &lt;2 x double&gt;
+  %f = call &lt;2 x double&gt; %G(&lt;2 x double&gt; %c, &lt;2 x double&gt; %d, &lt;2 x double&gt; %d)
+  store &lt;2 x double&gt; %f, ptr %x, align 16
+  ret void
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs --riscv-lower-ext-max-web-size=3 -mattr=+zvfhmin,+f,+d -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs --riscv-lower-ext-max-web-size=3 -mattr=+zvfhmin,+f,+d -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %8:_(&lt;2 x f64&gt;) = G_FPEXT %2:_(&lt;2 x f32&gt;) (in function: vfwmacc_v2f32_addend_user)
+warning: Instruction selection used fallback path for vfwmacc_v2f32_addend_user</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-fpext-vp.07a51d2631.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fpext-vp.ll">fixed-vectors-fpext-vp.ll</a><span class="dim">)</span></td><td class="l">vfpext_v2f32_v2f64_unmasked</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfhmin,+zvfbfmin -O0</code></td></tr><tr><td class="l">fixed-vectors-fpext-vp.105d5ae836.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fpext-vp.ll">fixed-vectors-fpext-vp.ll</a><span class="dim">)</span></td><td class="l">vfpext_v2f32_v2f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfhmin,+zvfbfmin -O3</code></td></tr><tr><td class="l">fixed-vectors-fpext-vp.a90a4959a9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fpext-vp.ll">fixed-vectors-fpext-vp.ll</a><span class="dim">)</span></td><td class="l">vfpext_v2f32_v2f64_unmasked</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfhmin,+zvfbfmin,+m -O1</code></td></tr><tr><td class="l">fixed-vectors-fpext-vp.a90a4959a9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fpext-vp.ll">fixed-vectors-fpext-vp.ll</a><span class="dim">)</span></td><td class="l">vfpext_v15f32_v15f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+d,+zvfhmin,+zvfbfmin,+m -O1</code></td></tr><tr><td class="l">fixed-vectors-vfw-web-simplification.d4078b1959.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfw-web-simplification.ll">fixed-vectors-vfw-web-simplification.ll</a><span class="dim">)</span></td><td class="l">vfwmacc_v2f32_addend_user</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs --riscv-lower-ext-max-web-size=3 -mattr=+zvfhmin,+f,+d -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

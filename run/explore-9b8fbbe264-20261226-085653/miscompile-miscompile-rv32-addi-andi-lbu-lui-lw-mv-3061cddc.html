@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv32: addi,andi,lbu,lui,lw,mv</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv32: addi,andi,lbu,lui,lw,mv</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv32: addi,andi,lbu,lui,lw,mv <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">prefer-sp-over-fp-with-v.e8305d33bb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/prefer-sp-over-fp-with-v.ll">prefer-sp-over-fp-with-v.ll</a><span class="dim">)</span> @foo via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -frame-pointer=non-leaf -mattr=+v,+zve64d,+zbkb -O0 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">declare void @use(ptr)
+
+; Function Attrs: nounwind
+define i32 @foo(i32 %a, i32 %b) #0 {
+  %x = alloca i32, align 4
+  %L = load i1, ptr %x, align 1
+  %y = alloca i32, align 4
+  store i32 %a, ptr %x, align 4
+  store i32 %b, ptr %y, align 4
+  call void @use(ptr %x)
+  br i1 %L, label %T, label %F
+
+BB:                                               ; preds = %T
+  %v1 = load i32, ptr %x, align 4
+  %v2 = load i32, ptr %y, align 4
+  %sum = add i32 %v1, %v2
+  ret i32 %sum
+
+T:                                                ; preds = %0
+  br label %BB
+
+F:                                                ; preds = %0
+  ret i32 65536
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv32 -frame-pointer=non-leaf -mattr=+v,+zve64d,+zbkb -O0 -verify-machineinstrs&#x27; --funcs foo snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">20 of 64 inputs differ (first: #4)
+SelectionDAG hash 4cea18db0cab743f, GlobalISel hash 87ca18f9223d35bc
+b0: llc -mtriple=riscv32 -frame-pointer=non-leaf -mattr=+v,+zve64d,+zbkb -verify-machineinstrs -O0 -global-isel=0
+b1: llc -mtriple=riscv32 -frame-pointer=non-leaf -mattr=+v,+zve64d,+zbkb -verify-machineinstrs -O2 -global-isel=0
+b2: llc -mtriple=riscv32 -frame-pointer=non-leaf -mattr=+v,+zve64d,+zbkb -verify-machineinstrs -O0 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">prefer-sp-over-fp-with-v.e8305d33bb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/prefer-sp-over-fp-with-v.ll">prefer-sp-over-fp-with-v.ll</a><span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv32 -frame-pointer=non-leaf -mattr=+v,+zve64d,+zbkb -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

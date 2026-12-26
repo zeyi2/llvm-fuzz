@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: atomicrmw ptr</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: atomicrmw ptr</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: atomicrmw ptr <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 3 test files, 81 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">forced-atomics.ae1d774903.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/forced-atomics.ll">forced-atomics.ll</a><span class="dim">)</span> @rmw32_xor_seq_cst via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+forced-atomics,+no-trailing-seq-cst-fence,+zba,+zdinx -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.6 = external global i32
+
+; Function Attrs: nounwind
+define i32 @rmw32_xor_seq_cst(ptr %p) #0 {
+  %v = atomicrmw xor ptr %p, i32 1 seq_cst, align 4
+  %B = urem i32 %v, 0
+  store i32 %B, ptr @G.6, align 4
+  ret i32 %v
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+forced-atomics,+no-trailing-seq-cst-fence,+zba,+zdinx -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+forced-atomics,+no-trailing-seq-cst-fence,+zba,+zdinx -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: atomicrmw: &#x27;  %v = atomicrmw xor ptr %p, i32 1 seq_cst, align 4&#x27; (in function: rmw32_xor_seq_cst)
+warning: Instruction selection used fallback path for rmw32_xor_seq_cst</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-rmw.3b6abb1afd.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/atomic-rmw.ll">atomic-rmw.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_min_i32_acq_rel</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+-a,+zaamo,+zalrsc,+zicsr,+zhinx -O0</code></td></tr><tr><td class="l">atomic-rmw.515d067875.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/atomic-rmw.ll">atomic-rmw.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_xchg_i64_acq_rel</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+a,+ztso,+zacas,+zvkb,+zdinx -O2</code></td></tr><tr><td class="l">atomic-rmw.554a6fade3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/atomic-rmw.ll">atomic-rmw.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_max_i64_release</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+a,+ztso,+zabha,+zacas,+zfinx -O3</code></td></tr><tr><td class="l">atomicrmw-max-min-umax-umin.cf55238d89.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/GlobalISel/atomicrmw-max-min-umax-umin.ll">atomicrmw-max-min-umax-umin.ll</a><span class="dim">)</span></td><td class="l">atomicrmw_min_i8_acq_rel</td><td class="l"><code>-mtriple=riscv64 -mattr=+a,+zabha,+zdinx -O1 -code-model=small -verify-machineinstrs</code></td></tr><tr><td class="l">forced-atomics.89c0e7e064.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/forced-atomics.ll">forced-atomics.ll</a><span class="dim">)</span></td><td class="l">rmw32_add_monotonic</td><td class="l"><code>-mtriple=riscv64 -mattr=+forced-atomics,+no-trailing-seq-cst-fence,+zcb,+zhinx -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">forced-atomics.ae1d774903.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/forced-atomics.ll">forced-atomics.ll</a><span class="dim">)</span></td><td class="l">rmw32_xor_seq_cst</td><td class="l"><code>-mtriple=riscv64 -mattr=+forced-atomics,+no-trailing-seq-cst-fence,+zba,+zdinx -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

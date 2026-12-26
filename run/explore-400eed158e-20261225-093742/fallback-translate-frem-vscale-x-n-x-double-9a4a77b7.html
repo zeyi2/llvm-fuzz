@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: frem &lt;vscale x N x double&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: frem &lt;vscale x N x double&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: frem &lt;vscale x N x double&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 4 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsplats-fp.0e038c614b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/vsplats-fp.ll">vsplats-fp.ll</a><span class="dim">)</span> @vsplat_nxv8f64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zcb -O2 -code-model=small</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;vscale x 8 x double&gt; @vsplat_nxv8f64(double %f) {
+  %head = insertelement &lt;vscale x 8 x double&gt; poison, double %f, i32 0
+  %splat = shufflevector &lt;vscale x 8 x double&gt; %head, &lt;vscale x 8 x double&gt; poison, &lt;vscale x 8 x i32&gt; zeroinitializer
+  %B = frem &lt;vscale x 8 x double&gt; %splat, splat (double 1.000000e+00)
+  store &lt;vscale x 8 x double&gt; %B, ptr poison, align 64
+  ret &lt;vscale x 8 x double&gt; %splat
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zcb -O2 -code-model=small -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zcb -O2 -code-model=small -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: frem: &#x27;  %B = frem &lt;vscale x 8 x double&gt; %splat, splat (double 1.000000e+00)&#x27; (in function: vsplat_nxv8f64)
+warning: Instruction selection used fallback path for vsplat_nxv8f64</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">rv32-spill-vector-csr.53711216f7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/rv32-spill-vector-csr.ll">rv32-spill-vector-csr.ll</a><span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">sf_vfexpa64e.9631044b2f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/sf_vfexpa64e.ll">sf_vfexpa64e.ll</a><span class="dim">)</span></td><td class="l">test_intrinsic_sf_vfexpa_v_mask_nxv1f64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xsfvfexpa64e -O0</code></td></tr><tr><td class="l">vsplats-fp.0e038c614b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/rvv/vsplats-fp.ll">vsplats-fp.ll</a><span class="dim">)</span></td><td class="l">vsplat_nxv8f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+zcb -O2 -code-model=small</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

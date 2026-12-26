@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: alloca &lt;vscale x N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: alloca &lt;vscale x N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: alloca &lt;vscale x N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 4 test files, 6 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">commutable-zvdot4a8i.f45044b5d8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/commutable-zvdot4a8i.ll">commutable-zvdot4a8i.ll</a><span class="dim">)</span> @commutable_vdot4asu_vv via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zba,+zdinx -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define &lt;vscale x 2 x i32&gt; @commutable_vdot4asu_vv(&lt;vscale x 2 x i32&gt; %0, &lt;vscale x 2 x i32&gt; %1, i32 %2) #0 {
+entry:
+  %A = alloca &lt;vscale x 2 x i32&gt;, align 8
+  store &lt;vscale x 2 x i32&gt; poison, ptr %A, align 8
+  %a = call &lt;vscale x 2 x i32&gt; @llvm.riscv.vdot4asu.nxv2i32.nxv2i32.i32(&lt;vscale x 2 x i32&gt; poison, &lt;vscale x 2 x i32&gt; %0, &lt;vscale x 2 x i32&gt; %1, i32 %2, i32 1)
+  %b = call &lt;vscale x 2 x i32&gt; @llvm.riscv.vdot4asu.nxv2i32.nxv2i32.i32(&lt;vscale x 2 x i32&gt; poison, &lt;vscale x 2 x i32&gt; %1, &lt;vscale x 2 x i32&gt; %0, i32 %2, i32 1)
+  %B = shl &lt;vscale x 2 x i32&gt; %a, %b
+  %ret = add &lt;vscale x 2 x i32&gt; %a, %b
+  store &lt;vscale x 2 x i32&gt; %B, ptr %A, align 8
+  ret &lt;vscale x 2 x i32&gt; %ret
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 2 x i32&gt; @llvm.riscv.vdot4asu.nxv2i32.nxv2i32.i32(&lt;vscale x 2 x i32&gt;, &lt;vscale x 2 x i32&gt;, &lt;vscale x 2 x i32&gt;, i32, i32 immarg) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zba,+zdinx -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zba,+zdinx -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: alloca: &#x27;  %A = alloca &lt;vscale x 2 x i32&gt;, align 8&#x27; (in function: commutable_vdot4asu_vv)
+warning: Instruction selection used fallback path for commutable_vdot4asu_vv</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">commutable-zvdot4a8i.f45044b5d8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/commutable-zvdot4a8i.ll">commutable-zvdot4a8i.ll</a><span class="dim">)</span></td><td class="l">commutable_vdot4asu_vv</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zba,+zdinx -O0</code></td></tr><tr><td class="l">sf_vqmaccus_4x8x4.d606aae0.3d254f9a69.ll <span class="dim">(mutant of</span> sf_vqmaccus_4x8x4.d606aae0.ll<span class="dim">)</span></td><td class="l">intrinsic_vqmaccus_4x8x4_tu_i32m4</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+xsfvqmaccqoq,+zhinx -O3</code></td></tr><tr><td class="l">sf_vqmaccus_4x8x4.d606aae0.eaddd4dcf3.ll <span class="dim">(mutant of</span> sf_vqmaccus_4x8x4.d606aae0.ll<span class="dim">)</span></td><td class="l">intrinsic_vqmaccus_4x8x4_ta_i32m4</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+xsfvqmaccqoq,+zhinx,+zbb -O0 -code-model=small</code></td></tr><tr><td class="l">vdot4asu.3da7e40c.bb161eee81.ll <span class="dim">(mutant of</span> vdot4asu.3da7e40c.ll<span class="dim">)</span></td><td class="l">intrinsic_vdot4asu_vv_nxv2i32_nxv2i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zve32x,+zdinx -O3</code></td></tr><tr><td class="l">vsha2cl.a588262b.50d0ae90fd.ll <span class="dim">(mutant of</span> vsha2cl.a588262b.ll<span class="dim">)</span></td><td class="l">intrinsic_vsha2cl_vv_nxv8i32_nxv8i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvknhb,+zdinx -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

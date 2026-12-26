@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;relax_jal_spill_32_restore_block_correspondence&#x27;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;relax_jal_spill_32_restore_block_correspondence&#x27;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;relax_jal_spill_32_restore_block_correspondence&#x27; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 2 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">branch-relaxation-rv32e.023876f5b5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/branch-relaxation-rv32e.ll">branch-relaxation-rv32e.ll</a><span class="dim">)</span> @relax_jal_spill_32_restore_block_correspondence via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+e,+zba -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/3jrM7bKKW">https://godbolt.org/z/3jrM7bKKW</a> (llc-assertions-trunk, checked 2026-12-23 13:17 UTC): <a href="https://godbolt.org/z/3jrM7bKKW">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global double
+@G.1 = external global double
+
+define void @relax_jal_spill_32_restore_block_correspondence() {
+entry:
+  %LGV = load double, ptr @G, align 8
+  %ra = call i32 asm sideeffect &quot;addi ra, x0, 1&quot;, &quot;={ra}&quot;()
+  %B = fmul double 0.000000e+00, %LGV
+  %t0 = call i32 asm sideeffect &quot;addi t0, x0, 5&quot;, &quot;={t0}&quot;()
+  %t1 = call i32 asm sideeffect &quot;addi t1, x0, 6&quot;, &quot;={t1}&quot;()
+  %t2 = call i32 asm sideeffect &quot;addi t2, x0, 7&quot;, &quot;={t2}&quot;()
+  %s0 = call i32 asm sideeffect &quot;addi s0, x0, 8&quot;, &quot;={s0}&quot;()
+  %s1 = call i32 asm sideeffect &quot;addi s1, x0, 9&quot;, &quot;={s1}&quot;()
+  %a0 = call i32 asm sideeffect &quot;addi a0, x0, 10&quot;, &quot;={a0}&quot;()
+  %a1 = call i32 asm sideeffect &quot;addi a1, x0, 11&quot;, &quot;={a1}&quot;()
+  %a2 = call i32 asm sideeffect &quot;addi a2, x0, 12&quot;, &quot;={a2}&quot;()
+  %a3 = call i32 asm sideeffect &quot;addi a3, x0, 13&quot;, &quot;={a3}&quot;()
+  %a4 = call i32 asm sideeffect &quot;addi a4, x0, 14&quot;, &quot;={a4}&quot;()
+  %a5 = call i32 asm sideeffect &quot;addi a5, x0, 15&quot;, &quot;={a5}&quot;()
+  store double %B, ptr @G.1, align 8
+  br label %cond_1
+
+cond_1:                                           ; preds = %entry
+  %cmp1 = icmp eq i32 %a4, %a5
+  br i1 %cmp1, label %dest_1, label %cond_2
+
+cond_2:                                           ; preds = %cond_1
+  %cmp2 = icmp eq i32 %a2, %a3
+  br i1 %cmp2, label %dest_2, label %cond_3
+
+cond_3:                                           ; preds = %cond_2
+  %cmp3 = icmp eq i32 %t1, %t2
+  br i1 %cmp3, label %dest_3, label %space
+
+space:                                            ; preds = %cond_3
+  call void asm sideeffect &quot;.space 1048576&quot;, &quot;&quot;()
+  br label %dest_1
+
+dest_1:                                           ; preds = %space, %cond_1
+  call void asm sideeffect &quot;# dest 1&quot;, &quot;&quot;()
+  br label %dest_2
+
+dest_2:                                           ; preds = %dest_1, %cond_2
+  call void asm sideeffect &quot;# dest 2&quot;, &quot;&quot;()
+  br label %dest_3
+
+dest_3:                                           ; preds = %dest_2, %cond_3
+  call void asm sideeffect &quot;# dest 3&quot;, &quot;&quot;()
+  br label %tail
+
+tail:                                             ; preds = %dest_3
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{ra}&quot;(i32 %ra)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{t0}&quot;(i32 %t0)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{t1}&quot;(i32 %t1)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{t2}&quot;(i32 %t2)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{s0}&quot;(i32 %s0)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{s1}&quot;(i32 %s1)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{a0}&quot;(i32 %a0)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{a1}&quot;(i32 %a1)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{a2}&quot;(i32 %a2)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{a3}&quot;(i32 %a3)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{a4}&quot;(i32 %a4)
+  call void asm sideeffect &quot;# reg use $0&quot;, &quot;{a5}&quot;(i32 %a5)
+  ret void
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+e,+zba -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>1</td><td>0</td><td class="msg err">error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;relax_jal_spill_32_restore_block_correspondence&#x27;</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+e,+zba -O3 -global-isel=0</code></td><td>0</td><td>44</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+e,+zba -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+e,+zba -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;relax_jal_spill_32_restore_block_correspondence&#x27;</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">branch-relaxation-rv32.09be5833b7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/branch-relaxation-rv32.ll">branch-relaxation-rv32.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -O2 -code-model=small</code></td></tr><tr><td class="l">branch-relaxation-rv32e.023876f5b5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/branch-relaxation-rv32e.ll">branch-relaxation-rv32e.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+e,+zba -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

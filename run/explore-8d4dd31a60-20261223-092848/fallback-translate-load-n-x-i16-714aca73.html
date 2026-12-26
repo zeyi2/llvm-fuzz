@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: load &lt;N x i16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: load &lt;N x i16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: load &lt;N x i16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">15 in 14 configs, 10 test files, 45 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">rvp-widening-add-acc.d976b3d2b5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-widening-add-acc.ll">rvp-widening-add-acc.ll</a><span class="dim">)</span> @test_pwadda_v4i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i1
+@G.3 = external global &lt;4 x i16&gt;
+
+define &lt;4 x i16&gt; @test_pwadda_v4i8(&lt;4 x i16&gt; %rd, &lt;4 x i8&gt; %a, &lt;4 x i8&gt; %b) {
+  %LGV2 = load &lt;4 x i16&gt;, ptr @G.3, align 8
+  %B3 = srem &lt;4 x i16&gt; %LGV2, %LGV2
+  %LGV = load i1, ptr @G.2, align 1
+  %ext.b = sext &lt;4 x i8&gt; %b to &lt;4 x i16&gt;
+  %C = icmp sle i1 true, %LGV
+  %B = ashr &lt;4 x i16&gt; %rd, %LGV2
+  %sum.a = add &lt;4 x i16&gt; %B, %B3
+  %sum.b = add &lt;4 x i16&gt; %sum.a, %ext.b
+  store i1 %C, ptr poison, align 1
+  ret &lt;4 x i16&gt; %sum.b
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: load: &#x27;  %LGV2 = load &lt;4 x i16&gt;, ptr @G.3, align 8&#x27; (in function: test_pwadda_v4i8)
+warning: Instruction selection used fallback path for test_pwadda_v4i8</pre>
+<h4>Occurrences (15):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-bswap.8cf124608a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-bswap.ll">fixed-vectors-bswap.ll</a><span class="dim">)</span></td><td class="l">bswap_v16i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvkb,+zdinx -O3</code></td></tr><tr><td class="l">fixed-vectors-cttz.919d56bb8a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-cttz.ll">fixed-vectors-cttz.ll</a><span class="dim">)</span></td><td class="l">cttz_zero_poison_v16i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zve64x,+zvl128b,+zhinx -O1</code></td></tr><tr><td class="l">rvp-insert-subvector.f82c82811e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-insert-subvector.ll">rvp-insert-subvector.ll</a><span class="dim">)</span></td><td class="l">insert_zero_v2i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zdinx -O3</code></td></tr><tr><td class="l">rvp-mul-parts-acc-fold.ccb3123afb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-mul-parts-acc-fold.ll">rvp-mul-parts-acc-fold.ll</a><span class="dim">)</span></td><td class="l">maccu_h01</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zba,+zfinx -O2</code></td></tr><tr><td class="l">rvp-mul-parts-acc-fold.e293d41239.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-mul-parts-acc-fold.ll">rvp-mul-parts-acc-fold.ll</a><span class="dim">)</span></td><td class="l">pmacc_h11</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zfinx -O2</code></td></tr><tr><td class="l">rvp-narrowing-shift.9606c5a745.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-narrowing-shift.ll">rvp-narrowing-shift.ll</a><span class="dim">)</span></td><td class="l">pnsrl_v4i8_32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+zhinx,+zdinx -O3</code></td></tr><tr><td class="l">rvp-narrowing-shift.f5397930ec.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-narrowing-shift.ll">rvp-narrowing-shift.ll</a><span class="dim">)</span></td><td class="l">pnsrl_v4i8_15</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+zba,+zdinx -O1</code></td></tr><tr><td class="l">rvp-simd-32.ee7a4a4e6c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-simd-32.ll">rvp-simd-32.ll</a><span class="dim">)</span></td><td class="l">test_pssh1sadd_h</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p,+m,+zfinx -O1</code></td></tr><tr><td class="l">rvp-simd-32.f3e1d64344.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-simd-32.ll">rvp-simd-32.ll</a><span class="dim">)</span></td><td class="l">test_nez_h</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p,+zbb,+zfinx -O3</code></td></tr><tr><td class="l">rvp-unaligned-load-store.ce9d93555c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-unaligned-load-store.ll">rvp-unaligned-load-store.ll</a><span class="dim">)</span></td><td class="l">test_load_v2i16_align2</td><td class="l"><code>-mtriple=riscv32 -mattr=+experimental-p,+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">rvp-unaligned-load-store.ce9d93555c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-unaligned-load-store.ll">rvp-unaligned-load-store.ll</a><span class="dim">)</span></td><td class="l">test_load_v4i16_align1</td><td class="l"><code>-mtriple=riscv32 -mattr=+experimental-p,+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">rvp-widening-add-acc.d976b3d2b5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-widening-add-acc.ll">rvp-widening-add-acc.ll</a><span class="dim">)</span></td><td class="l">test_pwadda_v4i8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O2</code></td></tr><tr><td class="l">rvp-widening-shift.c01cd79d2d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/rvp-widening-shift.ll">rvp-widening-shift.ll</a><span class="dim">)</span></td><td class="l">pwslli_v2i16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+experimental-p,+zhinx -O2</code></td></tr><tr><td class="l">smulh.6614eecc40.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/smulh.ll">smulh.ll</a><span class="dim">)</span></td><td class="l">smulh_v4i16</td><td class="l"><code>-mtriple=riscv32 -mattr=+zdinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">smulh.a837c8cd5e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/smulh.ll">smulh.ll</a><span class="dim">)</span></td><td class="l">smulh_v4i16</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+zhinx -O3 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

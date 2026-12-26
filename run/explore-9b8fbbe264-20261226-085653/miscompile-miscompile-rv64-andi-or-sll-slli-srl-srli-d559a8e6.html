@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: andi,or,sll,slli,srl,srli</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: andi,or,sll,slli,srl,srli</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: andi,or,sll,slli,srl,srli <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vrol.2b9a615156.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vrol.ll">fixed-vectors-vrol.ll</a><span class="dim">)</span> @vrol_vx_v1i16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zicsr -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;1 x i16&gt;
+
+define &lt;1 x i16&gt; @vrol_vx_v1i16(&lt;1 x i16&gt; %a, i16 %b) {
+  %A = alloca &lt;1 x i16&gt;, align 2
+  store &lt;1 x i16&gt; poison, ptr %A, align 2
+  %LGV = load &lt;1 x i16&gt;, ptr @G, align 2
+  %b.head = insertelement &lt;1 x i16&gt; poison, i16 %b, i32 0
+  %B = ashr &lt;1 x i16&gt; %b.head, %LGV
+  %b.splat = shufflevector &lt;1 x i16&gt; %b.head, &lt;1 x i16&gt; poison, &lt;1 x i32&gt; zeroinitializer
+  %x = call &lt;1 x i16&gt; @llvm.fshl.v1i16(&lt;1 x i16&gt; %a, &lt;1 x i16&gt; %a, &lt;1 x i16&gt; %b.splat)
+  store &lt;1 x i16&gt; %B, ptr %A, align 2
+  ret &lt;1 x i16&gt; %x
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;1 x i16&gt; @llvm.fshl.v1i16(&lt;1 x i16&gt;, &lt;1 x i16&gt;, &lt;1 x i16&gt;) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -mattr=+zicsr -O2&#x27; --funcs vrol_vx_v1i16 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">33 of 64 inputs differ (first: #1)
+SelectionDAG hash e80159fb23549387, GlobalISel hash 12361178916109d6
+b0: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zicsr -O2 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zicsr -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zicsr -O2 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-vrol.2b9a615156.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vrol.ll">fixed-vectors-vrol.ll</a><span class="dim">)</span></td><td class="l">vrol_vx_v1i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zicsr -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

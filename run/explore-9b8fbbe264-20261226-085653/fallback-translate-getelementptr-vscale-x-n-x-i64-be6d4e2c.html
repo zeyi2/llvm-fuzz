@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x i64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x i64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-9b8fbbe264-20261226-085653.html">explore-9b8fbbe264-20261226-085653</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x i64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 6 test files, 154 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsetvli-regression.57cf388a77.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vsetvli-regression.ll">vsetvli-regression.ll</a><span class="dim">)</span> @illegal_preserve_vl via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+v -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 9b8fbbe264</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i64
+@G.2 = external global i128
+@G.3 = external global i64
+@G.4 = external global float
+
+define i32 @illegal_preserve_vl(&lt;vscale x 2 x i32&gt; %a, &lt;vscale x 4 x i64&gt; %x, ptr %y) {
+  %LGV1 = load i128, ptr @G.2, align 4
+  %LGV = load i64, ptr @G, align 4
+  %index = add &lt;vscale x 4 x i64&gt; %x, %x
+  store &lt;vscale x 4 x i64&gt; %index, ptr %y, align 32
+  %G5 = getelementptr &lt;vscale x 4 x i64&gt;, ptr %y, i64 %LGV
+  %elt = extractelement &lt;vscale x 2 x i32&gt; %a, i64 0
+  %B = or i128 -1, %LGV1
+  %G = getelementptr i32, ptr %y, i64 %LGV
+  %L3 = load float, ptr %G, align 4
+  %L = load float, ptr %G, align 4
+  store ptr %G, ptr %G5, align 8
+  store i128 %B, ptr %G, align 4
+  %B2 = ashr i64 %LGV, %LGV
+  store i64 %B2, ptr @G.3, align 4
+  %B4 = frem float %L, %L3
+  store float %B4, ptr @G.4, align 4
+  ret i32 %elt
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+v -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+v -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G5 = getelementptr &lt;vscale x 4 x i64&gt;, ptr %y, i64 %LGV&#x27; (in function: illegal_preserve_vl)
+warning: Instruction selection used fallback path for illegal_preserve_vl</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">rvv-framelayout.86bcde632e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/rvv-framelayout.ll">rvv-framelayout.ll</a><span class="dim">)</span></td><td class="l">rvv_vla_and_overaligned</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+m -O1</code></td></tr><tr><td class="l">smulo-sdnode.8af1d03aac.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/smulo-sdnode.ll">smulo-sdnode.ll</a><span class="dim">)</span></td><td class="l">smulo_nxv1i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0</code></td></tr><tr><td class="l">strided-vpstore.2a64198fde.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/strided-vpstore.ll">strided-vpstore.ll</a><span class="dim">)</span></td><td class="l">strided_vpstore_nxv1f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m,+d,+v,+zvfhmin -O0</code></td></tr><tr><td class="l">vleff.efb5a54522.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vleff.ll">vleff.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vleff_dead_all</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+v,+zvfhmin,+zvfbfmin,+a -O0</code></td></tr><tr><td class="l">vsetvli-regression.57cf388a77.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vsetvli-regression.ll">vsetvli-regression.ll</a><span class="dim">)</span></td><td class="l">illegal_preserve_vl</td><td class="l"><code>-mtriple=riscv64 -mattr=+v -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">vslide1up-constant-vl-rv32.9c2eefb4e5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/9b8fbbe26435fbbd14109ad848db29c56b2e97c7/llvm/test/CodeGen/RISCV/rvv/vslide1up-constant-vl-rv32.ll">vslide1up-constant-vl-rv32.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vslide1up_vx_nxv1i64_nxv1i64_i64_vl15</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64d -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

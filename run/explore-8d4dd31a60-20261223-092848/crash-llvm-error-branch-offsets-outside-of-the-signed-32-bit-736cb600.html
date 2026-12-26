@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Branch offsets outside of the signed 32-bit range not supported</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Branch offsets outside of the signed 32-bit range not supported</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Branch offsets outside of the signed 32-bit range not supported </td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 1 test files, 9 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">align-loops.8e8a53bd.22b9c6e9b4.ll <span class="dim">(mutant of</span> align-loops.8e8a53bd.ll<span class="dim">)</span> @test_attr_max via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/aWaf5azvd">https://godbolt.org/z/aWaf5azvd</a> (llc-assertions-trunk, checked 2026-12-23 13:17 UTC): <a href="https://godbolt.org/z/aWaf5azvd">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i32
+
+declare void @foo()
+
+; Function Attrs: nounwind
+define void @test_attr_max(i32 %n) #0 {
+entry:
+  %A = alloca i128, align 8
+  store i128 poison, ptr %A, align 4
+  %B2 = udiv i1 true, true
+  store i1 %B2, ptr poison, align 1
+  br label %loop
+
+loop:                                             ; preds = %loop, %entry
+  %iv = phi i32 [ 0, %entry ], [ %iv.next, %loop ]
+  call void @foo()
+  %B1 = srem i32 %n, %n
+  %B = sdiv i32 %n, 1
+  %iv.next = add i32 %iv, 1
+  %cond = icmp ne i32 %n, %B
+  %B3 = lshr i128 18446744073709551616, 18446744073709551616
+  store i32 %B1, ptr @G.1, align 4
+  store i128 %B3, ptr %A, align 4
+  br i1 %cond, label %loop, label %exit
+
+exit:                                             ; preds = %loop
+  call void @foo()
+  ret void
+}
+
+attributes #0 = { nounwind &quot;align-loops&quot;=&quot;4294967296&quot; }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">LLVM ERROR: Branch offsets outside of the signed 32-bit range not supported<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.<br>Stack dump:</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O1 -global-isel=0</code></td><td>0</td><td>18</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">LLVM ERROR: Branch offsets outside of the signed 32-bit range not supported
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;Branch relaxation pass&#x27; on function &#x27;@test_attr_max&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000560ef65e26cb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000560ef65df6a1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000560ef65e314b
+3  libc.so.6 0x00007ff0cc845330
+4  libc.so.6 0x00007ff0cc89ebec pthread_kill + 284
+5  libc.so.6 0x00007ff0cc84527e gsignal + 30
+6  libc.so.6 0x00007ff0cc8288ff abort + 223
+7  llc       0x0000560ef65392bd llvm::report_fatal_error(llvm::Twine const&amp;, bool) + 429
+8  llc       0x0000560ef6539106
+9  llc       0x0000560ef4a3d8f3
+10 llc       0x0000560ef4ff6984
+11 llc       0x0000560ef4ff58fa
+12 llc       0x0000560ef4ff6197
+13 llc       0x0000560ef5231b01 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+14 llc       0x0000560ef57d4207 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+15 llc       0x0000560ef57dc722 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+16 llc       0x0000560ef57d4fb0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+17 llc       0x0000560ef4a014d1
+18 llc       0x0000560ef49fe573 main + 1907
+19 libc.so.6 0x00007ff0cc82a1ca
+20 libc.so.6 0x00007ff0cc82a28b __libc_start_main + 139
+21 llc       0x0000560ef49fd5e5 _start + 37</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">align-loops.8e8a53bd.22b9c6e9b4.ll <span class="dim">(mutant of</span> align-loops.8e8a53bd.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O1</code></td></tr><tr><td class="l">align-loops.8e8a53bd.4c3c7d9b9c.ll <span class="dim">(mutant of</span> align-loops.8e8a53bd.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh -O3</code></td></tr><tr><td class="l">align-loops.8e8a53bd.ll</td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+zvfh -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

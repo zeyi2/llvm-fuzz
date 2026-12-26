@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Found 2 machine code errors.</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Found 2 machine code errors.</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Found 2 machine code errors. <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vararg-lp64e.1cb2b8c46a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/vararg-lp64e.ll">vararg-lp64e.ll</a><span class="dim">)</span> @caller_i128_on_stack via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zvfh,+zihintpause -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/shPsr8616">https://godbolt.org/z/shPsr8616</a> (llc-assertions-trunk, checked 2026-12-25 13:36 UTC): <a href="https://godbolt.org/z/shPsr8616">G</a> <span class="fp">crashes differently</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i128
+
+define void @caller_i128_on_stack() {
+entry:
+  %LGV = load i128, ptr @G, align 4
+  call void (i32, ...) @va_i128(i32 1, i32 2, i32 3, i32 4, i32 5, i32 6, i32 7, i128 8)
+  %C = icmp ult i128 %LGV, -170141183460469231731687303715884105728
+  store i1 %C, ptr poison, align 1
+  ret void
+}
+
+declare i64 @va_i128(i32, ...)
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zvfh,+zihintpause -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err"><br># After Prologue/Epilogue Insertion &amp; Frame Finalization<br># Machine code for function caller_i128_on_stack: NoPHIs, TracksLiveness, NoVRegs, Legalized, RegBankSelected, Selected, TiedOpsRewritten, TracksDebugUserValues</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zvfh,+zihintpause -O1 -global-isel=0</code></td><td>0</td><td>32</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zvfh,+zihintpause -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zvfh,+zihintpause -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code"># After Prologue/Epilogue Insertion &amp; Frame Finalization
+# Machine code for function caller_i128_on_stack: NoPHIs, TracksLiveness, NoVRegs, Legalized, RegBankSelected, Selected, TiedOpsRewritten, TracksDebugUserValues
+Frame Objects:
+  fi#0: size=8, align=8, at location [SP-32]
+  fi#1: size=8, align=8, at location [SP-40]
+  fi#2: size=8, align=8, at location [SP-48]
+  fi#3: size=8, align=8, at location [SP-8]
+  fi#4: size=8, align=8, at location [SP-16]
+  fi#5: size=8, align=8, at location [SP-24]
+save/restore points:
+save points are empty
+restore points are empty
+bb.0.entry:
+  successors: %bb.2(0x40000000), %bb.1(0x40000000); %bb.2(50.00%), %bb.1(50.00%)
+  liveins: $x1, $x9
+  $x2 = frame-setup ADDI $x2, -48
+  frame-setup CFI_INSTRUCTION def_cfa_offset 48
+  frame-setup SD killed $x1, $x2, 40 :: (store (s64) into %stack.3)
+  frame-setup SD killed $x8, $x2, 32 :: (store (s64) into %stack.4)
+  frame-setup SD killed $x9, $x2, 24 :: (store (s64) into %stack.5)
+  frame-setup CFI_INSTRUCTION offset $x1, -8
+  frame-setup CFI_INSTRUCTION offset $x8, -16
+  frame-setup CFI_INSTRUCTION offset $x9, -24
+  $x8 = frame-setup ADDI $x2, 48
+  frame-setup CFI_INSTRUCTION def_cfa $x8, 0
+  $x2 = frame-setup ANDI $x2, -16
+  $x9 = frame-setup ADDI $x2, 0
+  renamable $x10 = LUI target-flags(riscv-hi) @G
+  renamable $x10 = ADDI killed renamable $x10, target-flags(riscv-lo) @G
+  renamable $x11 = LW renamable $x10, 12 :: (dereferenceable load (s32) from @G + 12)
+  renamable $x12 = LWU renamable $x10, 8 :: (dereferenceable load (s32) from @G + 8)
+  renamable $x13 = LWU renamable $x10, 0 :: (dereferenceable load (s32) from @G)
+  SD killed renamable $x13, $x9, 8 :: (store (s64) into %stack.1)
+  renamable $x10 = LW killed renamable $x10, 4 :: (dereferenceable load (s32) from @G + 4)
+  SD killed renamable $x10, $x9, 0 :: (store (s64) into %stack.2)
+  renamable $x10 = ADDI $x0, -1
+  renamable $x10 = SLLI killed renamable $x10, 63
+  SD killed renamable $x10, $x9, 16 :: (store (s64) into %stack.0)
+  renamable $x11 = SLLI killed renamable $x11, 32
+  renamable $x16 = ADDI $x0, 8
+  renamable $x9 = OR killed renamable $x11, killed renamable $x12
+  $x2 = ADDI $x2, -24
+  renamable $x17 = ADDI $x0, 7
+  $x10 = ADDI $x0, 1
+  $x11 = ADDI $x0, 2
+  $x12 = ADDI $x0, 3
+  $x13 = ADDI $x0, 4
+  $x14 = ADDI $x0, 5
+  $x15 = ADDI $x0, 6
+  SD killed renamable $x17, $x2, 0 :: (store (i64) into stack, align 16)
+  SD killed renamable $x16, $x2, 8 :: (store (i64) into stack + 8)
+  SD $x0, $x2, 16 :: (store (i64) into stack + 16, align 16)
+  PseudoCALL target-flags(riscv-call) @va_i128, &lt;regmask $vlenb $x0 $x1 $x8 $x9 $x0_h $x1_h $x8_h $x9_h $x0_w $x1_w $x8_w $x9_w $x0_y $x8_x9&gt;, implicit-def dead $x1, implicit $x10, implicit $x11, implicit $x12, implicit $x13, implicit $x14, implicit $x15
+  renamable $x10 = LD $x9, 16 :: (load (s64) from %stack.0)
+  $x2 = ADDI $x2, 24
+  BNE renamable $x9, renamable $x10, %bb.2
+bb.1:
+; predecessors: %bb.0
+  successors: %bb.3(0x80000000); %bb.3(100.00%)
+  renamable $x10 = LD $x9, 0 :: (load (s64) from %stack.2)
+  renamable $x10 = SLLI killed renamable $x10, 32
+  renamable $x11 = LD $x9, 8 :: (load (s64) from %stack.1)
+  renamable $x10 = OR killed renamable $x10, killed renamable $x11
+  renamable $x10 = SLTIU killed renamable $x10, 0
+  PseudoBR %bb.3
+bb.2.entry:
+; predecessors: %bb.0
+  successors: %bb.3(0x80000000); %bb.3(100.00%)
+  liveins: $x9, $x10
+  renamable $x10 = SLTU killed renamable $x9, killed renamable $x10
+bb.3.entry:
+; predecessors: %bb.2, %bb.1
+  liveins: $x10
+  renamable $x10 = ANDI killed renamable $x10, 1
+  SB killed renamable $x10, undef renamable $x10, 0 :: (store (i8) into `ptr poison`)
+  $x2 = frame-destroy ADDI $x8, -48
+  frame-destroy CFI_INSTRUCTION def_cfa $x2, 48
+  $x1 = frame-destroy LD $x2, 40 :: (load (s64) from %stack.3)
+  $x8 = frame-destroy LD $x2, 32 :: (load (s64) from %stack.4)
+  $x9 = frame-destroy LD $x2, 24 :: (load (s64) from %stack.5)
+  frame-destroy CFI_INSTRUCTION restore $x1
+  frame-destroy CFI_INSTRUCTION restore </pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vararg-lp64e.1cb2b8c46a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/400eed158e39ded9f6867aa070fad367ac3fd58d/llvm/test/CodeGen/RISCV/vararg-lp64e.ll">vararg-lp64e.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -target-abi lp64e -frame-pointer=all -verify-machineinstrs -mattr=+zvfh,+zihintpause -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

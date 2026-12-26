@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: add,addi,addw,andi,auipc,beqz</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: add,addi,addw,andi,auipc,beqz</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: add,addi,addw,andi,auipc,beqz <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">double-round-conv.c42f1503.a552ed4a.518f24c271.ll <span class="dim">(mutant of</span> double-round-conv.c42f1503.a552ed4a.ll<span class="dim">)</span> @test_floor_si16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zve64d -O0 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+@G.1 = external global i1
+@G.2 = external global i16
+@G.3 = external global i64
+@G.4 = external global double
+
+define signext i16 @test_floor_si16(double %x) {
+  %LGV4 = load i16, ptr @G.2, align 2
+  %B2 = fsub double %x, %x
+  %a = call double @llvm.floor.f64(double %x)
+  %B3 = fmul double %x, %x
+  %B1 = ashr i64 -1, -9223372036854775808
+  %b = fptosi double %B3 to i16
+  %C1 = fcmp true double %x, %a
+  %B = shl i1 %C1, false
+  %C2 = icmp eq i1 %C1, false
+  store i1 %B, ptr @G, align 1
+  store i1 %C1, ptr @G, align 1
+  %B5 = add i16 %b, %LGV4
+  store i16 %B5, ptr @G.2, align 2
+  store i1 %C2, ptr @G.1, align 1
+  store i64 %B1, ptr @G.3, align 4
+  %C = fcmp ult double %a, 1.000000e+00
+  store i1 %C, ptr @G, align 1
+  %B4 = ashr i16 %b, 32767
+  store double %B2, ptr @G.4, align 8
+  store i16 %B4, ptr @G.2, align 2
+  ret i16 %b
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare double @llvm.floor.f64(double) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zve64d -O0 -code-model=medium&#x27; --funcs test_floor_si16 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">2 of 64 inputs differ (first: #22)
+SelectionDAG hash e6228510fe239660, GlobalISel hash b08af362269855d3
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zve64d -code-model=medium -O0 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zve64d -code-model=medium -O2 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zve64d -code-model=medium -O0 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-round-conv.c42f1503.a552ed4a.518f24c271.ll <span class="dim">(mutant of</span> double-round-conv.c42f1503.a552ed4a.ll<span class="dim">)</span></td><td class="l">test_floor_si16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zve64d -O0 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

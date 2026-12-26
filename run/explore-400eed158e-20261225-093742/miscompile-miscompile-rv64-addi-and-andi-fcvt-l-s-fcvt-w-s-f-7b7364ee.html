@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: addi,and,andi,fcvt.l.s,fcvt.w.s,feq.s</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: addi,and,andi,fcvt.l.s,fcvt.w.s,feq.s</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: addi,and,andi,fcvt.l.s,fcvt.w.s,feq.s <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">float-convert.3f391f28.b9de22d2.726e1353.7f837d7784.ll <span class="dim">(mutant of</span> float-convert.3f391f28.b9de22d2.726e1353.ll<span class="dim">)</span> @fcvt_w_s_i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i1
+@G.3 = external global i1
+@G.4 = external global float
+@G.6 = external global ptr
+
+; Function Attrs: nounwind
+define signext i8 @fcvt_w_s_i8(float %a) #0 {
+  %A18 = alloca i1, align 1
+  store i1 true, ptr %A18, align 1
+  %A16 = alloca i1, align 1
+  store i1 true, ptr %A16, align 1
+  %A7 = alloca i16, align 2
+  store i16 -1, ptr %A7, align 2
+  %A3 = alloca float, align 4
+  %L6 = load i16, ptr %A3, align 2
+  %L8 = load i16, ptr %A7, align 2
+  switch i16 %L8, label %SW_D [
+    i16 31034, label %SW_C
+    i16 -2122, label %SW_C9
+    i16 15023, label %SW_C10
+    i16 -25110, label %SW_C11
+    i16 -7365, label %SW_C12
+    i16 -15155, label %SW_C13
+    i16 11812, label %SW_C14
+    i16 28495, label %SW_C15
+  ]
+
+BB:                                               ; preds = %SW_C14, %SW_C13, %SW_C11, %SW_C10, %SW_C9, %SW_D
+  store float poison, ptr %A3, align 4
+  %A = alloca i1, align 1
+  %L5 = load float, ptr %A, align 4
+  %G = getelementptr float, ptr %A, i128 -1
+  %L = load float, ptr %A, align 4
+  store i1 poison, ptr %A, align 1
+  %LGV2 = load float, ptr @G.4, align 4
+  %C2 = fcmp une float %LGV2, %LGV2
+  %C6 = fcmp uno float %a, %L5
+  %1 = fptosi float %a to i8
+  store i1 %C2, ptr @G.2, align 1
+  %B = fmul float %L5, %a
+  %C4 = fcmp uno float %LGV2, %L
+  store i1 %C4, ptr %A, align 1
+  store i1 %C6, ptr @G.3, align 1
+  store float %B, ptr %A3, align 4
+  store ptr %G, ptr @G.6, align 8
+  ret i8 %1
+
+SW_D:                                             ; preds = %0
+  br label %BB
+
+SW_C:                                             ; preds = %0
+  ret i8 0
+
+SW_C9:                                            ; preds = %SW_C9, %0
+  %L17 = load i1, ptr %A16, align 1
+  br i1 %L17, label %BB, label %SW_C9
+
+SW_C10:                                           ; preds = %0
+  br label %BB
+
+SW_C11:                                           ; preds = %0
+  br label %BB
+
+SW_C12:                                           ; preds = %0
+  ret i8 0
+
+SW_C13:                                           ; preds = %SW_C13, %0
+  %L19 = load i1, ptr %A18, align 1
+  br i1 %L19, label %BB, label %SW_C13
+
+SW_C14:                                           ; preds = %0
+  br label %BB
+
+SW_C15:                                           ; preds = %0
+  ret i8 1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f -O0&#x27; --funcs fcvt_w_s_i8 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">3 of 64 inputs differ (first: #12)
+SelectionDAG hash a0c2d26326127464, GlobalISel hash 5289e0e02a921a1b
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f -O0 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f -O2 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f -O0 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">float-convert.3f391f28.b9de22d2.726e1353.7f837d7784.ll <span class="dim">(mutant of</span> float-convert.3f391f28.b9de22d2.726e1353.ll<span class="dim">)</span></td><td class="l">fcvt_w_s_i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

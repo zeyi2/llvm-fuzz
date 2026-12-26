@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Attempting to emit FMV_H_X instruction but the Feature_HasHalfFPLoadStoreMove predicate(s) are not met</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Attempting to emit FMV_H_X instruction but the Feature_HasHalfFPLoadStoreMove predicate(s) are not met</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Attempting to emit FMV_H_X instruction but the Feature_HasHalfFPLoadStoreMove predicate(s) are not met <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">xandesbfhcvt-d.2cec2757c2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/xandesbfhcvt-d.ll">xandesbfhcvt-d.ll</a><span class="dim">)</span> @fcvt_bf16_wu via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+d,+xandesbfhcvt -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;2 x i64&gt;
+
+; Function Attrs: nounwind
+define bfloat @fcvt_bf16_wu(i32 %a) #0 {
+  %B1 = sub i32 %a, %a
+  %B = sub &lt;2 x i64&gt; splat (i64 -9223372036854775808), zeroinitializer
+  %1 = uitofp i32 %B1 to bfloat
+  store &lt;2 x i64&gt; %B, ptr @G, align 16
+  ret bfloat %1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+d,+xandesbfhcvt -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+d,+xandesbfhcvt -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">LLVM ERROR: Attempting to emit FMV_H_X instruction but the Feature_HasHalfFPLoadStoreMove predicate(s) are not met
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+d,+xandesbfhcvt -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;RISC-V Assembly Printer&#x27; on function &#x27;@fcvt_bf16_wu&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055bb217686cb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055bb217656a1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055bb2176914b
+3  libc.so.6 0x00007f5a9c645330
+4  libc.so.6 0x00007f5a9c69ebec pthread_kill + 284
+5  libc.so.6 0x00007f5a9c64527e gsignal + 30
+6  libc.so.6 0x00007f5a9c6288ff abort + 223
+7  llc       0x000055bb216bf2bd llvm::report_fatal_error(llvm::Twine const&amp;, bool) + 429
+8  llc       0x000055bb216bf106
+9  llc       0x000055bb1fe3a35e
+10 llc       0x000055bb1fbb6dab
+11 llc       0x000055bb200a0345 llvm::AsmPrinter::emitFunctionBody() + 5733
+12 llc       0x000055bb1fbb4937
+13 llc       0x000055bb203b7b01 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+14 llc       0x000055bb2095a207 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+15 llc       0x000055bb20962722 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+16 llc       0x000055bb2095afb0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+17 llc       0x000055bb1fb874d1
+18 llc       0x000055bb1fb84573 main + 1907
+19 libc.so.6 0x00007f5a9c62a1ca
+20 libc.so.6 0x00007f5a9c62a28b __libc_start_main + 139
+21 llc       0x000055bb1fb835e5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">xandesbfhcvt-d.2cec2757c2.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/xandesbfhcvt-d.ll">xandesbfhcvt-d.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32d -verify-machineinstrs -mattr=+d,+xandesbfhcvt -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv32: addi,and,beq,beqz,bgeu,bltu</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv32: addi,and,beq,beqz,bgeu,bltu</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-400eed158e-20261225-093742.html">explore-400eed158e-20261225-093742</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv32: addi,and,beq,beqz,bgeu,bltu <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zero-call-used-regs.d68a43ee.ece4fbc3.8ae5ad7e8e.ll <span class="dim">(mutant of</span> zero-call-used-regs.d68a43ee.ece4fbc3.ll<span class="dim">)</span> @used_gpr_arg_float via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zcb,+zfh,+zfhmin,+zvfh -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 400eed158e</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global float
+@G.1 = external global i1
+@G.2 = external global double
+@G.3 = external global i1
+@G.4 = external global float
+@G.5 = external global i64
+@G.6 = external global i8
+@G.7 = external global float
+
+define double @used_gpr_arg_float(double noundef %a, float noundef %b) #0 {
+entry:
+  %A6 = alloca i1, align 1
+  store i1 poison, ptr %A6, align 1
+  %A2 = alloca float, align 4
+  store float poison, ptr %A2, align 4
+  %A7 = alloca i1, align 1
+  store i1 poison, ptr %A7, align 1
+  %A = alloca i32, align 4
+  store i32 -1, ptr %A, align 4
+  %LGV = load float, ptr @G, align 4
+  %C = fcmp ole float 0.000000e+00, %LGV
+  %conv = fpext float %b to double
+  %mul = fmul double %conv, %a
+  %L = load i32, ptr %A, align 4
+  switch i32 %L, label %SW_D [
+    i32 -1563279129, label %SW_C
+    i32 -316586123, label %SW_C1
+    i32 -18268308, label %SW_C2
+  ]
+
+BB:                                               ; preds = %SW_C, %SW_D
+  %B1 = fdiv float %b, %b
+  %LGV12 = load i64, ptr @G.5, align 4
+  %B = lshr i64 -1, %LGV12
+  store i1 %C, ptr @G.1, align 1
+  store i64 %B, ptr %A7, align 4
+  store float %B1, ptr %A2, align 4
+  ret double %mul
+
+SW_D:                                             ; preds = %entry
+  br label %BB
+
+SW_C:                                             ; preds = %entry
+  %LGV9 = load float, ptr @G.4, align 4
+  %B7 = fadd float %b, %LGV
+  %C10 = fcmp ugt float %b, %LGV9
+  store i1 %C10, ptr %A7, align 1
+  %B3 = and i8 -128, 0
+  store i8 %B3, ptr @G.6, align 1
+  store float %B7, ptr @G.7, align 4
+  br label %BB
+
+SW_C1:                                            ; preds = %entry
+  %LGV3 = load double, ptr @G.2, align 8
+  %C5 = fcmp true float %LGV, +qnan
+  store i1 %C5, ptr %A6, align 1
+  ret double %LGV3
+
+SW_C2:                                            ; preds = %entry
+  %C6 = fcmp ule float %b, %b
+  %C4 = fcmp true float %b, +qnan
+  store i1 %C4, ptr @G.3, align 1
+  store i1 %C6, ptr %A7, align 1
+  ret double 1.000000e+00
+}
+
+attributes #0 = { &quot;target-cpu&quot;=&quot;generic&quot; &quot;target-features&quot;=&quot;+m,+f,+d&quot; &quot;zero-call-used-regs&quot;=&quot;used-gpr-arg&quot; }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zcb,+zfh,+zfhmin,+zvfh -O2&#x27; --funcs used_gpr_arg_float snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">64 of 64 inputs differ (first: #0)
+SelectionDAG hash ae0ac47bf9cec900, GlobalISel hash 6070bb0ce4c3fc70
+b0: llc -verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zcb,+zfh,+zfhmin,+zvfh -O2 -global-isel=0
+b1: llc -verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zcb,+zfh,+zfhmin,+zvfh -O0 -global-isel=0
+b2: llc -verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zcb,+zfh,+zfhmin,+zvfh -O2 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">zero-call-used-regs.d68a43ee.ece4fbc3.8ae5ad7e8e.ll <span class="dim">(mutant of</span> zero-call-used-regs.d68a43ee.ece4fbc3.ll<span class="dim">)</span></td><td class="l">used_gpr_arg_float</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv32-unknown-unknown -mattr=+zcb,+zfh,+zfhmin,+zvfh -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>

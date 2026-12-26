@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: bitcast i128</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: bitcast i128</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-8d4dd31a60-20261223-092848.html">explore-8d4dd31a60-20261223-092848</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: bitcast i128 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 7 configs, 5 test files, 31 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">constbarrier-rv64.ddc9f278e0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/GlobalISel/constbarrier-rv64.ll">constbarrier-rv64.ll</a><span class="dim">)</span> @constant_fold_barrier_i128 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+a -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 8d4dd31a60</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+
+define i128 @constant_fold_barrier_i128(i128 %x) {
+entry:
+  %and = and i128 %x, 2048
+  %C = icmp sgt i128 %and, 42
+  %add = add i128 %and, 2048
+  store i1 %C, ptr @G, align 1
+  ret i128 %add
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+a -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+a -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: bitcast: &#x27;  %const = bitcast i128 2048 to i128&#x27; (in function: constant_fold_barrier_i128)
+warning: Instruction selection used fallback path for constant_fold_barrier_i128</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">constbarrier-rv32.cb3b9cf892.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/GlobalISel/constbarrier-rv32.ll">constbarrier-rv32.ll</a><span class="dim">)</span></td><td class="l">constant_fold_barrier_i128</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O2</code></td></tr><tr><td class="l">constbarrier-rv64.ddc9f278e0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/GlobalISel/constbarrier-rv64.ll">constbarrier-rv64.ll</a><span class="dim">)</span></td><td class="l">constant_fold_barrier_i128</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx,+a -O3</code></td></tr><tr><td class="l">div_minsize.5df409e4.6268b7b708.ll <span class="dim">(mutant of</span> div_minsize.5df409e4.ll<span class="dim">)</span></td><td class="l">i128_sdiv</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zba,+zdinx,+zicond -O2</code></td></tr><tr><td class="l">div_minsize.5df409e4.886b13786e.ll <span class="dim">(mutant of</span> div_minsize.5df409e4.ll<span class="dim">)</span></td><td class="l">i128_sdiv</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+zba,+zdinx,+zbb -O3</code></td></tr><tr><td class="l">idiv_large.3d4a37c4.83e249568a.ll <span class="dim">(mutant of</span> idiv_large.3d4a37c4.ll<span class="dim">)</span></td><td class="l">udiv_i128</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvbb,+zhinx,+zicsr -O3 -code-model=medium</code></td></tr><tr><td class="l">idiv_large.3d4a37c4.cce2ab611a.ll <span class="dim">(mutant of</span> idiv_large.3d4a37c4.ll<span class="dim">)</span></td><td class="l">udiv_i128</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvbb,+zhinx -O2</code></td></tr><tr><td class="l">idiv_large.d73891b19f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/8d4dd31a607b6989371a8d533c72711e16117d29/llvm/test/CodeGen/RISCV/idiv_large.ll">idiv_large.ll</a><span class="dim">)</span></td><td class="l">udiv_i128</td><td class="l"><code>-mtriple=riscv32 -mattr=+zdinx,+zbs -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2026-12-26 13:07 UTC.</p>
