@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (VA.getValNo() == VAHi.getValNo() &amp;&amp; &quot;Values belong to different arguments&quot;), function int, file RISCVCallLowering.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (VA.getValNo() == VAHi.getValNo() &amp;&amp; &quot;Values belong to different arguments&quot;), function int, file RISCVCallLowering.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (VA.getValNo() == VAHi.getValNo() &amp;&amp; &quot;Values belong to different arguments&quot;), function int, file RISCVCallLowering.cpp <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vfwmaccbf16.7ac3641d84.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfwmaccbf16.ll">fixed-vectors-vfwmaccbf16.ll</a><span class="dim">)</span> @vfwmaccbf16_vf_v8f32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvfh,+zvfbfwma -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/4n6YPKh6T">https://godbolt.org/z/4n6YPKh6T</a> (llc-assertions-trunk, checked 2027-01-02 13:44 UTC): <a href="https://godbolt.org/z/4n6YPKh6T">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global &lt;4 x i1&gt;
+
+define &lt;8 x float&gt; @vfwmaccbf16_vf_v8f32(&lt;8 x float&gt; %a, bfloat %b, &lt;8 x bfloat&gt; %c) {
+  %b.head = insertelement &lt;8 x bfloat&gt; poison, bfloat %b, i32 0
+  %b.splat = shufflevector &lt;8 x bfloat&gt; %b.head, &lt;8 x bfloat&gt; poison, &lt;8 x i32&gt; zeroinitializer
+  %C = fcmp ord &lt;4 x float&gt; zeroinitializer, zeroinitializer
+  %b.ext = fpext &lt;8 x bfloat&gt; %b.splat to &lt;8 x float&gt;
+  %c.ext = fpext &lt;8 x bfloat&gt; %c to &lt;8 x float&gt;
+  %res = call &lt;8 x float&gt; @llvm.fma.v8f32(&lt;8 x float&gt; %b.ext, &lt;8 x float&gt; %c.ext, &lt;8 x float&gt; %a)
+  store &lt;4 x i1&gt; %C, ptr @G.2, align 1
+  ret &lt;8 x float&gt; %res
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare &lt;8 x float&gt; @llvm.fma.v8f32(&lt;8 x float&gt;, &lt;8 x float&gt;, &lt;8 x float&gt;) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvfh,+zvfbfwma -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">llc: /root/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVCallLowering.cpp:249: virtual unsigned int {anonymous}::RISCVIncomingValueHandler::assignCustomValue(llvm::CallLowering::ArgInfo&amp;, llvm::ArrayRef&lt;llvm::CCValAssign&gt;, std::function&lt;void()&gt;*): Assertion `VA.getValNo() == VAHi.getValNo() &amp;&amp; &quot;Values belong to different arguments&quot;&#x27; failed.<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.<br>Stack dump:</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvfh,+zvfbfwma -O0 -global-isel=0</code></td><td>0</td><td>44</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zvfh,+zvfbfwma -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zvfh,+zvfbfwma -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVCallLowering.cpp:250: virtual unsigned int (anonymous namespace)::RISCVIncomingValueHandler::assignCustomValue(CallLowering::ArgInfo &amp;, ArrayRef&lt;CCValAssign&gt;, std::function&lt;void ()&gt; *): Assertion `VA.getValNo() == VAHi.getValNo() &amp;&amp; &quot;Values belong to different arguments&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zvfh,+zvfbfwma -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;IRTranslator&#x27; on function &#x27;@vfwmaccbf16_vf_v8f32&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055d8646413bb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055d86463e391 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055d864641e3b
+3  libc.so.6 0x00007fac4a045330
+4  libc.so.6 0x00007fac4a09ebec pthread_kill + 284
+5  libc.so.6 0x00007fac4a04527e gsignal + 30
+6  libc.so.6 0x00007fac4a0288ff abort + 223
+7  libc.so.6 0x00007fac4a02881b
+8  libc.so.6 0x00007fac4a03b517
+9  llc       0x000055d862c9120f
+10 llc       0x000055d864ebf2b0 llvm::CallLowering::handleAssignments(llvm::CallLowering::ValueHandler&amp;, llvm::SmallVectorImpl&lt;llvm::CallLowering::ArgInfo&gt;&amp;, llvm::CCState&amp;, llvm::SmallVectorImpl&lt;llvm::CCValAssign&gt;&amp;, llvm::MachineIRBuilder&amp;, llvm::ArrayRef&lt;llvm::Register&gt;) const + 928
+11 llc       0x000055d862c8d67c
+12 llc       0x000055d864f35c63 llvm::IRTranslatorImpl::runOnMachineFunction(llvm::MachineFunction&amp;, llvm::function_ref&lt;llvm::GISelCSEInfo* ()&gt;, bool, llvm::function_ref&lt;llvm::AAResults* ()&gt;, llvm::function_ref&lt;llvm::BranchProbabilityInfo* ()&gt;, llvm::function_ref&lt;llvm::AssumptionCache* ()&gt;, llvm::TargetLibraryInfo*, llvm::LibcallLoweringInfo const*, llvm::SSPLayoutInfo*) + 3523
+13 llc       0x000055d864f36efd llvm::IRTranslatorLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 733
+14 llc       0x000055d8632b6501 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+15 llc       0x000055d86384f2e7 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+16 llc       0x000055d8638571b2 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+17 llc       0x000055d863850056 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 1942
+18 llc       0x000055d862a85791
+19 llc       0x000055d862a82833 main + 1907
+20 libc.so.6 0x00007fac4a02a1ca
+21 libc.so.6 0x00007fac4a02a28b __libc_start_main + 139
+22 llc       0x000055d862a818a5 _start + 37</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-vfwmaccbf16.7ac3641d84.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfwmaccbf16.ll">fixed-vectors-vfwmaccbf16.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvfh,+zvfbfwma -O0</code></td></tr><tr><td class="l">fixed-vectors-vfwmaccbf16.e14e314b28.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfwmaccbf16.ll">fixed-vectors-vfwmaccbf16.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfwma,+f -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

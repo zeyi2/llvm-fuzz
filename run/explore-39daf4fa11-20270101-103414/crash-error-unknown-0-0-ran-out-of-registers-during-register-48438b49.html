@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;intrinsic_vmax_mask_vv_nxv16i32_nxv16i32_nxv16i32&#x27;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;intrinsic_vmax_mask_vv_nxv16i32_nxv16i32_nxv16i32&#x27;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;intrinsic_vmax_mask_vv_nxv16i32_nxv16i32_nxv16i32&#x27; </td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vmax.63cfa530.712f074a50.ll <span class="dim">(mutant of</span> vmax.63cfa530.ll<span class="dim">)</span> @intrinsic_vmax_mask_vv_nxv16i32_nxv16i32_nxv16i32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/6c5qdf7Pz">https://godbolt.org/z/6c5qdf7Pz</a> (llc-assertions-trunk, checked 2027-01-01 14:15 UTC): <a href="https://godbolt.org/z/6c5qdf7Pz">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i32
+
+; Function Attrs: nounwind
+define &lt;vscale x 16 x i32&gt; @intrinsic_vmax_mask_vv_nxv16i32_nxv16i32_nxv16i32(&lt;vscale x 16 x i32&gt; %0, &lt;vscale x 16 x i32&gt; %1, &lt;vscale x 16 x i32&gt; %2, &lt;vscale x 16 x i1&gt; %3, i64 %4) #0 {
+entry:
+  %a = call &lt;vscale x 16 x i32&gt; @llvm.riscv.vmax.mask.nxv16i32.nxv16i32.i64(&lt;vscale x 16 x i32&gt; %0, &lt;vscale x 16 x i32&gt; %1, &lt;vscale x 16 x i32&gt; %2, &lt;vscale x 16 x i1&gt; %3, i64 %4, i64 1)
+  %E = extractelement &lt;vscale x 16 x i32&gt; %0, i1 true
+  store i32 %E, ptr @G, align 4
+  %B = xor &lt;vscale x 16 x i32&gt; %2, %a
+  ret &lt;vscale x 16 x i32&gt; %B
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(none)
+declare &lt;vscale x 16 x i32&gt; @llvm.riscv.vmax.mask.nxv16i32.nxv16i32.i64(&lt;vscale x 16 x i32&gt;, &lt;vscale x 16 x i32&gt;, &lt;vscale x 16 x i32&gt;, &lt;vscale x 16 x i1&gt;, i64, i64 immarg) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nofree nosync nounwind willreturn memory(none) }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>1</td><td>0</td><td class="msg err">error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;intrinsic_vmax_mask_vv_nxv16i32_nxv16i32_nxv16i32&#x27;</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0 -global-isel=0</code></td><td>0</td><td>36</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">error: &lt;unknown&gt;:0:0: ran out of registers during register allocation in function &#x27;intrinsic_vmax_mask_vv_nxv16i32_nxv16i32_nxv16i32&#x27;</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vmax.63cfa530.712f074a50.ll <span class="dim">(mutant of</span> vmax.63cfa530.ll<span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0</code></td></tr><tr><td class="l">vmax.63cfa530.ll</td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

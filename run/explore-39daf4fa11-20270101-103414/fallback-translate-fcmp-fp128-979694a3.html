@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: fcmp fp128</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: fcmp fp128</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: fcmp fp128 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">10 in 10 configs, 6 test files, 10 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">lround-llround.35b9c68a23.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/GlobalISel/lround-llround.ll">lround-llround.ll</a><span class="dim">)</span> @lround_f128 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx,+zcb -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i1
+
+; Function Attrs: nounwind
+define i32 @lround_f128(fp128 %a) #0 {
+  %C = fcmp oeq fp128 %a, %a
+  %r = call i32 @llvm.lround.i32.f128(fp128 %a)
+  store i1 %C, ptr @G.1, align 1
+  ret i32 %r
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare i32 @llvm.lround.i32.f128(fp128) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx,+zcb -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx,+zcb -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: fcmp: &#x27;  %C = fcmp oeq fp128 %a, %a&#x27; (in function: lround_f128)
+warning: Instruction selection used fallback path for lround_f128</pre>
+<h4>Occurrences (10):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fp128.39dccda8d6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/fp128.ll">fp128.ll</a><span class="dim">)</span></td><td class="l">modf</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx,+zdinx -O2 -code-model=medium</code></td></tr><tr><td class="l">fp128.4f33b4cc07.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/GlobalISel/fp128.ll">fp128.ll</a><span class="dim">)</span></td><td class="l">log2</td><td class="l"><code>-mtriple=riscv32 -mattr=+zhinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">fp128.51ec754281.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/GlobalISel/fp128.ll">fp128.ll</a><span class="dim">)</span></td><td class="l">fma</td><td class="l"><code>-mtriple=riscv64 -mattr=+zhinx,+zba -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">fp128.61c64f561b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/fp128.ll">fp128.ll</a><span class="dim">)</span></td><td class="l">ldexp_f128</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx -O0</code></td></tr><tr><td class="l">fp128.ed1817ccb1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/fp128.ll">fp128.ll</a><span class="dim">)</span></td><td class="l">modf</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3</code></td></tr><tr><td class="l">half-convert-strict.09515754aa.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/half-convert-strict.ll">half-convert-strict.ll</a><span class="dim">)</span></td><td class="l">fcvt_h_q</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -disable-strictnode-mutation -mattr=+zdinx,+zhinxmin,+xtheadba -O3</code></td></tr><tr><td class="l">lrint-conv.6766b4bf82.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/lrint-conv.ll">lrint-conv.ll</a><span class="dim">)</span></td><td class="l">test_lrint_ixx_f128</td><td class="l"><code>-mtriple=riscv64 -mattr=+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">lrint-conv.79df3e743b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/lrint-conv.ll">lrint-conv.ll</a><span class="dim">)</span></td><td class="l">test_llrint_ixx_f128</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">lround-llround.35b9c68a23.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/GlobalISel/lround-llround.ll">lround-llround.ll</a><span class="dim">)</span></td><td class="l">lround_f128</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zhinx,+zcb -O3</code></td></tr><tr><td class="l">musttail-indirect-args.f0fd75036a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/musttail-indirect-args.ll">musttail-indirect-args.ll</a><span class="dim">)</span></td><td class="l">caller_no_musttail_forward_indirect</td><td class="l"><code>-mtriple=riscv32 -mattr=+zdinx,+zfinx -O1 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: urem i64</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: urem i64</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: urem i64 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 30 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">inline-asm-zfinx-constraint-r.00d22ba411.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/inline-asm-zfinx-constraint-r.ll">inline-asm-zfinx-constraint-r.ll</a><span class="dim">)</span> @constraint_float_abi_name via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64 -verify-machineinstrs -mattr=+zfinx,+zvbb -O1 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@gf = external global float
+
+; Function Attrs: nounwind
+define float @constraint_float_abi_name(float %a) #0 {
+  %B = urem i64 9223372036854775807, 9223372036854775807
+  %1 = load float, ptr @gf, align 4
+  %2 = tail call float asm &quot;fadd.s $0, $1, $2&quot;, &quot;={t0},{a0},{s0}&quot;(float %a, float %1)
+  store i64 %B, ptr poison, align 4
+  ret float %2
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi=lp64 -verify-machineinstrs -mattr=+zfinx,+zvbb -O1 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi=lp64 -verify-machineinstrs -mattr=+zfinx,+zvbb -O1 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: urem: &#x27;  %B = urem i64 9223372036854775807, 9223372036854775807&#x27; (in function: constraint_float_abi_name)
+warning: Instruction selection used fallback path for constraint_float_abi_name</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">inline-asm-zfinx-constraint-r.00d22ba411.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/inline-asm-zfinx-constraint-r.ll">inline-asm-zfinx-constraint-r.ll</a><span class="dim">)</span></td><td class="l">constraint_float_abi_name</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64 -verify-machineinstrs -mattr=+zfinx,+zvbb -O1 -code-model=medium</code></td></tr><tr><td class="l">memset-pattern.bd4ab6d6c4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/memset-pattern.ll">memset-pattern.ll</a><span class="dim">)</span></td><td class="l">memset_x</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">zilsd.dc2020cd7b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l">large_offset</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zilsd,+zfinx -O3 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

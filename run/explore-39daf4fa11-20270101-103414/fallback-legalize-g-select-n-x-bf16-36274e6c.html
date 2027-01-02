@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_SELECT &lt;N x bf16&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_SELECT &lt;N x bf16&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_SELECT &lt;N x bf16&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 1 test files, 12 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-select-bf16.4316b6dd28.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-select-bf16.ll">fixed-vectors-select-bf16.ll</a><span class="dim">)</span> @selectcc_v16bf16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+v,+zfbfmin,+f -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i1
+
+define &lt;16 x bfloat&gt; @selectcc_v16bf16(bfloat %a, bfloat %b, &lt;16 x bfloat&gt; %c, &lt;16 x bfloat&gt; %d) {
+  %cmp = fcmp oeq bfloat %a, %b
+  %v = select i1 %cmp, &lt;16 x bfloat&gt; %c, &lt;16 x bfloat&gt; %d
+  %C = icmp slt i1 %cmp, false
+  store i1 %C, ptr @G, align 1
+  ret &lt;16 x bfloat&gt; %v
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+d,+v,+zfbfmin,+f -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+d,+v,+zfbfmin,+f -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %64:_(&lt;16 x bf16&gt;) = G_SELECT %126:_(i32), %2:_, %3:_ (in function: selectcc_v16bf16)
+warning: Instruction selection used fallback path for selectcc_v16bf16</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-select-bf16.4316b6dd28.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-select-bf16.ll">fixed-vectors-select-bf16.ll</a><span class="dim">)</span></td><td class="l">selectcc_v16bf16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+v,+zfbfmin,+f -O2</code></td></tr><tr><td class="l">fixed-vectors-select-bf16.49ae3c3cdf.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-select-bf16.ll">fixed-vectors-select-bf16.ll</a><span class="dim">)</span></td><td class="l">select_v16bf16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+d,+v,+zfbfmin -O2</code></td></tr><tr><td class="l">fixed-vectors-select-bf16.9cb2a03867.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-select-bf16.ll">fixed-vectors-select-bf16.ll</a><span class="dim">)</span></td><td class="l">selectcc_v4bf16</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+v,+zfbfmin -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: br</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: br</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: br <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 170 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">blockaddress.b302a7eafa.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/GlobalISel/blockaddress.ll">blockaddress.ll</a><span class="dim">)</span> @ret_blockaddress via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+zdinx,+m -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i64
+
+; Function Attrs: nounwind
+define ptr @ret_blockaddress() #0 {
+  br label %block
+
+block:                                            ; preds = %0
+  %LGV = load i64, ptr @G.2, align 4
+  %B = and i64 %LGV, -1
+  store i64 %B, ptr poison, align 4
+  %C = fcmp uno double 0.000000e+00, 1.000000e+00
+  store i1 %C, ptr poison, align 1
+  ret ptr blockaddress(@ret_blockaddress, %block)
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+zdinx,+m -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+zdinx,+m -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: br: &#x27;  br label %block&#x27; (in function: ret_blockaddress)
+warning: Instruction selection used fallback path for ret_blockaddress</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">atomic-cmpxchg-branch-on-result.4e76460685.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/atomic-cmpxchg-branch-on-result.ll">atomic-cmpxchg-branch-on-result.ll</a><span class="dim">)</span></td><td class="l">cmpxchg_and_irrelevant_branch</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+a,+zacas,+zabha,+m,+zhinx -O2</code></td></tr><tr><td class="l">blockaddress.b302a7eafa.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/GlobalISel/blockaddress.ll">blockaddress.ll</a><span class="dim">)</span></td><td class="l">ret_blockaddress</td><td class="l"><code>-mtriple=riscv32 -relocation-model=pic -verify-machineinstrs -mattr=+zdinx,+m -O0</code></td></tr><tr><td class="l">fold-scalar-load-crash.51e6846cbd.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fold-scalar-load-crash.ll">fold-scalar-load-crash.ll</a><span class="dim">)</span></td><td class="l">test</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+xtheadmemidx,+zdinx -O2</code></td></tr><tr><td class="l">freeze-load-zext-copytoreg.d3245b9539.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/freeze-load-zext-copytoreg.ll">freeze-load-zext-copytoreg.ll</a><span class="dim">)</span></td><td class="l">freeze_i8_load_multi_bb</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx -O1 -code-model=small -verify-machineinstrs</code></td></tr><tr><td class="l">inline-asm-mem-constraint.9d74aa6e62.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/inline-asm-mem-constraint.ll">inline-asm-mem-constraint.ll</a><span class="dim">)</span></td><td class="l">constraint_m_with_local_1</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -no-integrated-as -mattr=+zhinx -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

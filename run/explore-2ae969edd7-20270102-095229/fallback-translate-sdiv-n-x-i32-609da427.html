@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: sdiv &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: sdiv &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: sdiv &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 14 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">pr94265.27cd88abf1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/pr94265.ll">pr94265.ll</a><span class="dim">)</span> @PR94265 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32-- -mattr=+zve32x,+zvl128b,+zfinx -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;8 x i1&gt;
+
+define &lt;8 x i16&gt; @PR94265(&lt;8 x i32&gt; %a0) {
+  %t1 = sdiv &lt;8 x i32&gt; %a0, splat (i32 64)
+  %t2 = trunc &lt;8 x i32&gt; %t1 to &lt;8 x i16&gt;
+  %t3 = shl &lt;8 x i16&gt; %t2, splat (i16 10)
+  %C = icmp slt &lt;8 x i32&gt; %a0, %a0
+  store &lt;8 x i1&gt; %C, ptr @G, align 1
+  ret &lt;8 x i16&gt; %t3
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32-- -mattr=+zve32x,+zvl128b,+zfinx -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32-- -mattr=+zve32x,+zvl128b,+zfinx -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: sdiv: &#x27;  %t1 = sdiv &lt;8 x i32&gt; %a0, splat (i32 64)&#x27; (in function: PR94265)
+warning: Instruction selection used fallback path for PR94265</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-mem.bd1ea1f501.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/double-mem.ll">double-mem.ll</a><span class="dim">)</span></td><td class="l">fld_stack</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32 -mattr=+zhinx -O1</code></td></tr><tr><td class="l">pr94265.27cd88abf1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/pr94265.ll">pr94265.ll</a><span class="dim">)</span></td><td class="l">PR94265</td><td class="l"><code>-mtriple=riscv32-- -mattr=+zve32x,+zvl128b,+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">zfh-half-intrinsics.3a853ece44.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/zfh-half-intrinsics.ll">zfh-half-intrinsics.ll</a><span class="dim">)</span></td><td class="l">lround_f16</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi ilp32 -mattr=+zhinx,+zvbb -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

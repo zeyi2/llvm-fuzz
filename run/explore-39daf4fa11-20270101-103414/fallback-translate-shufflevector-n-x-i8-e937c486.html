@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: shufflevector &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: shufflevector &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: shufflevector &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 8 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">attributes.0d649a69c0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/attributes.ll">attributes.ll</a><span class="dim">)</span> @atomic_load_i8_seq_cst via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+zdinx -O1 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global float
+@G.1 = external global i1
+
+; Function Attrs: nounwind
+define i8 @atomic_load_i8_seq_cst(ptr %a) #0 {
+  %S = shufflevector &lt;8 x i8&gt; splat (i8 -128), &lt;8 x i8&gt; splat (i8 1), &lt;8 x i32&gt; poison
+  %B = sdiv &lt;8 x i8&gt; splat (i8 -128), %S
+  %LGV = load float, ptr @G, align 4
+  %C = fcmp une float %LGV, 1.401300e-45
+  %1 = load atomic i8, ptr %a seq_cst, align 1
+  store i1 %C, ptr @G.1, align 1
+  store &lt;8 x i8&gt; %B, ptr poison, align 8
+  ret i8 %1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+zdinx -O1 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+zdinx -O1 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: shufflevector: &#x27;  %S = shufflevector &lt;8 x i8&gt; splat (i8 -128), &lt;8 x i8&gt; splat (i8 1), &lt;8 x i32&gt; poison&#x27; (in function: atomic_load_i8_seq_cst)
+warning: Instruction selection used fallback path for atomic_load_i8_seq_cst</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">attributes.0d649a69c0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/attributes.ll">attributes.ll</a><span class="dim">)</span></td><td class="l">atomic_load_i8_seq_cst</td><td class="l"><code>-mtriple=riscv32 -mattr=+zdinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">rvp-insert-subvector.198867a16f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvp-insert-subvector.ll">rvp-insert-subvector.ll</a><span class="dim">)</span></td><td class="l">insert_zero_v4i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+zbb,+zfinx -O2</code></td></tr><tr><td class="l">umulh.fdc2206e79.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/umulh.ll">umulh.ll</a><span class="dim">)</span></td><td class="l">umulh_v16i8</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx -O3 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

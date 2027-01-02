@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Attempting to emit FSGNJN_H instruction but the Feature_HasStdExtZfh predicate(s) are not met</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Attempting to emit FSGNJN_H instruction but the Feature_HasStdExtZfh predicate(s) are not met</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Attempting to emit FSGNJN_H instruction but the Feature_HasStdExtZfh predicate(s) are not met <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 2 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-zfa-fli.3609ada706.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/half-zfa-fli.ll">half-zfa-fli.ll</a><span class="dim">)</span> @loadfpimm15 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32f -mattr=+zfa,+zvfh -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/8v6xr5f4o">https://godbolt.org/z/8v6xr5f4o</a> (llc-assertions-trunk, checked 2026-12-31 13:56 UTC): <a href="https://godbolt.org/z/8v6xr5f4o">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i64
+@G.1 = external global i64
+
+define half @loadfpimm15() {
+  %LGV1 = load i64, ptr @G.1, align 4
+  %LGV = load i64, ptr @G, align 4
+  %C = icmp sle i64 %LGV, %LGV1
+  store i1 %C, ptr poison, align 1
+  ret half -6.103520e-05
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32f -mattr=+zfa,+zvfh -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">LLVM ERROR: Attempting to emit FSGNJN_H instruction but the Feature_HasStdExtZfh predicate(s) are not met<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.<br>Stack dump:</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32f -mattr=+zfa,+zvfh -O3 -verify-machineinstrs -global-isel=0</code></td><td>0</td><td>21</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -target-abi ilp32f -mattr=+zfa,+zvfh -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -target-abi ilp32f -mattr=+zfa,+zvfh -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">LLVM ERROR: Attempting to emit FSGNJN_H instruction but the Feature_HasStdExtZfh predicate(s) are not met
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -target-abi ilp32f -mattr=+zfa,+zvfh -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;RISC-V Assembly Printer&#x27; on function &#x27;@loadfpimm15&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055ed3d0c58eb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055ed3d0c28c1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055ed3d0c636b
+3  libc.so.6 0x00007f764c845330
+4  libc.so.6 0x00007f764c89ebec pthread_kill + 284
+5  libc.so.6 0x00007f764c84527e gsignal + 30
+6  libc.so.6 0x00007f764c8288ff abort + 223
+7  llc       0x000055ed3d02ab0d llvm::report_fatal_error(llvm::Twine const&amp;, bool) + 429
+8  llc       0x000055ed3d02a956
+9  llc       0x000055ed3b79d83e
+10 llc       0x000055ed3b5122eb
+11 llc       0x000055ed3ba065a5 llvm::AsmPrinter::emitFunctionBody() + 5733
+12 llc       0x000055ed3b50fe77
+13 llc       0x000055ed3bd1f9f1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+14 llc       0x000055ed3c2c3757 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+15 llc       0x000055ed3c2cbc72 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+16 llc       0x000055ed3c2c4500 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+17 llc       0x000055ed3b4e2251
+18 llc       0x000055ed3b4df2f3 main + 1907
+19 libc.so.6 0x00007f764c82a1ca
+20 libc.so.6 0x00007f764c82a28b __libc_start_main + 139
+21 llc       0x000055ed3b4de365 _start + 37</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">half-zfa-fli.3609ada706.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/half-zfa-fli.ll">half-zfa-fli.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32f -mattr=+zfa,+zvfh -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">half-zfa.52fe1c03b8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/half-zfa.ll">half-zfa.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -target-abi lp64f -mattr=+zfa,+zfhmin,+zvfh -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

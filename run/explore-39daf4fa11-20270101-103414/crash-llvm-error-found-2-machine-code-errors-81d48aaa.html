@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: LLVM ERROR: Found 2 machine code errors.</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: LLVM ERROR: Found 2 machine code errors.</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">LLVM ERROR: Found 2 machine code errors. <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zilsd.cfff3181ff.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span> @large_offset via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+zfa,+zihintpause -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/qK868M581">https://godbolt.org/z/qK868M581</a> (llc-assertions-trunk, checked 2027-01-01 14:15 UTC): <a href="https://godbolt.org/z/qK868M581">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">; Function Attrs: nounwind
+define void @large_offset(ptr captures(none) %p, i64 %d) #0 {
+entry:
+  %add.ptr = getelementptr inbounds i64, ptr %p, i64 2000
+  %L = load i64, ptr %add.ptr, align 4
+  %a = load i64, ptr %add.ptr, align 8
+  %B = and i64 %a, %L
+  %b = add i64 %a, 1
+  store i64 %b, ptr %add.ptr, align 8
+  store i64 %B, ptr poison, align 4
+  ret void
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+zfa,+zihintpause -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err"><br># After RISC-V Load / Store Optimizer<br># Machine code for function large_offset: NoPHIs, TracksLiveness, NoVRegs, Legalized, RegBankSelected, Selected, TiedOpsRewritten, TracksDebugUserValues</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+zfa,+zihintpause -O2 -verify-machineinstrs -global-isel=0</code></td><td>0</td><td>9</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+zfa,+zihintpause -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+zfa,+zihintpause -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code"># After RISC-V Load / Store Optimizer
+# Machine code for function large_offset: NoPHIs, TracksLiveness, NoVRegs, Legalized, RegBankSelected, Selected, TiedOpsRewritten, TracksDebugUserValues
+Function Live Ins: $x10, $x11, $x12
+bb.0.entry:
+  liveins: $x10, $x11, $x12
+  renamable $x11 = LUI 4
+  renamable $x10 = nuw nusw inbounds ADD killed renamable $x10, killed renamable $x11
+  renamable $x12_x13 = LD_RV32 renamable $x10, -384 :: (load (i64) from %ir.add.ptr)
+  $x14_x15 = LD_RV32 $x10, -384 :: (load (i32) from %ir.add.ptr), (load (i32) from %ir.add.ptr + 4)
+  renamable $x16 = ADDI renamable $x12, 1
+  renamable $x12 = AND renamable $x12, killed renamable $x14
+  renamable $x11 = SLTIU renamable $x16, 1
+  renamable $x15 = AND renamable $x13, killed renamable $x15
+  renamable $x17 = ADD killed renamable $x13, killed renamable $x11
+  SD_RV32 killed renamable $x16_x17, killed renamable $x10, -384 :: (store (i64) into %ir.add.ptr)
+  SW killed $x12, $x10, 0 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+  SW killed $x15, $x10, 4 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+  PseudoRET
+# End machine code for function large_offset.
+*** Bad machine code: Using an undefined physical register ***
+- function:    large_offset
+- basic block: %bb.0 entry (0x55d73d679f88)
+- instruction: SW killed $x12, $x10, 0 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+- operand 1:   $x10
+*** Bad machine code: Using an undefined physical register ***
+- function:    large_offset
+- basic block: %bb.0 entry (0x55d73d679f88)
+- instruction: SW killed $x15, $x10, 4 :: (store (i32) into `ptr poison`), (store (i32) into `ptr poison` + 4)
+- operand 1:   $x10
+LLVM ERROR: Found 2 machine code errors.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+zfa,+zihintpause -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;Verify generated machine code&#x27; on function &#x27;@large_offset&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000055d70102941b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000055d7010263f1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000055d701029e9b
+3  libc.so.6 0x00007f1311a45330
+4  libc.so.6 0x00007f1311a9ebec pthread_kill + 284
+5  libc.so.6 0x00007f1311a4527e gsignal + 30
+6  libc.so.6 0x00007f1311a288ff abort + 223
+7  llc       0x000055d700f8e4dd llvm::report_fatal_error(llvm::Twine const&amp;, bool) + 429
+8  llc       0x000055d6ffdc0e30 llvm::initializeMachineVerifierLegacyPassPass(llvm::PassRegistry&amp;) + 0
+9  llc       0x000055d6ffdc1f42
+10 llc       0x000055d6ffc821c1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+11 llc       0x000055d700225f17 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+12 llc       0x000055d70022e432 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+13 llc       0x000055d700226cc0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+14 llc       0x000055d6ff4447d1
+15 llc       0x000055d6ff441873 main + 1907
+16 libc.so.6 0x00007f1311a2a1ca
+17 libc.so.6 0x00007f1311a2a28b __libc_start_main + 139
+18 llc       0x000055d6ff4408e5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">zilsd.cfff3181ff.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/GlobalISel/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zilsd,+zilsd-word-align,+zfa,+zihintpause -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

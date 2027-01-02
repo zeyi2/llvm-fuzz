@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_CTLZ</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_CTLZ</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_CTLZ <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 120 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">orc-b-patterns.f1f63ace8f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/orc-b-patterns.ll">orc-b-patterns.ll</a><span class="dim">)</span> @orc_b_i32_sub_shl8x_x_lsb_preshifted via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+zihintpause -O0 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global i128
+
+define i32 @orc_b_i32_sub_shl8x_x_lsb_preshifted(i32 %x) {
+entry:
+  %LGV = load i128, ptr @G.2, align 4
+  %shr = lshr i32 %x, 11
+  %and = and i32 %shr, 16843009
+  %B = sdiv i128 0, %LGV
+  %sub = mul i32 %and, 255
+  store i128 %B, ptr poison, align 4
+  ret i32 %sub
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+zihintpause -O0 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+zihintpause -O0 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %1117:_(i32) = G_CTLZ %19:_(i128) (in function: orc_b_i32_sub_shl8x_x_lsb_preshifted)
+warning: Instruction selection used fallback path for orc_b_i32_sub_shl8x_x_lsb_preshifted</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">orc-b-patterns.f1f63ace8f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/orc-b-patterns.ll">orc-b-patterns.ll</a><span class="dim">)</span></td><td class="l">orc_b_i32_sub_shl8x_x_lsb_preshifted</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbb,+zihintpause -O0 -code-model=medium</code></td></tr><tr><td class="l">selectcc-to-shiftand.7d5d63c990.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/selectcc-to-shiftand.ll">selectcc-to-shiftand.ll</a><span class="dim">)</span></td><td class="l">neg_sel_special_constant</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">uadd_sat.9b0cd3fa50.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/uadd_sat.ll">uadd_sat.ll</a><span class="dim">)</span></td><td class="l">func2</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+zbb,+zicond -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

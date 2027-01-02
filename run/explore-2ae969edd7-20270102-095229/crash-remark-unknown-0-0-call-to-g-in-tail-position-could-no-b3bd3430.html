@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: remark: &lt;unknown&gt;:0:0: call to &#x27;g&#x27; in tail position could not be lowered as a tail call</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: remark: &lt;unknown&gt;:0:0: call to &#x27;g&#x27; in tail position could not be lowered as a tail call</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">remark: &lt;unknown&gt;:0:0: call to &#x27;g&#x27; in tail position could not be lowered as a tail call <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zbb-logic-of-zero-compares.b2d3adbb47.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/zbb-logic-of-zero-compares.ll">zbb-logic-of-zero-compares.ll</a><span class="dim">)</span> @either_zero_br via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+f,+zcb -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/PKWbhjxnM">https://godbolt.org/z/PKWbhjxnM</a> (llc-assertions-trunk, checked 2027-01-02 13:44 UTC): <a href="https://godbolt.org/z/PKWbhjxnM">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.2 = external global half
+
+declare void @g()
+
+define void @either_zero_br(i32 %a, i32 %b) {
+  %LGV = load half, ptr @G.2, align 2
+  %y = icmp eq i32 %b, 0
+  %C = fcmp false half %LGV, +qnan
+  %r = or i1 %C, %y
+  br i1 %r, label %t, label %f
+
+t:                                                ; preds = %0
+  tail call void @g()
+  ret void
+
+f:                                                ; preds = %0
+  ret void
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+f,+zcb -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">remark: &lt;unknown&gt;:0:0: call to &#x27;g&#x27; in tail position could not be lowered as a tail call<br>Unhandled predicate<br>UNREACHABLE executed at /root/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVInstructionSelector.cpp:2616!</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+f,+zcb -O2 -verify-machineinstrs -global-isel=0</code></td><td>0</td><td>3</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+zbb,+f,+zcb -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+zbb,+f,+zcb -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: call to &#x27;g&#x27; in tail position could not be lowered as a tail call
+Unhandled predicate
+UNREACHABLE executed at /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVInstructionSelector.cpp:2616!
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -mattr=+zbb,+f,+zcb -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@either_zero_br&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000563465f523bb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000563465f4f391 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000563465f52e3b
+3  libc.so.6 0x00007f7556445330
+4  libc.so.6 0x00007f755649ebec pthread_kill + 284
+5  libc.so.6 0x00007f755644527e gsignal + 30
+6  libc.so.6 0x00007f75564288ff abort + 223
+7  llc       0x0000563465eb7b7f
+8  llc       0x00005634645b1de9
+9  llc       0x00005634645a509a
+10 llc       0x0000563466850437 llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 1255
+11 llc       0x0000563466851bc1 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+12 llc       0x0000563464bc7501 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+13 llc       0x00005634651602e7 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+14 llc       0x00005634651681b2 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+15 llc       0x0000563465161056 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 1942
+16 llc       0x0000563464396791
+17 llc       0x0000563464393833 main + 1907
+18 libc.so.6 0x00007f755642a1ca
+19 libc.so.6 0x00007f755642a28b __libc_start_main + 139
+20 llc       0x00005634643928a5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">zbb-logic-of-zero-compares.b2d3adbb47.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/zbb-logic-of-zero-compares.ll">zbb-logic-of-zero-compares.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -mattr=+zbb,+f,+zcb -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

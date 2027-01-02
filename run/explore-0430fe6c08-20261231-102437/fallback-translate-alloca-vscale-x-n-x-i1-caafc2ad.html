@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: alloca &lt;vscale x N x i1&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: alloca &lt;vscale x N x i1&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: alloca &lt;vscale x N x i1&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 5 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vdiv-sdnode.100d9c18eb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/vdiv-sdnode.ll">vdiv-sdnode.ll</a><span class="dim">)</span> @vdiv_vx_nxv8i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+c,+zdinx -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;vscale x 8 x i64&gt; @vdiv_vx_nxv8i64(&lt;vscale x 8 x i64&gt; %va, i64 %b) {
+  %A = alloca &lt;vscale x 8 x i1&gt;, align 1
+  store &lt;vscale x 8 x i1&gt; poison, ptr %A, align 1
+  %head = insertelement &lt;vscale x 8 x i64&gt; poison, i64 %b, i32 0
+  %splat = shufflevector &lt;vscale x 8 x i64&gt; %head, &lt;vscale x 8 x i64&gt; poison, &lt;vscale x 8 x i32&gt; zeroinitializer
+  %C = icmp ne &lt;vscale x 8 x i64&gt; %head, %va
+  %vc = sdiv &lt;vscale x 8 x i64&gt; %va, %splat
+  store &lt;vscale x 8 x i1&gt; %C, ptr %A, align 1
+  ret &lt;vscale x 8 x i64&gt; %vc
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+c,+zdinx -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+c,+zdinx -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: alloca: &#x27;  %A = alloca &lt;vscale x 8 x i1&gt;, align 1&#x27; (in function: vdiv_vx_nxv8i64)
+warning: Instruction selection used fallback path for vdiv_vx_nxv8i64</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">combine-reduce-add-to-vcpop.e846ee67ea.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/combine-reduce-add-to-vcpop.ll">combine-reduce-add-to-vcpop.ll</a><span class="dim">)</span></td><td class="l">test_nxv8i1</td><td class="l"><code>-mtriple=riscv64 -mattr=+zve32x,+zvl128b,+zbb,+zdinx -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">reserved-regs-zfinx.bf5f89ae45.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/reserved-regs-zfinx.ll">reserved-regs-zfinx.ll</a><span class="dim">)</span></td><td class="l">use_many_half</td><td class="l"><code>-mtriple=riscv32 -mattr=+zhinx,+reserve-x5,+zve32x -O1 -verify-machineinstrs</code></td></tr><tr><td class="l">vdiv-sdnode.100d9c18eb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/vdiv-sdnode.ll">vdiv-sdnode.ll</a><span class="dim">)</span></td><td class="l">vdiv_vx_nxv8i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+c,+zdinx -O3</code></td></tr><tr><td class="l">vdot4au.d0ec5b284e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/vdot4au.ll">vdot4au.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vdot4au_mask_vv_nxv16i32_nxv16i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zfinx -O3</code></td></tr><tr><td class="l">vdot4aus.257edfbfc9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/vdot4aus.ll">vdot4aus.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vdot4aus_mask_vx_nxv8i32_i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zdinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

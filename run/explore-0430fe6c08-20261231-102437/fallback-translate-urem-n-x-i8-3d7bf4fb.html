@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: urem &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: urem &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: urem &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 2 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">sext-zext-trunc.1a39e984ea.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/sext-zext-trunc.ll">sext-zext-trunc.ll</a><span class="dim">)</span> @sext_i1_to_i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zfinx -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;8 x i8&gt;
+
+; Function Attrs: nounwind
+define i64 @sext_i1_to_i64(i1 %a) #0 {
+  %B = urem &lt;8 x i8&gt; splat (i8 42), splat (i8 -128)
+  %1 = sext i1 %a to i64
+  store &lt;8 x i8&gt; %B, ptr @G, align 8
+  ret i64 %1
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zfinx -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zfinx -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: urem: &#x27;  %B = urem &lt;8 x i8&gt; splat (i8 42), splat (i8 -128)&#x27; (in function: sext_i1_to_i64)
+warning: Instruction selection used fallback path for sext_i1_to_i64</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fp-fcanonicalize.89800b58e3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/fp-fcanonicalize.ll">fp-fcanonicalize.ll</a><span class="dim">)</span></td><td class="l">fcanonicalize_softfloat</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O2</code></td></tr><tr><td class="l">half-convert-strict.5b49e1512e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/half-convert-strict.ll">half-convert-strict.ll</a><span class="dim">)</span></td><td class="l">fcvt_h_ui</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64 -disable-strictnode-mutation -mattr=+zhinx -O1</code></td></tr><tr><td class="l">rvp-simd-32.c5531207.1e0c2d898f.ll <span class="dim">(mutant of</span> rvp-simd-32.c5531207.ll<span class="dim">)</span></td><td class="l">test_pslide1up_v4i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zdinx -O2</code></td></tr><tr><td class="l">sext-zext-trunc.1a39e984ea.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/sext-zext-trunc.ll">sext-zext-trunc.ll</a><span class="dim">)</span></td><td class="l">sext_i1_to_i64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zfinx -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

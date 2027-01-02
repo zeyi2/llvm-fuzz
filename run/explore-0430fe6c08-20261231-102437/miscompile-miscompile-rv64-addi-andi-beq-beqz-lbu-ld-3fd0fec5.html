@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: addi,andi,beq,beqz,lbu,ld</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: addi,andi,beq,beqz,lbu,ld</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: addi,andi,beq,beqz,lbu,ld <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zbb-logic-neg-imm.9a5704801d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/zbb-logic-neg-imm.ll">zbb-logic-neg-imm.ll</a><span class="dim">)</span> @orarray100 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zvkb -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.4 = external global i1
+
+define void @orarray100(ptr %a) {
+entry:
+  br label %for.body
+
+for.cond.cleanup:                                 ; preds = %BB
+  ret void
+
+for.body:                                         ; preds = %BB, %entry
+  %indvars.iv = phi i64 [ 0, %entry ], [ %indvars.iv.next, %BB ]
+  %arrayidx = getelementptr inbounds nuw i32, ptr %a, i64 %indvars.iv
+  %L = load i1, ptr %arrayidx, align 1
+  %0 = load i32, ptr %arrayidx, align 4
+  %or = or i32 %0, 65535
+  store i32 %or, ptr %arrayidx, align 4
+  %indvars.iv.next = add nuw nsw i64 %indvars.iv, 1
+  switch i1 %L, label %SW_D [
+    i1 false, label %SW_C
+    i1 true, label %SW_C1
+  ]
+
+BB:                                               ; preds = %SW_C1, %SW_D
+  %exitcond.not = icmp eq i64 %indvars.iv.next, 100
+  br i1 %exitcond.not, label %for.cond.cleanup, label %for.body
+
+SW_D:                                             ; preds = %SW_D, %for.body
+  %LGV = load i1, ptr @G.4, align 1
+  br i1 %LGV, label %BB, label %SW_D
+
+SW_C:                                             ; preds = %for.body
+  ret void
+
+SW_C1:                                            ; preds = %for.body
+  br label %BB
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zvkb -O0&#x27; --funcs orarray100 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">62 of 64 inputs differ (first: #1)
+SelectionDAG hash 5e3660d26a8b2fc9, GlobalISel hash ace36b212ffb4ce2
+b0: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zvkb -O0 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zvkb -O2 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zvkb -O0 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">zbb-logic-neg-imm.9a5704801d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/zbb-logic-neg-imm.ll">zbb-logic-neg-imm.ll</a><span class="dim">)</span></td><td class="l">orarray100</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zbb,+zvkb -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

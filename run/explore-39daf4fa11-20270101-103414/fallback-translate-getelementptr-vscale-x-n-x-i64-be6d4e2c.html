@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x i64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x i64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x i64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 4 configs, 4 test files, 153 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">legalize-load-sdnode.df6f64cc09.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/legalize-load-sdnode.ll">legalize-load-sdnode.ll</a><span class="dim">)</span> @load_nxv5f16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+f,+d,+zbs -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global half
+
+define &lt;vscale x 5 x half&gt; @load_nxv5f16(ptr %ptr) {
+  %A = alloca i1, align 1
+  %L2 = load i128, ptr %A, align 4
+  store i1 poison, ptr %A, align 1
+  %G = getelementptr &lt;vscale x 1 x i64&gt;, ptr %ptr, i128 %L2
+  %LGV = load half, ptr @G, align 2
+  %v = load &lt;vscale x 5 x half&gt;, ptr %ptr, align 16
+  %C = fcmp uno half 5.960460e-08, %LGV
+  store i1 %C, ptr %G, align 1
+  ret &lt;vscale x 5 x half&gt; %v
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+f,+d,+zbs -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+f,+d,+zbs -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 1 x i64&gt;, ptr %ptr, i128 %L2&#x27; (in function: load_nxv5f16)
+warning: Instruction selection used fallback path for load_nxv5f16</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">access-fixed-objects-by-rvv.7cd51a9e5c.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/access-fixed-objects-by-rvv.ll">access-fixed-objects-by-rvv.ll</a><span class="dim">)</span></td><td class="l">access_fixed_and_vector_objects</td><td class="l"><code>-mtriple=riscv64 -mattr=+m,+v,+c,+zicond -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-abs.c064cf2a4e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-abs.ll">fixed-vectors-abs.ll</a><span class="dim">)</span></td><td class="l">abs_v4i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+experimental-zvabd,+zbs,+a -O0</code></td></tr><tr><td class="l">legalize-load-sdnode.df6f64cc09.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/legalize-load-sdnode.ll">legalize-load-sdnode.ll</a><span class="dim">)</span></td><td class="l">load_nxv5f16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+f,+d,+zbs -O3</code></td></tr><tr><td class="l">vlseg-rv64.e738e22dbc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/vlseg-rv64.ll">vlseg-rv64.ll</a><span class="dim">)</span></td><td class="l">test_vlseg3_mask_nxv1i16_triscv.vector.tuple_nxv2i8_3t</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zve64d,+d,+zvfh,+zvfbfmin,+zvbb -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

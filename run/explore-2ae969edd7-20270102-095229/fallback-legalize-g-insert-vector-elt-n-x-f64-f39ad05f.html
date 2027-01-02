@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x f64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_INSERT_VECTOR_ELT &lt;N x f64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_INSERT_VECTOR_ELT &lt;N x f64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 13 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-sitofp-vp.8ced8840b5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-sitofp-vp.ll">fixed-vectors-sitofp-vp.ll</a><span class="dim">)</span> @vsitofp_v4f64_v4i16_unmasked via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+zvfh,+zicond -O2 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global double
+@G.4 = external global &lt;4 x double&gt;
+
+define &lt;4 x double&gt; @vsitofp_v4f64_v4i16_unmasked(&lt;4 x i16&gt; %va, i32 zeroext %evl) {
+  %LGV = load double, ptr @G.3, align 8
+  %v = sitofp &lt;4 x i16&gt; %va to &lt;4 x double&gt;
+  %I = insertelement &lt;4 x double&gt; %v, double %LGV, i32 %evl
+  store &lt;4 x double&gt; %I, ptr @G.4, align 32
+  ret &lt;4 x double&gt; %v
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -mattr=+m,+zvfh,+zicond -O2 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -mattr=+m,+zvfh,+zicond -O2 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %7:_(&lt;4 x f64&gt;) = G_INSERT_VECTOR_ELT %6:_, %4:_(f64), %1:_(i32) (in function: vsitofp_v4f64_v4i16_unmasked)
+warning: Instruction selection used fallback path for vsitofp_v4f64_v4i16_unmasked</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-fp-conv.634d47eb0e.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-fp-conv.ll">fixed-vectors-fp-conv.ll</a><span class="dim">)</span></td><td class="l">fpround_v2f64_v2f16</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+v,+zvfh,+f,+d -O2 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-roundeven-vp.fb6cb8bf60.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-roundeven-vp.ll">fixed-vectors-roundeven-vp.ll</a><span class="dim">)</span></td><td class="l">vp_roundeven_v4f64_unmasked</td><td class="l"><code>-mtriple=riscv32 -target-abi=ilp32d -verify-machineinstrs -mattr=+zvfhmin -O1</code></td></tr><tr><td class="l">fixed-vectors-sitofp-vp.8ced8840b5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-sitofp-vp.ll">fixed-vectors-sitofp-vp.ll</a><span class="dim">)</span></td><td class="l">vsitofp_v4f64_v4i16_unmasked</td><td class="l"><code>-mtriple=riscv32 -mattr=+m,+zvfh,+zicond -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-strided-vpstore.05c3b47f0f.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-strided-vpstore.ll">fixed-vectors-strided-vpstore.ll</a><span class="dim">)</span></td><td class="l">strided_vpstore_v8f64</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+m,+d,+v,+zvfh,+zvfbfmin -O2</code></td></tr><tr><td class="l">fixed-vectors-vfw-web-simplification.51b2fba584.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vfw-web-simplification.ll">fixed-vectors-vfw-web-simplification.ll</a><span class="dim">)</span></td><td class="l">vfwmacc_v2f32_multiple_users_addend_user</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+zvfh,+f,+d,+zfh -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

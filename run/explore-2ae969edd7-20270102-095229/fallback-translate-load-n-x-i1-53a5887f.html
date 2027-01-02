@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: load &lt;N x i1&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: load &lt;N x i1&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: load &lt;N x i1&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">9 in 8 configs, 8 test files, 26 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vsub-vp-mask.3a1ddcecb0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vsub-vp-mask.ll">fixed-vectors-vsub-vp-mask.ll</a><span class="dim">)</span> @vsub_vv_v32i1 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global &lt;32 x i1&gt;
+@G.2 = external global &lt;32 x i1&gt;
+
+define &lt;32 x i1&gt; @vsub_vv_v32i1(&lt;32 x i1&gt; %va, &lt;32 x i1&gt; %b, &lt;32 x i1&gt; %m, i32 zeroext %evl) {
+  %LGV = load &lt;32 x i1&gt;, ptr @G.1, align 4
+  %B = srem &lt;32 x i1&gt; %b, %LGV
+  %v = sub &lt;32 x i1&gt; %va, %b
+  store &lt;32 x i1&gt; %B, ptr @G.2, align 4
+  ret &lt;32 x i1&gt; %v
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: load: &#x27;  %LGV = load &lt;32 x i1&gt;, ptr @G.1, align 4&#x27; (in function: vsub_vv_v32i1)
+warning: Instruction selection used fallback path for vsub_vv_v32i1</pre>
+<h4>Occurrences (9):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">combine-reduce-add-to-vcpop.8794e74f48.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/combine-reduce-add-to-vcpop.ll">combine-reduce-add-to-vcpop.ll</a><span class="dim">)</span></td><td class="l">test_narrow_v16i1</td><td class="l"><code>-mtriple=riscv64 -mattr=+zve32x,+zvl128b,+zbb,+zhinx -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">fixed-vectors-vmaxu-vp.708de23438.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vmaxu-vp.ll">fixed-vectors-vmaxu-vp.ll</a><span class="dim">)</span></td><td class="l">vmaxu_vv_v4i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zhinx -O1 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-vsub-vp-mask.3a1ddcecb0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vsub-vp-mask.ll">fixed-vectors-vsub-vp-mask.ll</a><span class="dim">)</span></td><td class="l">vsub_vv_v32i1</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zfinx -O1</code></td></tr><tr><td class="l">idiv_large.1a2bd284a1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/idiv_large.ll">idiv_large.ll</a><span class="dim">)</span></td><td class="l">udiv_i64</td><td class="l"><code>-mtriple=riscv64 -mattr=+zhinx -O2 -code-model=small -verify-machineinstrs</code></td></tr><tr><td class="l">lrint-llrint.f91e192cca.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/GlobalISel/lrint-llrint.ll">lrint-llrint.ll</a><span class="dim">)</span></td><td class="l">llrint_f64</td><td class="l"><code>-mtriple=riscv32 -mattr=+zfinx -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">masked-deinterleave-load-legalization.2e730392.8669baea91.ll <span class="dim">(mutant of</span> masked-deinterleave-load-legalization.2e730392.ll<span class="dim">)</span></td><td class="l">deinterleave5_one_active</td><td class="l"><code>-mtriple=riscv64 -riscv-v-vector-bits-min=128 -riscv-v-vector-bits-max=128 -verify-machineinstrs -mattr=+zfinx -O3</code></td></tr><tr><td class="l">rvp-simd-64.df89abba.325075c7cb.ll <span class="dim">(mutant of</span> rvp-simd-64.df89abba.ll<span class="dim">)</span></td><td class="l">test_nez_h</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zfinx -O3</code></td></tr><tr><td class="l">zfhmin-imm.12885d4684.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/zfhmin-imm.ll">zfhmin-imm.ll</a><span class="dim">)</span></td><td class="l">f16_positive_zero</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32 -mattr=+zhinxmin -O0 -verify-machineinstrs</code></td></tr><tr><td class="l">zfhmin-imm.12885d4684.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/zfhmin-imm.ll">zfhmin-imm.ll</a><span class="dim">)</span></td><td class="l">f16_negative_zero</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32 -mattr=+zhinxmin -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

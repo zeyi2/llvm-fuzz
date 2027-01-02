@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: load &lt;N x i1&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: load &lt;N x i1&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: load &lt;N x i1&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">5 in 5 configs, 5 test files, 36 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-marith-vp.11e1270dcc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-marith-vp.ll">fixed-vectors-marith-vp.ll</a><span class="dim">)</span> @or_v2i1 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;2 x i1&gt;
+
+define &lt;2 x i1&gt; @or_v2i1(&lt;2 x i1&gt; %b, &lt;2 x i1&gt; %c, &lt;2 x i1&gt; %a, i32 zeroext %evl) {
+  %LGV = load &lt;2 x i1&gt;, ptr @G, align 1
+  %B = lshr &lt;2 x i1&gt; %a, %LGV
+  %v = or &lt;2 x i1&gt; %b, %c
+  store &lt;2 x i1&gt; %B, ptr @G, align 1
+  ret &lt;2 x i1&gt; %v
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: load: &#x27;  %LGV = load &lt;2 x i1&gt;, ptr @G, align 1&#x27; (in function: or_v2i1)
+warning: Instruction selection used fallback path for or_v2i1</pre>
+<h4>Occurrences (5):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-marith-vp.11e1270dcc.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-marith-vp.ll">fixed-vectors-marith-vp.ll</a><span class="dim">)</span></td><td class="l">or_v2i1</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3</code></td></tr><tr><td class="l">fixed-vectors-setcc-int-vp-mask.b9b53922ed.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-setcc-int-vp-mask.ll">fixed-vectors-setcc-int-vp-mask.ll</a><span class="dim">)</span></td><td class="l">icmp_uge_vv_v16i1</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zdinx -O2</code></td></tr><tr><td class="l">half-bitmanip-dagcombines.b229dd4918.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/half-bitmanip-dagcombines.ll">half-bitmanip-dagcombines.ll</a><span class="dim">)</span></td><td class="l">fneg</td><td class="l"><code>-mtriple=riscv32 -target-abi ilp32 -verify-machineinstrs -mattr=+zhinxmin,+zdinx,+zihintpause -O2</code></td></tr><tr><td class="l">inline-asm-zdinx-constraint-r.cc18bb77e9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/inline-asm-zdinx-constraint-r.ll">inline-asm-zdinx-constraint-r.ll</a><span class="dim">)</span></td><td class="l">constraint_double_abi_name</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64 -verify-machineinstrs -mattr=+zdinx -O1</code></td></tr><tr><td class="l">rvp-simd-64.1472e26d.e604a648ba.ll <span class="dim">(mutant of</span> rvp-simd-64.1472e26d.ll<span class="dim">)</span></td><td class="l">test_ult_w</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zhinx -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: fdiv bfloat</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: fdiv bfloat</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: fdiv bfloat <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">6 in 6 configs, 6 test files, 5 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-vwadd-mask.67bde36c67.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vwadd-mask.ll">fixed-vectors-vwadd-mask.ll</a><span class="dim">)</span> @vwaddu_wv_mask_v8i32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3 -code-model=medium</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.3 = external global bfloat
+
+define &lt;8 x i64&gt; @vwaddu_wv_mask_v8i32(&lt;8 x i32&gt; %x, &lt;8 x i64&gt; %y) {
+  %B = fdiv bfloat 3.389530e+38, +inf
+  %B1 = fmul bfloat %B, 4.200000e+01
+  %mask = icmp slt &lt;8 x i32&gt; %x, splat (i32 42)
+  %a = select &lt;8 x i1&gt; %mask, &lt;8 x i32&gt; %x, &lt;8 x i32&gt; zeroinitializer
+  %sa = zext &lt;8 x i32&gt; %a to &lt;8 x i64&gt;
+  %ret = add &lt;8 x i64&gt; %sa, %y
+  store bfloat %B, ptr poison, align 2
+  store bfloat %B1, ptr @G.3, align 2
+  ret &lt;8 x i64&gt; %ret
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3 -code-model=medium -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3 -code-model=medium -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: fdiv: &#x27;  %B = fdiv bfloat 3.389530e+38, +inf&#x27; (in function: vwaddu_wv_mask_v8i32)
+warning: Instruction selection used fallback path for vwaddu_wv_mask_v8i32</pre>
+<h4>Occurrences (6):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">ctlz-cttz-ctpop.be4661b5f9.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/ctlz-cttz-ctpop.ll">ctlz-cttz-ctpop.ll</a><span class="dim">)</span></td><td class="l">test_ctlz_i8_zero_poison</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx,+zve32x -O3</code></td></tr><tr><td class="l">double-arith-strict.f3ef25aaca.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/double-arith-strict.ll">double-arith-strict.ll</a><span class="dim">)</span></td><td class="l">fmin_d</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -disable-strictnode-mutation -target-abi=lp64 -mattr=+zdinx -O2</code></td></tr><tr><td class="l">fixed-vectors-vwadd-mask.67bde36c67.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vwadd-mask.ll">fixed-vectors-vwadd-mask.ll</a><span class="dim">)</span></td><td class="l">vwaddu_wv_mask_v8i32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O3 -code-model=medium</code></td></tr><tr><td class="l">fp-fcanonicalize.71e6e85eb7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/fp-fcanonicalize.ll">fp-fcanonicalize.ll</a><span class="dim">)</span></td><td class="l">fcanonicalize_f64_nnan</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zdinx,+zbkb,+zhinx -O0 -code-model=small</code></td></tr><tr><td class="l">switch-width.2137978498.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/switch-width.ll">switch-width.ll</a><span class="dim">)</span></td><td class="l">native_i32</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx,+xtheadba -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">vdot4au.a9786d2907.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/vdot4au.ll">vdot4au.ll</a><span class="dim">)</span></td><td class="l">intrinsic_vdot4au_mask_vx_nxv1i32_i32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zve64x,+experimental-zvdot4a8i,+zfinx,+zvbb -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

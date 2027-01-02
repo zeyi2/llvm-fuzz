@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv32: add,addi,andi,fcvt.s.h,flh,flt.s</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv32: add,addi,andi,fcvt.s.h,flh,flt.s</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv32: add,addi,andi,fcvt.s.h,flh,flt.s <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">2 in 2 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">prefer-sp-over-fp-with-v.80c02d69.4e9a3c48.b8f45066.2dd8b08615.ll <span class="dim">(mutant of</span> prefer-sp-over-fp-with-v.80c02d69.4e9a3c48.b8f45066.ll<span class="dim">)</span> @foo via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -frame-pointer=non-leaf -verify-machineinstrs -mattr=+zfhmin -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i32
+@G.1 = external global i1
+@G.2 = external global i16
+@G.3 = external global i32
+
+declare void @use(ptr)
+
+; Function Attrs: nounwind
+define i32 @foo(i32 %a, i32 %b) #0 {
+  %A = alloca i1, align 1
+  store i1 poison, ptr %A, align 1
+  %x = alloca i32, align 4
+  %L8 = load half, ptr %x, align 2
+  %L = load i1, ptr %x, align 1
+  %y = alloca i32, align 4
+  store i32 %a, ptr %x, align 4
+  %C10 = fcmp uge half %L8, 1.000000e+00
+  %B = shl nsw i32 %a, %b
+  store i32 %b, ptr %y, align 4
+  %B2 = ashr i32 %a, %a
+  call void @use(ptr %x)
+  %v1 = load i32, ptr %x, align 4
+  %sum = add i32 %B2, %B
+  store i1 %C10, ptr @G.1, align 1
+  br i1 %L, label %T, label %F
+
+BB:                                               ; preds = %F
+  %LGV2 = load i16, ptr @G.2, align 2
+  %B3 = or i16 0, %LGV2
+  %B1 = sub i32 %b, %sum
+  %LGV = load i32, ptr @G, align 4
+  %B5 = xor i32 %sum, %B1
+  %C = icmp sgt i32 %a, %LGV
+  store i1 %C, ptr @G.1, align 1
+  store i32 %B1, ptr @G, align 4
+  store i16 %B3, ptr @G.2, align 2
+  store i32 %B5, ptr @G.3, align 4
+  ret i32 %sum
+
+T:                                                ; preds = %0
+  %C1 = icmp sge i32 65536, %sum
+  %C5 = icmp ult i32 %b, %B2
+  store i1 %C1, ptr %x, align 1
+  store i1 %C5, ptr %A, align 1
+  %B7 = urem i16 0, 256
+  store i16 %B7, ptr @G.2, align 2
+  ret i32 %v1
+
+F:                                                ; preds = %0
+  %B4 = udiv i1 false, true
+  store i1 %B4, ptr %A, align 1
+  br label %BB
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv32 -frame-pointer=non-leaf -verify-machineinstrs -mattr=+zfhmin -O0&#x27; --funcs foo snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">11 of 64 inputs differ (first: #19)
+SelectionDAG hash fcd4fade33ca936a, GlobalISel hash 1e0256651f0d35b0
+b0: llc -mtriple=riscv32 -frame-pointer=non-leaf -verify-machineinstrs -mattr=+zfhmin -O0 -global-isel=0
+b1: llc -mtriple=riscv32 -frame-pointer=non-leaf -verify-machineinstrs -mattr=+zfhmin -O2 -global-isel=0
+b2: llc -mtriple=riscv32 -frame-pointer=non-leaf -verify-machineinstrs -mattr=+zfhmin -O0 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (2):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">prefer-sp-over-fp-with-v.80c02d69.4e9a3c48.b8f45066.2dd8b08615.ll <span class="dim">(mutant of</span> prefer-sp-over-fp-with-v.80c02d69.4e9a3c48.b8f45066.ll<span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv32 -frame-pointer=non-leaf -verify-machineinstrs -mattr=+zfhmin -O0</code></td></tr><tr><td class="l">prefer-sp-over-fp-with-v.80c02d69.4e9a3c48.b8f45066.fbae31a355.ll <span class="dim">(mutant of</span> prefer-sp-over-fp-with-v.80c02d69.4e9a3c48.b8f45066.ll<span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv32 -frame-pointer=non-leaf -verify-machineinstrs -mattr=+zfhmin -O0 -code-model=small</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

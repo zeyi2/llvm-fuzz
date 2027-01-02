@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv32: addi,andi,beq,beqz,blt,bne</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv32: addi,andi,beq,beqz,blt,bne</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv32: addi,andi,beq,beqz,blt,bne <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">float-round-conv.a7476111.cc782abf.0f9d6c23.98c811eb48.ll <span class="dim">(mutant of</span> float-round-conv.a7476111.cc782abf.0f9d6c23.ll<span class="dim">)</span> @test_floor_ui8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+f,+zbs,+zihintpause,+a -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.5 = external global i1
+@G.6 = external global i1
+@G.7 = external global i8
+@G.8 = external global i8
+
+define zeroext i8 @test_floor_ui8(float %x) {
+  %A13 = alloca i1, align 1
+  store i1 false, ptr %A13, align 1
+  %A11 = alloca i1, align 1
+  store i1 true, ptr %A11, align 1
+  %A1 = alloca i16, align 2
+  store i16 32767, ptr %A1, align 2
+  %L2 = load i16, ptr %A1, align 2
+  switch i16 %L2, label %SW_D [
+    i16 6122, label %SW_C
+    i16 -11094, label %SW_C3
+    i16 24682, label %SW_C4
+    i16 26989, label %SW_C5
+    i16 30794, label %SW_C6
+    i16 -2651, label %SW_C7
+    i16 31216, label %SW_C8
+    i16 16260, label %SW_C9
+  ]
+
+BB:                                               ; preds = %SW_C9, %SW_C7, %SW_C4, %SW_C3, %SW_C, %SW_D
+  %C = fcmp one float %x, +inf
+  %C2 = fcmp ult float %x, +inf
+  %a = call float @llvm.floor.f32(float %x)
+  %A = alloca i1, align 1
+  store i1 %C2, ptr @G.6, align 1
+  store i1 poison, ptr %A, align 1
+  store i1 %C, ptr %A, align 1
+  %b = fptoui float %a to i8
+  %L = load i1, ptr %A, align 1
+  %C1 = icmp sge i1 %L, %C
+  store i1 %C1, ptr @G.5, align 1
+  ret i8 %b
+
+SW_D:                                             ; preds = %0
+  br label %BB
+
+SW_C:                                             ; preds = %0
+  br label %BB
+
+SW_C3:                                            ; preds = %0
+  br label %BB
+
+SW_C4:                                            ; preds = %0
+  br label %BB
+
+SW_C5:                                            ; preds = %0
+  %LGV = load i8, ptr @G.7, align 1
+  ret i8 %LGV
+
+SW_C6:                                            ; preds = %0
+  %LGV10 = load i8, ptr @G.8, align 1
+  ret i8 %LGV10
+
+SW_C7:                                            ; preds = %SW_C7, %0
+  %L12 = load i1, ptr %A11, align 1
+  br i1 %L12, label %BB, label %SW_C7
+
+SW_C8:                                            ; preds = %0
+  ret i8 -1
+
+SW_C9:                                            ; preds = %SW_C9, %0
+  %L14 = load i1, ptr %A13, align 1
+  br i1 %L14, label %SW_C9, label %BB
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare float @llvm.floor.f32(float) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+f,+zbs,+zihintpause,+a -O3&#x27; --funcs test_floor_ui8 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">9 of 64 inputs differ (first: #12)
+SelectionDAG hash c7c80994735a01b2, GlobalISel hash 50322c310da047ea
+b0: llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+f,+zbs,+zihintpause,+a -O3 -global-isel=0
+b1: llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+f,+zbs,+zihintpause,+a -O0 -global-isel=0
+b2: llc -mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+f,+zbs,+zihintpause,+a -O3 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">float-round-conv.a7476111.cc782abf.0f9d6c23.98c811eb48.ll <span class="dim">(mutant of</span> float-round-conv.a7476111.cc782abf.0f9d6c23.ll<span class="dim">)</span></td><td class="l">test_floor_ui8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+f,+zbs,+zihintpause,+a -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

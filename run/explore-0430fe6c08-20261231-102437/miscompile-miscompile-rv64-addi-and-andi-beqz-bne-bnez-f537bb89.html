@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: addi,and,andi,beqz,bne,bnez</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: addi,and,andi,beqz,bne,bnez</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: addi,and,andi,beqz,bne,bnez <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">float-convert.2dee2ded.2e07d0b146.ll <span class="dim">(mutant of</span> float-convert.2dee2ded.ll<span class="dim">)</span> @fcvt_w_s_sat_i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zvfh,+zve64d,+v,+zicsr -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i8
+
+; Function Attrs: nounwind
+define signext i8 @fcvt_w_s_sat_i8(float %a) #0 {
+start:
+  %A14 = alloca i1, align 1
+  store i1 true, ptr %A14, align 1
+  %A4 = alloca i16, align 2
+  store i16 32767, ptr %A4, align 2
+  %G = getelementptr float, ptr %A4, i8 -128
+  %A = alloca i1, align 1
+  store i1 true, ptr %A, align 1
+  %L5 = load i16, ptr %A4, align 2
+  store ptr %G, ptr %A, align 8
+  switch i16 %L5, label %SW_D6 [
+    i16 -13611, label %SW_C7
+    i16 -20727, label %SW_C8
+    i16 32457, label %SW_C9
+    i16 -12185, label %SW_C10
+    i16 -24304, label %SW_C11
+    i16 -18594, label %SW_C12
+    i16 -1332, label %SW_C13
+  ]
+
+BB2:                                              ; preds = %SW_C13, %SW_C12, %SW_C11, %SW_C10, %SW_C9, %SW_C8, %SW_C7, %SW_D6
+  %B = sub i8 42, 42
+  %0 = tail call i8 @llvm.fptosi.sat.i8.f32(float %a)
+  %L = load i1, ptr %A, align 1
+  switch i1 %L, label %SW_D [
+    i1 false, label %SW_C
+    i1 true, label %SW_C1
+  ]
+
+BB:                                               ; preds = %SW_C
+  store i8 %B, ptr @G, align 1
+  ret i8 %0
+
+SW_D:                                             ; preds = %BB2
+  ret i8 %B
+
+SW_C:                                             ; preds = %BB2
+  br label %BB
+
+SW_C1:                                            ; preds = %BB2
+  ret i8 %B
+
+SW_D6:                                            ; preds = %start
+  br label %BB2
+
+SW_C7:                                            ; preds = %start
+  br label %BB2
+
+SW_C8:                                            ; preds = %start
+  br label %BB2
+
+SW_C9:                                            ; preds = %start
+  br label %BB2
+
+SW_C10:                                           ; preds = %SW_C10, %start
+  %L15 = load i1, ptr %A14, align 1
+  %B16 = xor i1 %L15, %L15
+  store i1 %B16, ptr poison, align 1
+  br i1 %L15, label %BB2, label %SW_C10
+
+SW_C11:                                           ; preds = %start
+  br label %BB2
+
+SW_C12:                                           ; preds = %start
+  br label %BB2
+
+SW_C13:                                           ; preds = %start
+  br label %BB2
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare i8 @llvm.fptosi.sat.i8.f32(float) #1
+
+attributes #0 = { nounwind }
+attributes #1 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zvfh,+zve64d,+v,+zicsr -O1&#x27; --funcs fcvt_w_s_sat_i8 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">52 of 64 inputs differ (first: #0)
+SelectionDAG hash 2fb004a7b7c4d96e, GlobalISel hash 06064ca81d93dd99
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zvfh,+zve64d,+v,+zicsr -O1 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zvfh,+zve64d,+v,+zicsr -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zvfh,+zve64d,+v,+zicsr -O1 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">float-convert.2dee2ded.2e07d0b146.ll <span class="dim">(mutant of</span> float-convert.2dee2ded.ll<span class="dim">)</span></td><td class="l">fcvt_w_s_sat_i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64f -mattr=+f,+zvfh,+zve64d,+v,+zicsr -O1</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

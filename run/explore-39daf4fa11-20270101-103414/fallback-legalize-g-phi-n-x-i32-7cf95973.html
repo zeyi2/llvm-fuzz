@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x i32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x i32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x i32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 103 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">pr101786.af9affb2d4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/pr101786.ll">pr101786.ll</a><span class="dim">)</span> @test via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>--mtriple=riscv64 -mattr=+zvbb -O3 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global &lt;4 x i32&gt;
+
+define i64 @test(i64 %x, ptr %p) {
+entry:
+  %LGV = load &lt;4 x i32&gt;, ptr @G.1, align 16
+  %A = alloca i1, align 1
+  store i1 poison, ptr %A, align 1
+  %ctpop = call i64 @llvm.ctpop.i64(i64 %x)
+  %cmp1 = icmp ugt i64 %ctpop, 1
+  %cmp2 = icmp sgt i64 %x, 0
+  %or = or i1 %cmp2, %cmp1
+  store i1 %cmp2, ptr %A, align 1
+  br i1 %or, label %if.end, label %if.else
+
+if.else:                                          ; preds = %entry
+  br i1 %cmp2, label %T, label %F
+
+BB:                                               ; preds = %F, %T
+  %load = load i64, ptr %p, align 8
+  br label %if.end
+
+if.end:                                           ; preds = %BB, %entry
+  %0 = phi &lt;4 x i32&gt; [ splat (i32 42), %BB ], [ %LGV, %entry ]
+  %res = phi i64 [ 0, %entry ], [ %load, %BB ]
+  %G = getelementptr half, ptr %p, i1 false
+  store ptr %G, ptr %A, align 8
+  store &lt;4 x i32&gt; %0, ptr %G, align 16
+  ret i64 %res
+
+T:                                                ; preds = %if.else
+  br label %BB
+
+F:                                                ; preds = %if.else
+  %B = sdiv i16 32767, -1
+  store i16 %B, ptr %A, align 2
+  br label %BB
+}
+
+; Function Attrs: nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none)
+declare i64 @llvm.ctpop.i64(i64) #0
+
+attributes #0 = { nocallback nocreateundeforpoison nofree nosync nounwind speculatable willreturn memory(none) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc --mtriple=riscv64 -mattr=+zvbb -O3 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc --mtriple=riscv64 -mattr=+zvbb -O3 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %20:_(&lt;4 x i32&gt;) = G_PHI %22:_(&lt;4 x i32&gt;), %bb.3, %2:_(&lt;4 x i32&gt;), %bb.1, %2:_(&lt;4 x i32&gt;), %bb.6 (in function: test)
+warning: Instruction selection used fallback path for test</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">half-round-conv.256da0c6.7c999460.5ace8a55.0a0b3b3f.286bbde4.3dce50d4.25f55f29.232e6ab368.ll <span class="dim">(mutant of</span> half-round-conv.256da0c6.7c999460.5ace8a55.0a0b3b3f.286bbde4.3dce50d4.25f55f29.ll<span class="dim">)</span></td><td class="l">test_round_ui8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -target-abi=ilp32f -mattr=+zfh,+zfhmin,+zvbb,+zbs,+zicsr -O3</code></td></tr><tr><td class="l">pr101786.af9affb2d4.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/pr101786.ll">pr101786.ll</a><span class="dim">)</span></td><td class="l">test</td><td class="l"><code>--mtriple=riscv64 -mattr=+zvbb -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">sifive_sf_vlte8.93767a4559.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/sifive_sf_vlte8.ll">sifive_sf_vlte8.ll</a><span class="dim">)</span></td><td class="l">test_sf_vlte8</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+xsfmmbase,+zicsr -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

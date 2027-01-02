@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Unhandled predicate</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Unhandled predicate</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Unhandled predicate <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">pr93587.dbda272d1b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/pr93587.ll">pr93587.ll</a><span class="dim">)</span> @f via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -mattr=+f -O0 -verify-machineinstrs</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/z4x3jn899">https://godbolt.org/z/z4x3jn899</a> (llc-assertions-trunk, checked 2027-01-02 13:44 UTC): <a href="https://godbolt.org/z/z4x3jn899">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i128
+
+define i16 @f() {
+BB:
+  %A3 = alloca i1, align 1
+  store i1 poison, ptr %A3, align 1
+  br label %BB1
+
+BB1:                                              ; preds = %BB1, %BB
+  %LGV = load i128, ptr @G, align 4
+  %B1 = sub i128 %LGV, 1
+  %B = fcmp true float 0.000000e+00, 0.000000e+00
+  %C = or i1 %B, false
+  %A = or i16 0, 0
+  store i128 %B1, ptr @G, align 4
+  br i1 %C, label %BB1, label %BB2
+
+BB2:                                              ; preds = %BB2, %BB1
+  br i1 false, label %BB2, label %BB4
+
+BB4:                                              ; preds = %BB2
+  %B2 = srem i1 %B, %B
+  store i1 %B2, ptr %A3, align 1
+  ret i16 %A
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv64 -mattr=+f -O0 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">Unhandled predicate<br>UNREACHABLE executed at /root/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVInstructionSelector.cpp:2616!<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv64 -mattr=+f -O0 -verify-machineinstrs -global-isel=0</code></td><td>0</td><td>34</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -mattr=+f -O0 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -mattr=+f -O0 -verify-machineinstrs -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">Unhandled predicate
+UNREACHABLE executed at /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/GISel/RISCVInstructionSelector.cpp:2616!
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -mattr=+f -O0 -verify-machineinstrs -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@f&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x00005556ca75a3bb llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x00005556ca757391 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x00005556ca75ae3b
+3  libc.so.6 0x00007fe697a45330
+4  libc.so.6 0x00007fe697a9ebec pthread_kill + 284
+5  libc.so.6 0x00007fe697a4527e gsignal + 30
+6  libc.so.6 0x00007fe697a288ff abort + 223
+7  llc       0x00005556ca6bfb7f
+8  llc       0x00005556c8db9de9
+9  llc       0x00005556c8dad09a
+10 llc       0x00005556cb058437 llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 1255
+11 llc       0x00005556cb059bc1 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+12 llc       0x00005556c93cf501 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+13 llc       0x00005556c99682e7 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+14 llc       0x00005556c99701b2 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+15 llc       0x00005556c9969056 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 1942
+16 llc       0x00005556c8b9e791
+17 llc       0x00005556c8b9b833 main + 1907
+18 libc.so.6 0x00007fe697a2a1ca
+19 libc.so.6 0x00007fe697a2a28b __libc_start_main + 139
+20 llc       0x00005556c8b9a8a5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">pr93587.dbda272d1b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/pr93587.ll">pr93587.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -mattr=+f -O0 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: add,addi,beq,fadd.h,fcvt.lu.h,fcvt.wu.h</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: add,addi,beq,fadd.h,fcvt.lu.h,fcvt.wu.h</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: add,addi,beq,fadd.h,fcvt.lu.h,fcvt.wu.h <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">half-convert.f06c4af3.be99c805.9577a2e4.66655d25.76b3330a97.ll <span class="dim">(mutant of</span> half-convert.f06c4af3.be99c805.9577a2e4.66655d25.ll<span class="dim">)</span> @fcvt_wu_s_i8 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfh,+zbs,+f,+zihintpause -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global half
+@G.1 = external global double
+@G.2 = external global i1
+@G.4 = external global i16
+@G.7 = external global double
+@G.8 = external global i1
+@G.9 = external global ptr
+@G.10 = external global i1
+
+; Function Attrs: nounwind
+define zeroext i8 @fcvt_wu_s_i8(half %a) #0 {
+  %A = alloca i16, align 2
+  %L8 = load half, ptr %A, align 2
+  %C9 = fcmp ueq half %a, %L8
+  store i16 -32768, ptr %A, align 2
+  %G = getelementptr half, ptr %A, i1 %C9
+  %C = icmp slt i1 false, false
+  %L = load i16, ptr %A, align 2
+  store ptr %G, ptr @G.9, align 8
+  switch i16 %L, label %SW_D [
+    i16 -19241, label %SW_C
+    i16 -8369, label %SW_C7
+  ]
+
+BB:                                               ; preds = %SW_C7, %SW_D
+  %LGV2 = load double, ptr @G.7, align 8
+  %B5 = srem i16 0, 0
+  %1 = fptoui half %a to i8
+  store i1 %C9, ptr @G.2, align 1
+  store double %LGV2, ptr @G.1, align 8
+  store i16 %B5, ptr @G.4, align 2
+  %B6 = fadd half %a, %a
+  store i1 %C, ptr @G.8, align 1
+  store half %B6, ptr @G, align 2
+  ret i8 %1
+
+SW_D:                                             ; preds = %0
+  %C10 = icmp sge i8 127, 0
+  store i1 %C10, ptr @G.10, align 1
+  br label %BB
+
+SW_C:                                             ; preds = %0
+  ret i8 -128
+
+SW_C7:                                            ; preds = %0
+  br label %BB
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfh,+zbs,+f,+zihintpause -O3&#x27; --funcs fcvt_wu_s_i8 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">9 of 64 inputs differ (first: #12)
+SelectionDAG hash 5bef58d3690d6076, GlobalISel hash 5289e0e02a921a1b
+b0: llc -mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfh,+zbs,+f,+zihintpause -O3 -global-isel=0
+b1: llc -mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfh,+zbs,+f,+zihintpause -O0 -global-isel=0
+b2: llc -mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfh,+zbs,+f,+zihintpause -O3 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">half-convert.f06c4af3.be99c805.9577a2e4.66655d25.76b3330a97.ll <span class="dim">(mutant of</span> half-convert.f06c4af3.be99c805.9577a2e4.66655d25.ll<span class="dim">)</span></td><td class="l">fcvt_wu_s_i8</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi lp64d -mattr=+d,+zfh,+zbs,+f,+zihintpause -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

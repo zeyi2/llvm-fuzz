@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: ((&amp;FPImm.getSemantics() == &amp;APFloat::IEEEsingle() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEdouble() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEhalf()) &amp;&amp; &quot;Unexpected semantics&quot;), function getLoadFPImm, file RISCVBaseInfo.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: ((&amp;FPImm.getSemantics() == &amp;APFloat::IEEEsingle() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEdouble() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEhalf()) &amp;&amp; &quot;Unexpected semantics&quot;), function getLoadFPImm, file RISCVBaseInfo.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: ((&amp;FPImm.getSemantics() == &amp;APFloat::IEEEsingle() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEdouble() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEhalf()) &amp;&amp; &quot;Unexpected semantics&quot;), function getLoadFPImm, file RISCVBaseInfo.cpp <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vsplats-fp.ea8edeffec.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/vsplats-fp.ll">vsplats-fp.ll</a><span class="dim">)</span> @vsplat_zero_nxv8bf16 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin,+zfa,+zfh -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/vE5eozx57">https://godbolt.org/z/vE5eozx57</a> (llc-assertions-trunk, checked 2027-01-01 14:15 UTC): <a href="https://godbolt.org/z/vE5eozx57">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.4 = external global i32
+@G.5 = external global i1
+
+define &lt;vscale x 8 x bfloat&gt; @vsplat_zero_nxv8bf16() {
+  %A = alloca i1, align 1
+  store i1 true, ptr %A, align 1
+  %LGV = load i32, ptr @G.4, align 4
+  switch i32 %LGV, label %SW_D [
+    i32 276340177, label %SW_C
+    i32 -49244263, label %SW_C1
+    i32 -874073788, label %SW_C2
+  ]
+
+BB:                                               ; preds = %SW_C2, %SW_C1, %SW_C, %SW_D
+  ret &lt;vscale x 8 x bfloat&gt; zeroinitializer
+
+SW_D:                                             ; preds = %0
+  br label %BB
+
+SW_C:                                             ; preds = %SW_C, %0
+  %LGV3 = load i1, ptr @G.5, align 1
+  br i1 %LGV3, label %BB, label %SW_C
+
+SW_C1:                                            ; preds = %SW_C1, %0
+  %L = load i1, ptr %A, align 1
+  br i1 %L, label %SW_C1, label %BB
+
+SW_C2:                                            ; preds = %0
+  br label %BB
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin,+zfa,+zfh -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">llc: /root/llvm-project/llvm/lib/Target/RISCV/MCTargetDesc/RISCVBaseInfo.cpp:217: int llvm::RISCVLoadFPImm::getLoadFPImm(llvm::APFloat): Assertion `(&amp;FPImm.getSemantics() == &amp;APFloat::IEEEsingle() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEdouble() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEhalf()) &amp;&amp; &quot;Unexpected semantics&quot;&#x27; failed.<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.<br>Stack dump:</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin,+zfa,+zfh -O0 -global-isel=0</code></td><td>0</td><td>33</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin,+zfa,+zfh -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin,+zfa,+zfh -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/Target/RISCV/MCTargetDesc/RISCVBaseInfo.cpp:220: int llvm::RISCVLoadFPImm::getLoadFPImm(APFloat): Assertion `(&amp;FPImm.getSemantics() == &amp;APFloat::IEEEsingle() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEdouble() || &amp;FPImm.getSemantics() == &amp;APFloat::IEEEhalf()) &amp;&amp; &quot;Unexpected semantics&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin,+zfa,+zfh -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;InstructionSelect&#x27; on function &#x27;@vsplat_zero_nxv8bf16&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x000056203c8b841b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x000056203c8b53f1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x000056203c8b8e9b
+3  libc.so.6 0x00007fb0f1a45330
+4  libc.so.6 0x00007fb0f1a9ebec pthread_kill + 284
+5  libc.so.6 0x00007fb0f1a4527e gsignal + 30
+6  libc.so.6 0x00007fb0f1a288ff abort + 223
+7  libc.so.6 0x00007fb0f1a2881b
+8  libc.so.6 0x00007fb0f1a3b517
+9  llc       0x000056203af80495
+10 llc       0x000056203aee288b
+11 llc       0x000056203d1c5517 llvm::InstructionSelectImpl::selectMachineFunction(llvm::MachineFunction&amp;) + 1255
+12 llc       0x000056203d1c6ca1 llvm::InstructionSelectLegacy::runOnMachineFunction(llvm::MachineFunction&amp;) + 417
+13 llc       0x000056203b5111c1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+14 llc       0x000056203bab4f17 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+15 llc       0x000056203babd432 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+16 llc       0x000056203bab5cc0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+17 llc       0x000056203acd37d1
+18 llc       0x000056203acd0873 main + 1907
+19 libc.so.6 0x00007fb0f1a2a1ca
+20 libc.so.6 0x00007fb0f1a2a28b __libc_start_main + 139
+21 llc       0x000056203accf8e5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vsplats-fp.ea8edeffec.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/vsplats-fp.ll">vsplats-fp.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zfhmin,+zfbfmin,+zvfhmin,+zvfbfmin,+zfa,+zfh -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

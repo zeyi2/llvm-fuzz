@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x f32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x f32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x f32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 5 configs, 4 test files, 78 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-expandload-fp.1335ed32a0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-expandload-fp.ll">fixed-vectors-expandload-fp.ll</a><span class="dim">)</span> @expandload_v4f32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+f,+d,+zvfh -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;8 x i8&gt;
+
+define &lt;4 x float&gt; @expandload_v4f32(ptr %base, &lt;4 x float&gt; %src0, &lt;4 x i1&gt; %mask) {
+  %B = or &lt;8 x i8&gt; zeroinitializer, splat (i8 -1)
+  %res = call &lt;4 x float&gt; @llvm.masked.expandload.v4f32.p0(ptr align 4 %base, &lt;4 x i1&gt; %mask, &lt;4 x float&gt; %src0)
+  store &lt;8 x i8&gt; %B, ptr @G, align 8
+  ret &lt;4 x float&gt; %res
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(read)
+declare &lt;4 x float&gt; @llvm.masked.expandload.v4f32.p0(ptr captures(none), &lt;4 x i1&gt;, &lt;4 x float&gt;) #0
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(read) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+m,+f,+d,+zvfh -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+m,+f,+d,+zvfh -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %53:_(&lt;4 x f32&gt;) = G_PHI %51:_(&lt;4 x f32&gt;), %bb.8, %45:_(&lt;4 x f32&gt;), %bb.7 (in function: expandload_v4f32)
+warning: Instruction selection used fallback path for expandload_v4f32</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-convert.a44d8bbe.53b26d6e.8f8270b0.28869363b5.ll <span class="dim">(mutant of</span> double-convert.a44d8bbe.53b26d6e.8f8270b0.ll<span class="dim">)</span></td><td class="l">fcvt_w_s_sat_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zicond,+zfa,+zvbb,+zvfh -O0</code></td></tr><tr><td class="l">double-convert.a44d8bbe.53b26d6e.8f8270b0.4f6acf8985.ll <span class="dim">(mutant of</span> double-convert.a44d8bbe.53b26d6e.8f8270b0.ll<span class="dim">)</span></td><td class="l">fcvt_w_s_sat_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zicond,+zfa,+zvbb,+zvfh -O0</code></td></tr><tr><td class="l">double-convert.a44d8bbe.53b26d6e.8f8270b0.cec310ffcc.ll <span class="dim">(mutant of</span> double-convert.a44d8bbe.53b26d6e.8f8270b0.ll<span class="dim">)</span></td><td class="l">fcvt_w_s_sat_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zfa,+zvbb,+zvfh,+zfh -O0</code></td></tr><tr><td class="l">fixed-vectors-expandload-fp.1335ed32a0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-expandload-fp.ll">fixed-vectors-expandload-fp.ll</a><span class="dim">)</span></td><td class="l">expandload_v4f32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+f,+d,+zvfh -O3</code></td></tr><tr><td class="l">fixed-vectors-expandload-fp.1335ed32a0.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-expandload-fp.ll">fixed-vectors-expandload-fp.ll</a><span class="dim">)</span></td><td class="l">expandload_v8f32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+m,+f,+d,+zvfh -O3</code></td></tr><tr><td class="l">fixed-vectors-masked-load-fp.9f47769457.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_v8f32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin,+m -O2</code></td></tr><tr><td class="l">shrinkwrap-save-restore-fixed-reg.a5cd21e92d.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/shrinkwrap-save-restore-fixed-reg.ll">shrinkwrap-save-restore-fixed-reg.ll</a><span class="dim">)</span></td><td class="l">shrinkwrap_entry_no_preds</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+save-restore,+reserve-x5,+zfa,+zve32x -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

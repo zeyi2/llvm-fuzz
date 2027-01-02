@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_LSHR &lt;vscale x N x i128&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_LSHR &lt;vscale x N x i128&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_LSHR &lt;vscale x N x i128&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 3 configs, 1 test files, 9 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vaaddu-sdnode.35d3ec01fb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/vaaddu-sdnode.ll">vaaddu-sdnode.ll</a><span class="dim">)</span> @vaaddu_vv_nxv8i64_ceil via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+avoid-vxrm -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global i16
+@G.1 = external global i1
+
+define &lt;vscale x 8 x i64&gt; @vaaddu_vv_nxv8i64_ceil(&lt;vscale x 8 x i64&gt; %x, &lt;vscale x 8 x i64&gt; %y) {
+  %LGV = load i16, ptr @G, align 2
+  %C = icmp sle i16 %LGV, -32768
+  %xzv = zext &lt;vscale x 8 x i64&gt; %x to &lt;vscale x 8 x i128&gt;
+  %yzv = zext &lt;vscale x 8 x i64&gt; %y to &lt;vscale x 8 x i128&gt;
+  %add = add nuw nsw &lt;vscale x 8 x i128&gt; %xzv, %yzv
+  %add1 = add nuw nsw &lt;vscale x 8 x i128&gt; %add, splat (i128 1)
+  %div = lshr &lt;vscale x 8 x i128&gt; %add1, splat (i128 1)
+  %ret = trunc &lt;vscale x 8 x i128&gt; %div to &lt;vscale x 8 x i64&gt;
+  store i1 %C, ptr @G.1, align 1
+  ret &lt;vscale x 8 x i64&gt; %ret
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+avoid-vxrm -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+v,+avoid-vxrm -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %16:_(&lt;vscale x 8 x i128&gt;) = G_LSHR %15:_, %9:_(&lt;vscale x 8 x i128&gt;) (in function: vaaddu_vv_nxv8i64_ceil)
+warning: Instruction selection used fallback path for vaaddu_vv_nxv8i64_ceil</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">vaaddu-sdnode.35d3ec01fb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/vaaddu-sdnode.ll">vaaddu-sdnode.ll</a><span class="dim">)</span></td><td class="l">vaaddu_vv_nxv8i64_ceil</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+avoid-vxrm -O0</code></td></tr><tr><td class="l">vaaddu-sdnode.49f822c6fb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/vaaddu-sdnode.ll">vaaddu-sdnode.ll</a><span class="dim">)</span></td><td class="l">vaaddu_vv_nxv8i64_floor</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvkb -O0</code></td></tr><tr><td class="l">vaaddu-sdnode.49f822c6fb.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/vaaddu-sdnode.ll">vaaddu-sdnode.ll</a><span class="dim">)</span></td><td class="l">vaaddu_vx_nxv8i64_ceil</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+v,+zvkb -O0</code></td></tr><tr><td class="l">vaaddu-sdnode.6da3ad35a8.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/vaaddu-sdnode.ll">vaaddu-sdnode.ll</a><span class="dim">)</span></td><td class="l">vaaddu_vx_nxv8i64_floor</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+v,+avoid-vxrm,+zve32x -O0 -code-model=medium</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

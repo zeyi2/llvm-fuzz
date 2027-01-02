@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: store i32</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: store i32</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: store i32 <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 27 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">zilsd.ac927c9168.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/zilsd.ll">zilsd.ll</a><span class="dim">)</span> @basic_store_zero_combine via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align,+zdinx,+m -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global ptr
+
+define void @basic_store_zero_combine(ptr %0, i32 %1, i32 %2) {
+  store i32 0, ptr %0, align 4
+  %4 = getelementptr inbounds i32, ptr %0, i32 1
+  %G = getelementptr ptr, ptr %4, i32 %2
+  store i32 0, ptr %4, align 4
+  store ptr %G, ptr @G.1, align 8
+  ret void
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align,+zdinx,+m -O3 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align,+zdinx,+m -O3 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: store: &#x27;  store i32 0, ptr %0, align 4&#x27; (in function: basic_store_zero_combine)
+warning: Instruction selection used fallback path for basic_store_zero_combine</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">branch-opt.32ed8954e1.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/branch-opt.ll">branch-opt.ll</a><span class="dim">)</span></td><td class="l">case1_a</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zbs,+zdinx,+zicsr -O1 -code-model=medium</code></td></tr><tr><td class="l">short-forward-branch-opt-load-atomic-acquire-seq_cst.4fb1c490ab.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/short-forward-branch-opt-load-atomic-acquire-seq_cst.ll">short-forward-branch-opt-load-atomic-acquire-seq_cst.ll</a><span class="dim">)</span></td><td class="l">test_i32_store_3</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv64 -mattr=+a,+short-forward-branch-iload,+zhinx,+zvbb -O2</code></td></tr><tr><td class="l">zilsd.ac927c9168.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/zilsd.ll">zilsd.ll</a><span class="dim">)</span></td><td class="l">basic_store_zero_combine</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zilsd,+zilsd-word-align,+zdinx,+m -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

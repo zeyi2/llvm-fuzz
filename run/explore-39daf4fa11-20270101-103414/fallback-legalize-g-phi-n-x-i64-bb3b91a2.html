@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x i64&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x i64&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x i64&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 3 configs, 2 test files, 105 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-masked-gather.2406c057e3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span> @mgather_baseidx_sext_v8i32_v8i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zfhmin,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvkb -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;8 x i64&gt; @mgather_baseidx_sext_v8i32_v8i64(ptr %base, &lt;8 x i32&gt; %idxs, &lt;8 x i1&gt; %m, &lt;8 x i64&gt; %passthru) {
+  %A = alloca ptr, align 8
+  store ptr poison, ptr %A, align 8
+  %eidxs = sext &lt;8 x i32&gt; %idxs to &lt;8 x i64&gt;
+  %ptrs = getelementptr inbounds i64, ptr %base, &lt;8 x i64&gt; %eidxs
+  %v = call &lt;8 x i64&gt; @llvm.masked.gather.v8i64.v8p0(&lt;8 x ptr&gt; align 8 %ptrs, &lt;8 x i1&gt; %m, &lt;8 x i64&gt; %passthru)
+  %G = getelementptr &lt;8 x i8&gt;, ptr %base, i32 0
+  store ptr %G, ptr %A, align 8
+  ret &lt;8 x i64&gt; %v
+}
+
+; Function Attrs: nocallback nofree nosync nounwind willreturn memory(read)
+declare &lt;8 x i64&gt; @llvm.masked.gather.v8i64.v8p0(&lt;8 x ptr&gt;, &lt;8 x i1&gt;, &lt;8 x i64&gt;) #0
+
+attributes #0 = { nocallback nofree nosync nounwind willreturn memory(read) }
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zfhmin,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvkb -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zfhmin,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvkb -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %81:_(&lt;8 x i64&gt;) = G_PHI %80:_(&lt;8 x i64&gt;), %bb.16, %73:_(&lt;8 x i64&gt;), %bb.15 (in function: mgather_baseidx_sext_v8i32_v8i64)
+warning: Instruction selection used fallback path for mgather_baseidx_sext_v8i32_v8i64</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">expandload.50476eade5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/expandload.ll">expandload.ll</a><span class="dim">)</span></td><td class="l">test_expandload_v4i64</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv64 -mattr=+d,+m,+zbb,+zbkb -O3</code></td></tr><tr><td class="l">expandload.50476eade5.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/expandload.ll">expandload.ll</a><span class="dim">)</span></td><td class="l">test_expandload_v32i64</td><td class="l"><code>-verify-machineinstrs -mtriple=riscv64 -mattr=+d,+m,+zbb,+zbkb -O3</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.2406c057e3.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_baseidx_sext_v8i32_v8i64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zfhmin,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvkb -O0</code></td></tr><tr><td class="l">fixed-vectors-masked-gather.b5db4bc3f6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l">mgather_baseidx_v8i64</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zfhmin,+zvfhmin,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+zvbb -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>crash: Assertion failed: (canReplaceReg(OldReg, Replacement, MRI) &amp;&amp; &quot;Cannot replace register?&quot;), function replaceSingleDefInstWithReg, file CombinerHelper.cpp</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>crash: Assertion failed: (canReplaceReg(OldReg, Replacement, MRI) &amp;&amp; &quot;Cannot replace register?&quot;), function replaceSingleDefInstWithReg, file CombinerHelper.cpp</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">crash</td></tr>
+<tr><td class="l">Category:</td><td class="l">Assertion failed: (canReplaceReg(OldReg, Replacement, MRI) &amp;&amp; &quot;Cannot replace register?&quot;), function replaceSingleDefInstWithReg, file CombinerHelper.cpp <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">fixed-vectors-masked-gather.a84f4ffe62.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span> @mgather_v2i16_zextload_v2i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+zba,+zvbb -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><a href="https://godbolt.org/z/K313a4Y3q">https://godbolt.org/z/K313a4Y3q</a> (llc-assertions-trunk, checked 2027-01-01 14:15 UTC): <a href="https://godbolt.org/z/K313a4Y3q">G</a> <span class="tp">reproduces</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define &lt;2 x i64&gt; @mgather_v2i16_zextload_v2i64(&lt;2 x ptr&gt; %ptrs, &lt;2 x i1&gt; %m, &lt;2 x i16&gt; %passthru) {
+  %E = extractelement &lt;2 x ptr&gt; %ptrs, i8 1
+  %v = call &lt;2 x i16&gt; %E(&lt;2 x ptr&gt; align 2 %ptrs, &lt;2 x i1&gt; %m, &lt;2 x i16&gt; %passthru)
+  %ev = zext &lt;2 x i16&gt; %v to &lt;2 x i64&gt;
+  ret &lt;2 x i64&gt; %ev
+}
+</pre>
+<h4>Compiler Explorer panes:</h4>
+<table><tr><th class="l">Pane</th><th class="l">Options</th><th>Exit</th><th>Insts</th><th class="l">stderr</th></tr><tr><td class="l">GlobalISel</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+zba,+zvbb -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.*</code></td><td>134</td><td>0</td><td class="msg err">llc: /root/llvm-project/llvm/lib/CodeGen/GlobalISel/CombinerHelper.cpp:2901: void llvm::CombinerHelper::replaceSingleDefInstWithReg(llvm::MachineInstr&amp;, llvm::Register) const: Assertion `canReplaceReg(OldReg, Replacement, MRI) &amp;&amp; &quot;Cannot replace register?&quot;&#x27; failed.<br>PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.<br>Stack dump:</td></tr><tr><td class="l">SelectionDAG (control)</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+zba,+zvbb -O2 -global-isel=0</code></td><td>0</td><td>14</td><td class="msg err"><span class="dim">-</span></td></tr></table>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+zba,+zvbb -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+zba,+zvbb -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">llc: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/llvm/lib/CodeGen/GlobalISel/CombinerHelper.cpp:2901: void llvm::CombinerHelper::replaceSingleDefInstWithReg(MachineInstr &amp;, Register) const: Assertion `canReplaceReg(OldReg, Replacement, MRI) &amp;&amp; &quot;Cannot replace register?&quot;&#x27; failed.
+PLEASE submit a bug report to https://github.com/llvm/llvm-project/issues/ and include the crash backtrace and instructions to reproduce the bug.
+Stack dump:
+0.	Program arguments: /home/runner/work/llvm-fuzz/llvm-fuzz/llvm-project/build/bin/llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+zba,+zvbb -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* -o -
+1.	Running pass &#x27;Function Pass Manager&#x27; on module &#x27;&lt;stdin&gt;&#x27;.
+2.	Running pass &#x27;RISCVPreLegalizerCombiner&#x27; on function &#x27;@mgather_v2i16_zextload_v2i64&#x27;
+Stack dump without symbol names (ensure you have llvm-symbolizer in your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point to it):
+0  llc       0x0000561e4f19f41b llvm::sys::PrintStackTrace(llvm::raw_ostream&amp;, int) + 43
+1  llc       0x0000561e4f19c3f1 llvm::sys::RunSignalHandlers() + 369
+2  llc       0x0000561e4f19fe9b
+3  libc.so.6 0x00007f408a645330
+4  libc.so.6 0x00007f408a69ebec pthread_kill + 284
+5  libc.so.6 0x00007f408a64527e gsignal + 30
+6  libc.so.6 0x00007f408a6288ff abort + 223
+7  libc.so.6 0x00007f408a62881b
+8  libc.so.6 0x00007f408a63b517
+9  llc       0x0000561e4fa47128
+10 llc       0x0000561e4fa4eff1 llvm::CombinerHelper::applyExtractVecEltBuildVec(llvm::MachineInstr&amp;, llvm::Register&amp;) const + 177
+11 llc       0x0000561e4d83c976
+12 llc       0x0000561e4d84b403
+13 llc       0x0000561e4d83edbb
+14 llc       0x0000561e4fa318fd llvm::Combiner::combineMachineInstrs() + 2301
+15 llc       0x0000561e4d8335b4
+16 llc       0x0000561e4d833816
+17 llc       0x0000561e4ddf81c1 llvm::MachineFunctionPass::runOnFunction(llvm::Function&amp;) + 513
+18 llc       0x0000561e4e39bf17 llvm::FPPassManager::runOnFunction(llvm::Function&amp;) + 871
+19 llc       0x0000561e4e3a4432 llvm::FPPassManager::runOnModule(llvm::Module&amp;) + 50
+20 llc       0x0000561e4e39ccc0 llvm::legacy::PassManagerImpl::run(llvm::Module&amp;) + 2000
+21 llc       0x0000561e4d5ba7d1
+22 llc       0x0000561e4d5b7873 main + 1907
+23 libc.so.6 0x00007f408a62a1ca
+24 libc.so.6 0x00007f408a62a28b __libc_start_main + 139
+25 llc       0x0000561e4d5b68e5 _start + 37</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-masked-gather.a84f4ffe62.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-gather.ll">fixed-vectors-masked-gather.ll</a><span class="dim">)</span></td><td class="l"></td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+m,+d,+zvfh,+zfbfmin,+zvfbfmin,+zve32f,+zvl128b,+zba,+zvbb -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

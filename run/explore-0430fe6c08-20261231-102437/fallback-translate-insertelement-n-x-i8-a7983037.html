@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: insertelement &lt;N x i8&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: insertelement &lt;N x i8&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-0430fe6c08-20261231-102437.html">explore-0430fe6c08-20261231-102437</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: insertelement &lt;N x i8&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">4 in 3 configs, 3 test files, 7 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">rvp-simd-64.1c9f3067.c9b5792b56.ll <span class="dim">(mutant of</span> rvp-simd-64.1c9f3067.ll<span class="dim">)</span> @test_build_vector_v8i8_undef_odd via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zdinx -O1</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 0430fe6c08</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.5 = external global i8
+
+define &lt;8 x i8&gt; @test_build_vector_v8i8_undef_odd(i8 %a, i8 %b, i8 %c, i8 %d) {
+  %v0 = insertelement &lt;8 x i8&gt; poison, i8 %a, i32 0
+  %v1 = insertelement &lt;8 x i8&gt; %v0, i8 %b, i32 2
+  %LGV = load i8, ptr @G.5, align 1
+  %I = insertelement &lt;8 x i8&gt; %v1, i8 %LGV, i8 %d
+  %v2 = insertelement &lt;8 x i8&gt; %I, i8 %c, i32 4
+  %v3 = insertelement &lt;8 x i8&gt; %v2, i8 %d, i32 6
+  ret &lt;8 x i8&gt; %v3
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zdinx -O1 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zdinx -O1 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: insertelement: &#x27;  %v0 = insertelement &lt;8 x i8&gt; poison, i8 %a, i32 0&#x27; (in function: test_build_vector_v8i8_undef_odd)
+warning: Instruction selection used fallback path for test_build_vector_v8i8_undef_odd</pre>
+<h4>Occurrences (4):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">fixed-vectors-vwsll.fa2772ea08.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vwsll.ll">fixed-vectors-vwsll.ll</a><span class="dim">)</span></td><td class="l">vwsll_vx_i8_v8i32_sext</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O0</code></td></tr><tr><td class="l">fixed-vectors-vwsll.fa2772ea08.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-vwsll.ll">fixed-vectors-vwsll.ll</a><span class="dim">)</span></td><td class="l">vwsll_vx_i8_v16i16_sext</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zfinx -O0</code></td></tr><tr><td class="l">rvp-simd-64.1c9f3067.c9b5792b56.ll <span class="dim">(mutant of</span> rvp-simd-64.1c9f3067.ll<span class="dim">)</span></td><td class="l">test_build_vector_v8i8_undef_odd</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+experimental-p,+m,+zbb,+zdinx -O1</code></td></tr><tr><td class="l">sextw-removal.b24fee2bcd.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/0430fe6c08d0779acdda6c548963e54239920caa/llvm/test/CodeGen/RISCV/GlobalISel/sextw-removal.ll">sextw-removal.ll</a><span class="dim">)</span></td><td class="l">zext_i1_arg</td><td class="l"><code>-mtriple=riscv64 -mattr=+zdinx,+zvbb -O2 -verify-machineinstrs</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

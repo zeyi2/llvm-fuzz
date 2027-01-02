@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: legalize: G_PHI &lt;N x f32&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: legalize: G_PHI &lt;N x f32&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">legalize: G_PHI &lt;N x f32&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">7 in 6 configs, 5 test files, 102 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">rv32zbb-zbkb.21e04312b6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rv32zbb-zbkb.ll">rv32zbb-zbkb.ll</a><span class="dim">)</span> @or_hoisted_not_i64 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -O0</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">define i64 @or_hoisted_not_i64(i64 %x, i64 %m, i1 zeroext %cond) {
+  %a = xor i64 %m, -1
+  br i1 %cond, label %mask, label %identity
+
+mask:                                             ; preds = %0
+  %1 = phi &lt;4 x float&gt; [ splat (float f0x7F7FFFFF), %0 ]
+  %masked = or i64 %a, %x
+  store &lt;4 x float&gt; %1, ptr poison, align 16
+  ret i64 %masked
+
+identity:                                         ; preds = %0
+  ret i64 %x
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv32 -verify-machineinstrs -O0 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv32 -verify-machineinstrs -O0 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to legalize instruction: %13:_(&lt;4 x f32&gt;) = G_PHI %18:_(&lt;4 x f32&gt;), %bb.1 (in function: or_hoisted_not_i64)
+warning: Instruction selection used fallback path for or_hoisted_not_i64</pre>
+<h4>Occurrences (7):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">double-convert.a44d8bbe.53b26d6e.8f8270b0.daf9a3929e.ll <span class="dim">(mutant of</span> double-convert.a44d8bbe.53b26d6e.8f8270b0.ll<span class="dim">)</span></td><td class="l">fcvt_w_s_sat_i16</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -target-abi=lp64d -mattr=+d,+zicond,+zfa,+zvbb,+zvfh,+zvkb,+a -O0</code></td></tr><tr><td class="l">fixed-vectors-masked-load-fp.ce7c8b194b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_v7f32</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -mattr=+zvfh,+zvfbfmin -O0 -code-model=medium</code></td></tr><tr><td class="l">fixed-vectors-masked-load-fp.eb29d2399b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_v64f32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfhmin,+zvfbfmin -O2 -code-model=small</code></td></tr><tr><td class="l">fixed-vectors-masked-load-fp.eb29d2399b.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rvv/fixed-vectors-masked-load-fp.ll">fixed-vectors-masked-load-fp.ll</a><span class="dim">)</span></td><td class="l">masked_load_v7f32</td><td class="l"><code>-mtriple=riscv64 -verify-machineinstrs -mattr=+zvfhmin,+zvfbfmin -O2 -code-model=small</code></td></tr><tr><td class="l">prefer-sp-over-fp-with-v.80c02d69.06548b54.4ec21263d6.ll <span class="dim">(mutant of</span> prefer-sp-over-fp-with-v.80c02d69.06548b54.ll<span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv32 -frame-pointer=non-leaf -verify-machineinstrs -mattr=+v,+zve32x,+d -O0 -code-model=medium</code></td></tr><tr><td class="l">riscv-tail-dup-size.6186d21eff.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/riscv-tail-dup-size.ll">riscv-tail-dup-size.ll</a><span class="dim">)</span></td><td class="l">test</td><td class="l"><code>-mtriple=riscv64 -tail-dup-placement-threshold=2 -mattr=+m -O2 -verify-machineinstrs</code></td></tr><tr><td class="l">rv32zbb-zbkb.21e04312b6.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/rv32zbb-zbkb.ll">rv32zbb-zbkb.ll</a><span class="dim">)</span></td><td class="l">or_hoisted_not_i64</td><td class="l"><code>-mtriple=riscv32 -verify-machineinstrs -O0</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

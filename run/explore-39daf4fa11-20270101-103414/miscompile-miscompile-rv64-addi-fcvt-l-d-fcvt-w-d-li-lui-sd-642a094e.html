@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>miscompile: miscompile rv64: addi,fcvt.l.d,fcvt.w.d,li,lui,sd</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>miscompile: miscompile rv64: addi,fcvt.l.d,fcvt.w.d,li,lui,sd</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-39daf4fa11-20270101-103414.html">explore-39daf4fa11-20270101-103414</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">miscompile</td></tr>
+<tr><td class="l">Category:</td><td class="l">miscompile rv64: addi,fcvt.l.d,fcvt.w.d,li,lui,sd <span class="new" title="never reported by any earlier run">NEW</span> <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">1 in 1 configs, 1 test files</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">pr66603.aa677dc1b7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/pr66603.ll">pr66603.ll</a><span class="dim">)</span> @PR66603 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64-- -verify-machineinstrs -mattr=+d -O3</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 39daf4fa11</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not applicable: Compiler Explorer compiles RISC-V but cannot run it</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G = external global &lt;4 x i32&gt;
+@G.1 = external global double
+
+; Function Attrs: nounwind
+define i32 @PR66603(double %x) #0 {
+  %A = alloca double, align 8
+  store double poison, ptr %A, align 8
+  %LGV1 = load double, ptr @G.1, align 8
+  %as_i8 = fptosi double %x to i8
+  %frozen_i8 = freeze i8 %as_i8
+  %B = fmul double %x, %LGV1
+  %ext = sext i8 %frozen_i8 to i32
+  %I = insertelement &lt;4 x i32&gt; splat (i32 2147483647), i32 42, i64 0
+  store &lt;4 x i32&gt; %I, ptr @G, align 16
+  store double %B, ptr %A, align 8
+  ret i32 %ext
+}
+
+attributes #0 = { nounwind }
+</pre>
+<h4>Reproduce:</h4>
+<pre>./exec_oracle.py --flags &#x27;-mtriple=riscv64-- -verify-machineinstrs -mattr=+d -O3&#x27; --funcs PR66603 snippet.ll</pre>
+<h4>Local execution result:</h4>
+<pre class="code">3 of 64 inputs differ (first: #12)
+SelectionDAG hash a0c2d26326127464, GlobalISel hash b0327560e339d2be
+b0: llc -mtriple=riscv64-- -verify-machineinstrs -mattr=+d -O3 -global-isel=0
+b1: llc -mtriple=riscv64-- -verify-machineinstrs -mattr=+d -O0 -global-isel=0
+b2: llc -mtriple=riscv64-- -verify-machineinstrs -mattr=+d -O3 -global-isel -global-isel-abort=2</pre>
+<h4>Occurrences (1):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">pr66603.aa677dc1b7.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/39daf4fa11f101f184680da8cb82ebe525052f1e/llvm/test/CodeGen/RISCV/pr66603.ll">pr66603.ll</a><span class="dim">)</span></td><td class="l">PR66603</td><td class="l"><code>-mtriple=riscv64-- -verify-machineinstrs -mattr=+d -O3</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>

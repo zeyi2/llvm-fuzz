@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>fallback: translate: getelementptr &lt;vscale x N x double&gt;</title>
+<link rel="stylesheet" href="../../style.css" />
+<nav>
+<a href="../../index.html">Index</a> |
+<a href="../../about.html">About</a>
+</nav>
+<hr />
+<h3>fallback: translate: getelementptr &lt;vscale x N x double&gt;</h3>
+<table>
+<tr><td class="l">Run:</td><td class="l"><a href="../explore-2ae969edd7-20270102-095229.html">explore-2ae969edd7-20270102-095229</a></td></tr>
+<tr><td class="l">Kind:</td><td class="l">fallback</td></tr>
+<tr><td class="l">Category:</td><td class="l">translate: getelementptr &lt;vscale x N x double&gt; <span class="dim" title="only mutants reach this category">M</span></td></tr>
+<tr><td class="l">Occurrences:</td><td class="l">3 in 3 configs, 3 test files, 26 more counted only</td></tr>
+<tr><td class="l">Snippet from:</td><td class="l">vfptrunc-sdnode.1c03520c1a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/vfptrunc-sdnode.ll">vfptrunc-sdnode.ll</a><span class="dim">)</span> @vfptrunc_nxv4f64_nxv4f32 via llvm-extract</td></tr>
+<tr><td class="l">Config:</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zvfhmin,+v,+zvfbfmin,+zbb -O2</code></td></tr>
+<tr><td class="l">Local check:</td><td class="l"><span class="tp">reproduces</span> at 2ae969edd7</td></tr>
+<tr><td class="l">Compiler Explorer:</td><td class="l"><span class="dim">not uploaded (over --godbolt-limit or disabled)</span></td></tr>
+</table>
+<h4>Snippet:</h4>
+<pre class="code">@G.1 = external global i8
+
+define &lt;vscale x 4 x float&gt; @vfptrunc_nxv4f64_nxv4f32(&lt;vscale x 4 x double&gt; %va) {
+  %A1 = alloca ptr, align 8
+  store ptr poison, ptr %A1, align 8
+  %LGV = load i8, ptr @G.1, align 1
+  %A = alloca &lt;4 x float&gt;, align 16
+  store &lt;4 x float&gt; poison, ptr %A, align 16
+  %evec = fptrunc &lt;vscale x 4 x double&gt; %va to &lt;vscale x 4 x float&gt;
+  %B = frem &lt;4 x float&gt; splat (float 4.200000e+01), splat (float 1.000000e+00)
+  store &lt;4 x float&gt; %B, ptr %A, align 16
+  %G = getelementptr &lt;vscale x 4 x double&gt;, ptr %A, i8 %LGV
+  store ptr %G, ptr %A1, align 8
+  ret &lt;vscale x 4 x float&gt; %evec
+}
+</pre>
+<h4>Reproduce:</h4>
+<pre>llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zvfhmin,+v,+zvfbfmin,+zbb -O2 -global-isel -global-isel-abort=2 -pass-remarks-missed=gisel.* snippet.ll -o -
+llc -mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zvfhmin,+v,+zvfbfmin,+zbb -O2 -global-isel=0 snippet.ll -o -</pre>
+<h4>Local llc output:</h4>
+<pre class="code">remark: &lt;unknown&gt;:0:0: unable to translate instruction: getelementptr: &#x27;  %G = getelementptr &lt;vscale x 4 x double&gt;, ptr %A, i8 %LGV&#x27; (in function: vfptrunc_nxv4f64_nxv4f32)
+warning: Instruction selection used fallback path for vfptrunc_nxv4f64_nxv4f32</pre>
+<h4>Occurrences (3):</h4>
+<table><tr><th class="l">Input</th><th class="l">Function</th><th class="l">Config</th></tr><tr><td class="l">rv32-spill-vector-csr.3182c62464.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/rv32-spill-vector-csr.ll">rv32-spill-vector-csr.ll</a><span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv32 -mattr=+v,+d,+zcmp -O3 -verify-machineinstrs</code></td></tr><tr><td class="l">rv64-spill-vector-csr.1d48a0ad15.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/rv64-spill-vector-csr.ll">rv64-spill-vector-csr.ll</a><span class="dim">)</span></td><td class="l">foo</td><td class="l"><code>-mtriple=riscv64 -mattr=+v,+d,+prefer-vsetvli-over-read-vlenb,+zvkb,+zicsr -O3 -code-model=medium -verify-machineinstrs</code></td></tr><tr><td class="l">vfptrunc-sdnode.1c03520c1a.ll <span class="dim">(mutant of</span> <a href="https://github.com/llvm/llvm-project/blob/2ae969edd7da625757e53a78848e58502028ab01/llvm/test/CodeGen/RISCV/rvv/vfptrunc-sdnode.ll">vfptrunc-sdnode.ll</a><span class="dim">)</span></td><td class="l">vfptrunc_nxv4f64_nxv4f32</td><td class="l"><code>-mtriple=riscv64 -target-abi=lp64d -verify-machineinstrs -mattr=+d,+zvfhmin,+v,+zvfbfmin,+zbb -O2</code></td></tr></table>
+<hr />
+<p class="dim">Generated 2027-01-02 13:44 UTC.</p>
